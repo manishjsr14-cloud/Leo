@@ -5,11 +5,14 @@ report says which machine it ran on. The machine is worked out from the GPU name
 that nvidia-smi reports, matched against the `machines` section of config.yaml.
 No hostname is written: the reports are committed to a public repository.
 The line also gives the power state (plugged in or on battery, from psutil),
-since a laptop on battery may run slower (M2.3: an unexplained slow hour).
+since a laptop on battery may run slower (M2.3: an unexplained slow hour), and
+the Ollama version (Groq fallback fix: Ollama updated itself before the claim
+run, m2_4_claims_run_diagnosis_2026-11-29.md).
 """
 
 import subprocess
 
+import httpx
 import psutil
 
 from leo.config import load_config
@@ -26,6 +29,16 @@ def read_gpu() -> str | None:
         return None
     lines = out.stdout.strip().splitlines()
     return lines[0].strip() if out.returncode == 0 and lines else None
+
+
+# The Ollama server's version from GET /api/version, e.g. "0.40.19";
+# None if the server cannot be reached or gives no version.
+def read_ollama_version() -> str | None:
+    url = load_config().llm.primary.base_url.rstrip("/") + "/api/version"
+    try:
+        return httpx.get(url, timeout=5).json().get("version")
+    except (httpx.HTTPError, ValueError, AttributeError):
+        return None
 
 
 # The label whose GPU text appears in the GPU name, or "unknown" when none matches.
@@ -49,11 +62,14 @@ def power_state(battery) -> str:
 
 
 # The header line, e.g. "Machine: laptop (GPU: NVIDIA GeForce GTX 1650, 4096 MiB);
-# power: plugged in (battery 100 %)".
+# power: plugged in (battery 100 %); Ollama: 0.40.19".
 def machine_line(gpu_reader=read_gpu, machines: dict[str, str] | None = None,
-                 battery_reader=psutil.sensors_battery) -> str:
+                 battery_reader=psutil.sensors_battery,
+                 ollama_reader=read_ollama_version) -> str:
     machines = load_config().machines if machines is None else machines
-    power = f"; power: {power_state(battery_reader())}"
+    version = ollama_reader()
+    power = (f"; power: {power_state(battery_reader())}"
+             f"; Ollama: {version or 'not reachable'}")
     gpu = gpu_reader()
     if gpu is None:
         return "Machine: unknown (nvidia-smi not found or failed)" + power

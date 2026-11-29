@@ -64,5 +64,6 @@ def timeout_error() -> openai.APITimeoutError:
 # An HTTP error from the server, such as 404 (model not loaded) or 500 (out of memory).
 def status_error(status: int, message: str) -> openai.APIStatusError:
     response = httpx2.Response(status, request=REQUEST)
-    error_class = {404: openai.NotFoundError, 500: openai.InternalServerError}
+    error_class = {404: openai.NotFoundError, 429: openai.RateLimitError,
+                   500: openai.InternalServerError}
     return error_class.get(status, openai.APIStatusError)(message, response=response, body=None)

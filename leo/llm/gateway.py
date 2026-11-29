@@ -26,7 +26,12 @@ log = logging.getLogger("leo.llm")
 
 
 class LLMUnavailable(Exception):
-    """Neither the local model nor Groq could answer."""
+    """Neither the local model nor Groq could answer. `reason` is the short
+    reason (e.g. "api_error", "rate_limited", "bad_output", "no_key")."""
+
+    def __init__(self, message: str, reason: str = "unknown"):
+        super().__init__(message)
+        self.reason = reason
 
 
 class LLMResult(BaseModel):
@@ -55,6 +60,8 @@ def fallback_reason(error: Exception) -> str:
         return "connection_error"
     if isinstance(error, openai.NotFoundError):
         return "model_not_found"
+    if isinstance(error, openai.RateLimitError):
+        return "rate_limited"  # 429 (Groq free tier), kept apart from api_error
     text = str(error).lower()
     if "out of memory" in text or "cuda" in text:
         return "out_of_memory"
@@ -110,7 +117,7 @@ def _ask_groq(config: LeoConfig, client: Any, messages: list[dict], output_model
     if client is None:
         key = load_secrets().groq_api_key.get_secret_value()
         if not key:
-            raise LLMUnavailable("GROQ_API_KEY is not set in .env")
+            raise LLMUnavailable("GROQ_API_KEY is not set in .env", "no_key")
         client = clients.groq_client(cfg, key)
     with llm_span("groq", cfg.model, messages, output_model, 1) as (span, started):
         try:
@@ -118,11 +125,12 @@ def _ask_groq(config: LeoConfig, client: Any, messages: list[dict], output_model
             stream = clients.run_stream(client, request, cfg.timeout_s)
         except (openai.APIError, LLMTimeout) as error:
             record_error(span, fallback_reason(error))
-            raise LLMUnavailable(f"Groq failed: {fallback_reason(error)}") from error
+            reason = fallback_reason(error)
+            raise LLMUnavailable(f"Groq failed: {reason}", reason) from error
         result = _to_result(stream, "groq", cfg.model, output_model)
         record_result(span, started, result)
     if not result.valid:
-        raise LLMUnavailable("Groq reply did not match the schema")
+        raise LLMUnavailable("Groq reply did not match the schema", "bad_output")
     return result
 
 

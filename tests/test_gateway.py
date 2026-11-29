@@ -94,6 +94,22 @@ def test_groq_failure_without_local_raises():
         ask(FakeClient(fakes.connection_error()), FakeClient(fakes.connection_error()))
 
 
+# A Groq error carries its short reason: a 429 is rate_limited, a 400 api_error
+# (the Groq fallback check counts rate limits apart from failures).
+@pytest.mark.parametrize(("status", "reason"), [(429, "rate_limited"), (400, "api_error")])
+def test_groq_error_carries_reason(status, reason):
+    cloud = FakeClient(fakes.status_error(status, "groq says no"))
+    with pytest.raises(gateway.LLMUnavailable) as raised:
+        ask(FakeClient(), cloud, force_cloud=True)
+    assert raised.value.reason == reason and reason in str(raised.value)
+
+
+# A Groq reply that fails the schema is reported as bad_output.
+def test_groq_bad_output_reason():
+    with pytest.raises(gateway.LLMUnavailable) as raised:
+        ask(FakeClient(), FakeClient("not json"), output_model=Choice, force_cloud=True)
+    assert raised.value.reason == "bad_output"
+
 # A missing Groq key gives a clear error instead of a confusing API failure.
 def test_missing_groq_key_raises(monkeypatch):
     monkeypatch.setattr(gateway, "load_secrets",
