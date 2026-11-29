@@ -252,8 +252,6 @@ Results (laptop, plugged in, 0f94ac7):
 
 **M2.4 summary fix round (2026-11-29): passed; the summary-claims follow-up is closed.** Fresh set `evals/scenarios/m2_4_fixround_set.yaml` (the user's, b2b31d6). Built: append-only summary capped at `conversation.summary_max_lines` 30 (f03d3fc, architecture 4.6), token check with dash variants, number words and spaces inside codes (110aa6a), false denials (78aed27), `conversation.summary_retry`. Results quoted (`m2_4_fixround_check_2026-11-29.md`, laptop, plugged in, 23e7454): both variants valid; retry_on (judged) R1-R2 2 of 2, R3-R8 5 of 6 (R8 "I don't know" with Ishaan in the summary), state restored, 0 unsupported claims, 0 altered tokens, 0 false denials (by the word-list checks); retry_off (reported) R3-R8 4 of 6; correct facts lost retry_on 1, retry_off 2, so `summary_retry` stays on. Open limits (word-list false positives and a missed denial in retry_off, unchecked words, R8, routing): `docs/known_limits.md`.
 
-**Groq fallback fix (M2.4 follow-up, 2026-11-29): suite check FAILED (1 turn), smoke FAILED (2 calls); no api_error anywhere.** Rule `evals/scenarios/m2_4_groq_rule.yaml` (the user's decisions) committed before any check code (ee2010c). Fix: agent step models named AgentFirstStep / AgentStep, so the schema name matches Groq's `^[a-zA-Z0-9_-]+$` (9dc0433); a 429 is `rate_limited`, errors carry their reason, and report machine lines give the Ollama version (e391d67); check code b6b4742. Results quoted (laptop, plugged in, Ollama 0.40.19, b6b4742): local baseline (`m2_4_groq_local_baseline_2026-11-29.md`) routing 41/42, tool-call 40/41, turns passed 41/42; Groq run (`m2_4_groq_check_2026-11-29.md`, every call on Groq, 0 rate limited) routing 40/42, tool-call 37/41, turns passed 38/42 (reported, not judged); verdict FAILED: K04's calendar step got a reply that failed the schema (bad_output). Smoke (`m2_4_groq_smoke_2026-11-29.md`): S1 and S4-S9 ok; S2 and S3 (calendar steps) bad_output; a replay showed times without a time zone (S2) and a title-only create_event (S3), and the smoke's calendar requests use unfilled tools, unlike the real agent (Claude's flaw; `m2_4_groq_smoke_diagnosis_2026-11-29.md`). Deviation: `evals/m1_8_check.py` (161 lines) and `evals/run_eval.py` (159) were already over 150 lines and grew by 2-3. Open limits: `docs/known_limits.md`.
-
 **Note for M2.7 and M3 (from M2.1):** when the reminder scheduler (M2.7) and the API (M3) start writing from other threads, all writes go through one shared writer with a lock.
 | M2.8 | **Phone push with ntfy.** Delayed messages for reminders within 3 days; generic-text privacy setting. | `leo/reminders/notify.py` | Reminder arrives on the iPhone with the laptop asleep |
 | M2.9 | **Birthdays.** `contacts` table; yearly event with day-before and morning reminders. | `leo/agents/calendar.py` | "Neha ka birthday 12 March hai" creates the yearly event |
@@ -305,14 +303,28 @@ Read: §11.2, §12.1, §12.3, §13.3.
 
 Break each phase into tasks the same way when you reach it; details will be clearer after two weeks of daily use.
 
+**Order change (2026-11-29):** phases are built in the order below, not by number: first the phases that make Leo useful every day (core track), then the research and portfolio phases (optional track). Phase numbers stay as they are, so notes and architecture references to them still hold. Phases 13-15 are new; write their sections in `docs/architecture.md` before starting each one.
+
+### Core track (in this order)
+
 | Phase | Deliverable | Read | Exit check |
 |---|---|---|---|
 | 5 | Voice: "Hey Leo" on the laptop (openWakeWord, webrtcvad, Groq Whisper, edge-tts), PWA mic, PC push-to-talk client, offline voice mode, Desktop agent | §5, §9 | Simple voice query under 3 s to first spoken word |
+| 13 | Skill cache (fast handlers): embedding match on the e5 embedder routes the most-used commands (reminders, calendar lookups, tasks, timer, laptop status) to plain Python handlers; the local model only extracts the values; misses go to the normal graph; new handlers added from repeated misses | add to the architecture first | The 10 most-used commands from two weeks of logs run without a supervisor LLM call; handled replies under 1 s on the laptop; 0 newly failing turns on the M1.10 suite |
+| 14 | ESP32 board, home mode: Waveshare ESP32-S3-Touch-AMOLED-1.75 (or 1.75C) as a Wi-Fi voice terminal; mic audio streamed to the Phase 5 voice pipeline on the laptop, spoken reply on the board speaker, short reply, reminders and clock on the round screen; device token as in M3.2 | add to the architecture first | A spoken question on the board gets a spoken answer in under 4 s to the first word; board reconnects by itself after a laptop restart |
+| 15 | Phone companion app + bike mode: phone app bridges the board over BLE (one small JSON message format, e.g. `{type: "nav", arrow, dist, street}`); notifications, calls, music, Leo replies; Google Maps turn-by-turn on Android only (iPhone: notifications and music via ANCS/AMS); voice through the helmet intercom → phone → Leo over Tailscale; sealed case, damped mount, 12 V → 5 V power | add to the architecture first | On a 30-minute ride, turns, calls and messages show on the board with no manual reconnect |
 | 5a | Expense tracker + category classifier, habit tracker, good-night and focus routines, festival calendar, laptop health monitor, news clustering and followed topics | §9.2–9.5, §9.8, §9.9 | Expense parsing ≥ 95 % amount, ≥ 85 % category on a pre-committed set |
-| 5b | Ask-your-files RAG with citations, link and YouTube summaries, file finder | §9.6, §9.7 | ≥ 90 % of answers grounded in cited chunks |
 | 5c | Desktop backup tier: `qwen3:14b`, `leo-desktop-agent`, game detection, gaming mode, PC health | §6.7, §9.8 | Desktop released within 10 s of a game starting |
+| 5b | Ask-your-files RAG with citations, link and YouTube summaries, file finder | §9.6, §9.7 | ≥ 90 % of answers grounded in cited chunks |
 | 6 | ML layer v1: language detector, intent router, supervisor skip | §8.1–8.3 | Detector ≥ 95 %, router ≥ 90 %, ≥ 40 % supervisor calls saved |
 | 7 | Full guardrails: Llama Guard 4 on flag, context rails, taint tracking, output guard, Presidio with Indian PII | §12 | 100 % of red-team injections blocked, false positives < 3 % |
+
+### Optional track (after the core track, in this order)
+
+Phase 12 is part of self-learning (L7, §14.9): check which pieces of Phase 9 it needs before starting it. Its private version needs 4-8 weeks of real use first, so start collecting data as soon as the core track is in daily use.
+
+| Phase | Deliverable | Read | Exit check |
+|---|---|---|---|
 | 8 | AG2 eval harness (simulator, judges, red team), local vs Groq runs, risk predictor | §11, §8.4 | Risk predictor AUC ≥ 0.80; nightly eval runs on the laptop |
 | 9 | Self-learning L1–L4, feedback signals, Groq teacher, review card, compliance checks, bootstrapping | §14 | Repeat-mistake rate < 5 % |
 | 10 | Web demo (Groq profile), dashboards, alerts, quota manager, semantic cache, demo video | §10, §13 | Demo link works with mock data only |
