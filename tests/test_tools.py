@@ -69,12 +69,19 @@ def test_create_event_returns_fixed_id_and_logs_args():
     assert log[0].args == args
 
 
+# A time with no time zone is read as IST (Groq fix round; it was rejected before).
+def test_time_without_zone_is_ist():
+    log, tools = fresh()
+    event = call_tool(tools, "create_event",
+                      {"title": "Gym", "start": "2026-11-14T08:00:00", "end": SAT_9})
+    assert event["start"] == "2026-11-14T08:00:00+05:30" and len(log) == 1
+
+
 @pytest.mark.parametrize(
     "args",
     [
         RANGE,  # missing title
         {"title": "", **RANGE},  # empty title
-        {"title": "Gym", "start": "2026-11-14T08:00:00", "end": SAT_9},  # no time zone
         {"title": "Gym", "start": SAT_9, "end": SAT_8},  # end before start
     ],
 )
