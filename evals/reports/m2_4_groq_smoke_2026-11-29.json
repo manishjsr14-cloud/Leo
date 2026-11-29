@@ -1,0 +1,97 @@
+{
+ "machine": "Machine: laptop (GPU: NVIDIA GeForce GTX 1650, 4096 MiB); power: plugged in (battery 100 %); Ollama: 0.40.19",
+ "commit": "b6b4742",
+ "verdict": "failed",
+ "calls": [
+  {
+   "id": "S1",
+   "schema": "supervisor",
+   "schema_name": "SupervisorPlan",
+   "error": null,
+   "provider": "groq",
+   "valid": true,
+   "text": "{\n  \"agents\": [\"calendar\"],\n  \"task\": \"Add a dentist appointment at 9 AM tomorrow to the calendar.\"\n}",
+   "total_s": 0.8119999999762513
+  },
+  {
+   "id": "S2",
+   "schema": "calendar_first_step",
+   "schema_name": "AgentFirstStep",
+   "error": "bad_output",
+   "provider": null,
+   "valid": false,
+   "text": "",
+   "total_s": null
+  },
+  {
+   "id": "S3",
+   "schema": "calendar_step",
+   "schema_name": "AgentStep",
+   "error": "bad_output",
+   "provider": null,
+   "valid": false,
+   "text": "",
+   "total_s": null
+  },
+  {
+   "id": "S4",
+   "schema": "research_first_step",
+   "schema_name": "AgentFirstStep",
+   "error": null,
+   "provider": "groq",
+   "valid": true,
+   "text": "{\"get_weather\": {\"place\": \"Pune\"}}",
+   "total_s": 0.6560000000172295
+  },
+  {
+   "id": "S5",
+   "schema": "research_step",
+   "schema_name": "AgentStep",
+   "error": null,
+   "provider": "groq",
+   "valid": true,
+   "text": "{\"get_weather\": {\"place\": \"Pune\"}}",
+   "total_s": 1.25
+  },
+  {
+   "id": "S6",
+   "schema": "productivity_first_step",
+   "schema_name": "AgentFirstStep",
+   "error": null,
+   "provider": "groq",
+   "valid": true,
+   "text": "{\n  \"add_task\": {\n    \"title\": \"buy milk\"\n  }\n}",
+   "total_s": 0.375
+  },
+  {
+   "id": "S7",
+   "schema": "productivity_step",
+   "schema_name": "AgentStep",
+   "error": null,
+   "provider": "groq",
+   "valid": true,
+   "text": "{\n  \"add_task\": {\n    \"title\": \"buy milk\"\n  }\n}",
+   "total_s": 8.78100000001723
+  },
+  {
+   "id": "S8",
+   "schema": "memory_extraction",
+   "schema_name": "MemoryDecision",
+   "error": null,
+   "provider": "groq",
+   "valid": true,
+   "text": "{\"subject\": \"favorite_color\", \"replaces\": 0}",
+   "total_s": 4.5939999999827705
+  },
+  {
+   "id": "S9",
+   "schema": "summary",
+   "schema_name": null,
+   "error": null,
+   "provider": "groq",
+   "valid": true,
+   "text": "- User: Meri flight 6E 2134 kal subah 7 baje hai.  \n- Leo: Theek hai, flight 6E 2134 kal subah 7 baje.  \nTools run: none  \n- User: Hotel ka naam Sea Breeze hai, Goa mein.  \n- Leo: Noted: Sea Breeze hotel, Goa.  \nTools run: none",
+   "total_s": 3.2820000000065193
+  }
+ ]
+}
