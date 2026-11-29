@@ -39,6 +39,10 @@ class Done(BaseModel):
 # The first step leaves Done out: the model said "done" without calling any
 # tool, so it must act first. (A "cannot" option was tried and dropped: the
 # model declined requests it could do; see the third M1.4 report.)
+# The model is named AgentFirstStep / AgentStep: that name is the schema name
+# sent with the request, and Groq allows only ^[a-zA-Z0-9_-]+$ there; the
+# default name "RootModel[Union[...]]" made every agent call on Groq fail
+# with a 400 (m2_4_claims_run_diagnosis_2026-11-29.md).
 def step_model(tools: dict[str, Tool], first_step: bool = False) -> type[RootModel]:
     options: list[type[BaseModel]] = [
         create_model(f"Call_{name}", __config__=ConfigDict(extra="forbid"),
@@ -47,7 +51,9 @@ def step_model(tools: dict[str, Tool], first_step: bool = False) -> type[RootMod
     ]
     if not first_step:
         options.append(Done)
-    return RootModel[Union[tuple(options)]]  # noqa: UP007
+    base = RootModel[Union[tuple(options)]]  # noqa: UP007
+    name = "AgentFirstStep" if first_step else "AgentStep"
+    return type(name, (base,), {"__module__": __name__})
 
 
 # The (key, value) of a parsed step: ("create_event", <args>) or ("done", <summary>).
