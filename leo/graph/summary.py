@@ -25,12 +25,8 @@ from collections.abc import Callable
 from langchain_core.messages import AnyMessage, HumanMessage, RemoveMessage
 
 from leo.graph.state import LeoState
-from leo.graph.summary_check import (
-    altered_tokens,
-    drop_tool_lines,
-    remove_sentences,
-    unsupported,
-)
+from leo.graph.summary_check import drop_tool_lines, remove_sentences, unsupported
+from leo.graph.summary_tokens import altered_tokens
 from leo.llm.gateway import LLMUnavailable
 from leo.llm.prompts import load_prompt
 

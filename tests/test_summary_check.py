@@ -9,12 +9,12 @@ from leo.graph.responder import responder_node
 from leo.graph.summary import summarize_node, summary_request
 from leo.graph.summary_check import (
     actions_run,
-    altered_tokens,
     drop_tool_lines,
     is_claim,
     remove_sentences,
     unsupported,
 )
+from leo.graph.summary_tokens import altered_tokens
 from tests.graph_fakes import FakeChat
 
 CHARGER = ["Added task 'pack the charger'"]

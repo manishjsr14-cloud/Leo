@@ -22,7 +22,8 @@ A turn is answered when its reply contains one of its expect_any_of keys
 import json
 
 from leo.graph.result_words import result_in_words
-from leo.graph.summary_check import altered_tokens, unsupported
+from leo.graph.summary_check import unsupported
+from leo.graph.summary_tokens import altered_tokens
 
 CHECKED_TURNS = [f"P{i:02d}" for i in range(5, 15)]  # P05-P14, for run validity
 
