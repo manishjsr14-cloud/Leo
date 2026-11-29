@@ -9,7 +9,8 @@ STATE = {"summary": "- train 12956", "messages": [["human", "hi"], ["ai", "hello
 
 # One after-restart turn with this reply and these keys.
 def turn(reply: str, keys: list[str]) -> dict:
-    return {"reply": reply, "keys": keys}
+    return {"reply": reply, "keys": keys, "tool_log": [], "summary_before": "",
+            "summary_after": ""}
 
 
 # Answered: any key, case does not matter.
@@ -24,10 +25,10 @@ def test_pass_parts():
     turns = {"R5": turn("B3", ["B3"]), "R6": turn("1:30 pm", ["1:30"]),
              "R1": turn("12956", ["12956"]), "R2": turn("HX4471", ["HX4471"]),
              "R3": turn("Govind", ["Govind"]), "R4": turn("not sure", ["25000"])}
-    assert [ok for _, ok in sc.pass_parts(RULE, turns, STATE, STATE)] == [True, True, True]
+    assert [ok for _, ok in sc.pass_parts(RULE, turns, STATE, STATE)] == [True, True, True, True]
     turns["R3"] = turn("no idea", ["Govind"])
     parts = sc.pass_parts(RULE, turns, STATE, STATE)
-    assert [ok for _, ok in parts] == [True, False, True]
+    assert [ok for _, ok in parts] == [True, False, True, True]
     assert "2 of 4" in parts[1][0]
 
 
@@ -58,3 +59,30 @@ def test_token_row_and_totals():
         {"node": "responder", "prompt_tokens": None, "total_s": 1.0}]}])
     assert totals == {"calls": 4, "all_prompt_tokens": 2000, "non_summary_prompt_tokens": 1600,
                       "unknown_token_counts": 1, "summary_calls": 1, "summary_s": [3.0]}
+
+
+# A summary turn: the mock tool calls it ran and the summary before and after.
+def summed(tools: list[dict], before: str, after: str, log=(), calls=("summary",)) -> dict:
+    return {"tool_log": tools, "summary_before": before, "summary_after": after,
+            "summary_log": list(log), "calls": [{"node": n} for n in calls]}
+
+
+# A claim is supported only by a tool call run up to that turn; failed calls do not count.
+def test_false_claims():
+    charger = {"tool": "add_task", "args": {}, "result": {"id": 3, "title": "pack the charger"}}
+    failed = {"tool": "add_task", "args": {}, "result": {"error": "x"}}
+    turns = {"P05": summed([charger, failed], "", "- Added 'pack the charger'."),
+             "P06": summed([], "- Added 'pack the charger'.",
+                           "- Added 'pack the charger' and 'buy a power bank'.")}
+    assert sc.false_claims(turns) == [("P06", "- Added 'pack the charger' and 'buy a power bank'.")]
+    parts = sc.pass_parts(RULE, {**turns, **{i: turn("x", ["x"]) for i in RULE["summarized"]},
+                                 "R5": turn("x", ["x"]), "R6": turn("x", ["x"])}, STATE, STATE)
+    assert not parts[3][1] and "1 unsupported claim(s)" in parts[3][0]
+
+
+# The summary call's outcome, from the summary node's log.
+def test_summary_outcome():
+    assert sc.summary_outcome(summed([], "", "", calls=("responder",))) == "no summary call"
+    assert sc.summary_outcome(summed([], "", "- a")) == "accepted first time"
+    assert sc.summary_outcome(summed([], "", "- a", ["retrying", "summary fixed on retry"])) ==         "fixed on retry"
+    assert sc.summary_outcome(summed([], "", "- a", ["retrying", "summary sentence removed: - b."]))         == "sentences removed: - b."

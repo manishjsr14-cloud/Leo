@@ -12,6 +12,7 @@ database (never leo_data/). Each event is one JSON line on stdout.
 """
 
 import json
+import logging
 import sys
 import time
 from datetime import datetime
@@ -43,14 +44,31 @@ CONFIG = {"configurable": {"thread_id": THREAD}}
 
 
 class SummaryTimedChat(TimedChat):
-    """TimedChat that labels the rolling-summary call "summary"."""
+    """TimedChat that labels the rolling-summary call (and its retry) "summary"."""
 
-    # Call the gateway; mark the call when it is the summary.
+    # Call the gateway; mark the call when it is the summary or its retry.
     def __call__(self, messages, output_model=None, force_cloud=False):
         result = super().__call__(messages, output_model, force_cloud)
-        if str(messages[-1]["content"]).startswith("<summary>"):
+        if len(messages) > 1 and str(messages[1]["content"]).startswith("<summary>"):
             self.calls[-1]["node"] = "summary"
         return result
+
+
+class ListHandler(logging.Handler):
+    """Keeps the messages of the summary node's log (retries, removed sentences)."""
+
+    # Start with no records.
+    def __init__(self):
+        super().__init__(logging.WARNING)
+        self.lines: list[str] = []
+
+    # Keep one record's message.
+    def emit(self, record: logging.LogRecord) -> None:
+        self.lines.append(record.getMessage())
+
+
+SUMMARY_LOG = ListHandler()
+logging.getLogger("leo.graph.summary").addHandler(SUMMARY_LOG)
 
 
 # Leo's graph without memory: mock tools, fixed now, checkpoints on `db`, and
@@ -85,6 +103,7 @@ def emit(event: dict) -> None:
 # Run one turn on the thread; returns what the report needs.
 def run_one(graph, turn: dict, chat, log: list, runs: list) -> dict:
     before, first_call, first_log, first_run = snapshot(graph), len(chat.calls), len(log), len(runs)
+    first_line = len(SUMMARY_LOG.lines)
     start, shown = time.perf_counter(), []
     try:
         reply = str(cli.run_turn(graph, [], turn["text"], False, thread_id=THREAD,
@@ -98,6 +117,7 @@ def run_one(graph, turn: dict, chat, log: list, runs: list) -> dict:
             "calls": chat.calls[first_call:],
             "tool_log": [c.model_dump(mode="json") for c in log[first_log:]],
             "agents": [name for name, _ in runs[first_run:]],
+            "summary_log": SUMMARY_LOG.lines[first_line:],
             "recent_before": before["messages"], "summary_before": before["summary"],
             "messages_after": len(after["messages"]), "summary_after": after["summary"]}
 

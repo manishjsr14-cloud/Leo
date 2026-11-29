@@ -96,6 +96,22 @@ def turn_lines(run: dict) -> list[str]:
     return out
 
 
+# Every summary call of the summary variant: its outcome, the mock tool calls run
+# so far, and the summary the thread then held.
+def summary_lines(run: dict) -> list[str]:
+    out, lines = [], []
+    for tid, r in run["turns"].items():
+        lines += [x for x in map(sc.tool_line, r["tool_log"]) if x]
+        if sc.summary_outcome(r) == "no summary call":
+            continue
+        out += [f"- {tid}: {sc.summary_outcome(r)}",
+                f"  - tool calls run so far: {'; '.join(lines) or 'none'}",
+                f"  - summary after: {r['summary_after']!r}"]
+    claims = sc.false_claims(run["turns"])
+    return out + ["", "Unsupported claims in accepted summaries: "
+                  + ("; ".join(f"{t}: {s}" for t, s in claims) or "none")]
+
+
 # The whole report.
 def report(result: dict, data: dict) -> list[str]:
     runs, conv = result["runs"], result["conversation"]
@@ -117,4 +133,5 @@ def report(result: dict, data: dict) -> list[str]:
         out += ["", f"## After the restart: {name} ({label})", ""] + restart_rows(run, data)
     out += ["", "## Prompt tokens (reported only)", ""] + total_lines(runs) + [""]
     out += token_rows(runs, data)
+    out += ["", "## Summary calls (summary variant)", ""] + summary_lines(runs["summary"])
     return out + ["", "## Turns (summary variant)", ""] + turn_lines(runs["summary"])

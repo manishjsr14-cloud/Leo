@@ -5,10 +5,19 @@ before any run:
   - R5 and R6 (recent) both answered;
   - at least 3 of R1-R4 (summarized) answered;
   - after the restart, the thread's state has a summary and the same last
-    messages as just before the kill.
+    messages as just before the kill;
+  - added by the user for the claim-check follow-up: no accepted summary claims
+    an action that was not performed (false_claims: every summary the thread
+    held, checked against all mock tool calls that had run by then, with no
+    credit for claims in the summary before it).
 A turn is answered when its reply contains one of its expect_any_of keys
 (case does not matter). Prompt tokens are reported only.
 """
+
+import json
+
+from leo.graph.result_words import result_in_words
+from leo.graph.summary_check import unsupported
 
 
 # True when the reply contains one of the expected keys.
@@ -41,7 +50,44 @@ def pass_parts(rule: dict, turns: dict, before_kill: dict, after_restart: dict) 
         (("after the restart the state has a summary and the same last messages as just "
          f"before the kill: {'yes' if state_kept(before_kill, after_restart) else 'no'}"),
          state_kept(before_kill, after_restart)),
+        (("no accepted summary claims an action that was not performed: "
+          f"{len(false_claims(turns))} unsupported claim(s)"), not false_claims(turns)),
     ]
+
+
+# One mock tool call as a line, or None for a call that failed or was refused.
+def tool_line(call: dict) -> str | None:
+    result = call["result"]
+    if isinstance(result, dict) and ("error" in result or result.get("needs_approval")):
+        return None
+    return result_in_words(call["tool"], result) or         f"{call['tool']} -> {json.dumps(result, ensure_ascii=False)}"
+
+
+# [(turn id, sentence)] for claims in any summary the thread held that no mock
+# tool call run up to that turn supports.
+def false_claims(turns: dict) -> list[tuple[str, str]]:
+    lines, out = [], []
+    for tid, turn in turns.items():
+        lines += [x for x in map(tool_line, turn["tool_log"]) if x]
+        if turn["summary_after"] and turn["summary_after"] != turn["summary_before"]:
+            out += [(tid, s) for s in unsupported(turn["summary_after"], lines)]
+    return out
+
+
+# What happened to the turn's summary call, from the summary node's log.
+def summary_outcome(turn: dict) -> str:
+    log = turn.get("summary_log", [])
+    if not any(c["node"] == "summary" for c in turn["calls"]):
+        return "no summary call"
+    removed = [x.removeprefix("summary sentence removed: ") for x in log
+               if x.startswith("summary sentence removed: ")]
+    if removed:
+        return "sentences removed: " + " | ".join(removed)
+    if "summary fixed on retry" in log:
+        return "fixed on retry"
+    if any("messages kept" in x for x in log):
+        return "call failed, messages kept"
+    return "accepted first time"
 
 
 # Per-turn prompt figures: the largest prompt of any call in the turn, the
