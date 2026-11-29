@@ -31,3 +31,22 @@ def test_suite_rule_fields():
     assert suite["rate_limits"]["inconclusive_above"] == 0.10
     for path in suite["reference_only"]:
         assert (ROOT / path).exists()
+
+
+SET2 = ROOT / "evals/scenarios/m2_4_groq_smoke2_set.yaml"
+
+
+# The corrected smoke set: same ids and schemas, calendar steps from an agent
+# run, and S1, S4-S9 unchanged from the first set.
+def test_corrected_smoke_set():
+    with SET2.open(encoding="utf-8") as f:
+        new = yaml.safe_load(f)
+    old = {c["id"]: c for c in load()["smoke"]["calls"]}
+    calls = new["calls"]
+    assert [c["schema"] for c in calls] == SCHEMAS
+    for call in calls:
+        if call["id"] in ("S2", "S3"):
+            assert call["source"] == "calendar_agent_run"
+        else:
+            assert call == old[call["id"]]
+    assert new["calendar_run"]["events"][0]["id"] == "smoke-evt-doctor"

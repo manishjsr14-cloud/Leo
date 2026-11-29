@@ -1,0 +1,72 @@
+# M2.4 Groq fallback fix round: corrected smoke set (2026-11-29). Committed by
+# itself BEFORE the fix-round code (AGENTS.md). Never edit this file to improve
+# a result; a better set is a new file.
+#
+# Why a new set: the first smoke set (m2_4_groq_rule.yaml, smoke) built the
+# calendar steps from the raw mock calendar tools, so the model was asked for
+# start and end, which the real calendar agent never asks: it reads the times
+# from the message and fills them by code (m2_4_groq_smoke_diagnosis_2026-11-29.md).
+# Here S2 and S3 come from a real run of the calendar agent (leo/agents/calendar.py
+# run_agent, MOCK calendar below, every call force_cloud), so the request is
+# exactly what the agent sends: code-filled times, the model gives only the
+# title (S2) or the event id (S3). S1 and S4-S9 are the first set's calls,
+# unchanged. All names, codes and facts are made up.
+#
+# Pass rule (the user's, unchanged from m2_4_groq_rule.yaml smoke):
+# - every call has provider groq
+# - every schema call returns output that matches its schema
+# - the summary call returns non-empty text
+# - no call fails with api_error (or any other error)
+# - a rate_limited call makes the smoke test inconclusive (Claude's reading, as before)
+# Added for the agent runs (Claude's, flagged): a call the agent run never
+# reaches (e.g. no later step) counts as not ok. Each rejected reply's text
+# (one the second try replaced, or a final one) is shown in the report.
+#
+# Suite rerun: same rule (m2_4_groq_rule.yaml, suite). Reading of "no LLM call
+# fails" now that a Groq reply that fails the schema is returned like a local
+# one instead of raising (Claude's reading, flagged, chosen before the run):
+# a call whose FINAL reply still fails the schema after the second try counts
+# as a failed call (bad_output), even if the agent loop then recovers; a first
+# reply that the second try replaced is not a failure, but its text is listed.
+
+calendar_run:
+  now: "2026-11-29T10:00:00+05:30"   # Sunday
+  events:
+    - {id: smoke-evt-doctor, title: Doctor appointment,
+       start: "2026-11-30T17:00:00+05:30", end: "2026-11-30T18:00:00+05:30"}
+
+calls:
+  - id: S1
+    schema: supervisor
+    agents: [calendar, research, productivity]
+    text: "Kal subah 9 baje dentist appointment add kar do."
+  - id: S2
+    schema: calendar_first_step
+    source: calendar_agent_run      # the run's first LLM call
+    text: "Add a meeting with Ravi tomorrow at 4 pm."
+  - id: S3
+    schema: calendar_step
+    source: calendar_agent_run      # the run's first call with the later-step schema
+    text: "Kal 5 baje wali doctor appointment cancel kar do."
+  - id: S4
+    schema: research_first_step
+    text: "Pune mein kal mausam kaisa rahega?"
+  - id: S5
+    schema: research_step
+    text: "Pune mein kal mausam kaisa rahega?"
+  - id: S6
+    schema: productivity_first_step
+    text: "Add a task: buy milk."
+  - id: S7
+    schema: productivity_step
+    text: "Add a task: buy milk."
+  - id: S8
+    schema: memory_extraction
+    text: "Mera favourite colour neela hai."
+  - id: S9
+    schema: summary
+    messages:
+      - {role: user, text: "Meri flight 6E 2134 kal subah 7 baje hai."}
+      - {role: assistant, text: "Theek hai, flight 6E 2134 kal subah 7 baje."}
+      - {role: user, text: "Hotel ka naam Sea Breeze hai, Goa mein."}
+      - {role: assistant, text: "Noted: Sea Breeze hotel, Goa."}
