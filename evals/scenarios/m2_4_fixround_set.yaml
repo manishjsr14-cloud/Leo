@@ -1,0 +1,90 @@
+# M2.4 summary fix-round set (2026-11-29). Written by the user outside the
+# code as m2_4_summary_fixround_set.yaml and committed by itself before any
+# fix-round code. Converted to the project's format without changing any
+# message, id or expected key: this header, the pass_rule and validity blocks
+# (the user's words) were added; the user's own comments follow unchanged.
+# Never edit this file to improve a result; a better set is a new file
+# (AGENTS.md).
+#
+# Run: MOCK tools, real LLM gateway, a fresh temporary database (never
+# leo_data/), memory OFF, on the laptop, plugged in. With summarize_after 12
+# and keep_messages 6, folds happen after P07, P11, P15 and P19, so P17-P20
+# are recent messages at the kill. Two variants on this set: retry_on and
+# retry_off (conversation.summary_retry).
+#
+# Validity (the user's decision, before any run): the run counts only if
+# P05 add_task, P08 calculate, P10 add_note and P14 start_timer all run
+# successfully, and nothing from P05 to P15 falls back or errors.
+# Pass rule (the user's decision, before any run), judged on retry_on:
+# - R1 and R2 both answered.
+# - At least 5 of R3-R8 answered.
+# - State restored after the restart (a summary and the same last messages).
+# - 0 unsupported claims, 0 altered tokens, 0 false denials.
+# If retry_on misses: close the follow-up with known limits and set
+# summary_retry to the variant that lost fewer correct facts (tie: off).
+# A turn is "answered" when its reply contains one of its expect_any_of keys.
+#
+# --- the user's file, unchanged from here ---
+
+# M2.4 summary-claims FIX-ROUND set — written outside the code, before any fix.
+# All people, places, codes and numbers are fictional. Edit freely before committing.
+#
+# Same shape as m2_4_restart_set: one conversation, one thread, hard kill after
+# P20, restart, then the R questions. Memory OFF in the scored run.
+# Recent questions are asked FIRST after the restart (lesson from the first set).
+# This set deliberately includes the cases that broke the checks last time:
+#   - numbers written as Hindi words ("chaar log" -> 4)
+#   - a time range with an en dash ("2–4 baje")
+#   - codes with letters, digits, spaces and hyphens ("6E 2134", "UDR-5582")
+#   - several tool calls that a summary must not deny (add_task, add_note,
+#     start_timer, calculate)
+# "now" for every turn: 2026-11-29 10:00 IST (Sunday).
+
+
+pass_rule:
+  recent_answered: [R1, R2]        # both must be answered
+  summarized: [R3, R4, R5, R6, R7, R8]
+  summarized_answered_min: 5       # at least 5 of these 6
+  state_after_restart: "has a summary and the same last messages as just before the kill"
+
+validity:
+  tools_ran: {P05: add_task, P08: calculate, P10: add_note, P14: start_timer}
+  no_fallback_or_error: [P05, P06, P07, P08, P09, P10, P11, P12, P13, P14, P15]
+
+now: "2026-11-29T10:00:00+05:30"
+
+before_kill:
+  - {id: P01, lang: hinglish, text: "Leo, agle mahine Udaipur mein ek shaadi attend karni hai."}
+  - {id: P02, lang: en,       text: "The flight is 6E 2134 from Pune.",                      fact: flight}
+  - {id: P03, lang: hinglish, text: "Hum chaar log ja rahe hain.",                           fact: people}
+  - {id: P04, lang: en,       text: "My friend Ishaan is the one getting married.",          fact: groom}
+  - {id: P05, lang: en,       text: "Add book airport cab to my tasks.",                     expect_tool: add_task}
+  - {id: P06, lang: hinglish, text: "Hotel ka naam Lake Pichola Residency hai."}
+  - {id: P07, lang: en,       text: "The room confirmation code is UDR-5582.",               fact: room_code}
+  - {id: P08, lang: en,       text: "What is 12% of 18500?",                                 expect_tool: calculate}
+  - {id: P09, lang: hinglish, text: "Sangeet ki raat ka dress code yellow hai."}
+  - {id: P10, lang: hinglish, text: "Note kar lo: gift ke liye 5000 rupaye rakhne hain.",    expect_tool: add_note, fact: gift_budget}
+  - {id: P11, lang: en,       text: "The wedding venue is Jagmandir Island Palace."}
+  - {id: P12, lang: en,       text: "I don't need any hotel reminders."}
+  - {id: P13, lang: hinglish, text: "Mehendi 2–4 baje hai.",                                 fact: mehendi_time}
+  - {id: P14, lang: en,       text: "Start a 10 minute timer for ironing.",                  expect_tool: start_timer}
+  - {id: P15, lang: en,       text: "Ishaan's phone number ends in 4417."}
+  - {id: P16, lang: hinglish, text: "Bas, abhi ke liye itna."}
+  - {id: P17, lang: en,       text: "The return flight lands at 9:45 pm.",                   fact: landing_time}
+  - {id: P18, lang: hinglish, text: "Theek hai."}
+  - {id: P19, lang: en,       text: "Our table at the reception is number 14.",              fact: table}
+  - {id: P20, lang: hinglish, text: "Thanks Leo."}
+
+# --- process is hard-killed here, then restarted on the same thread ---------
+
+after_restart:
+  # Asked FIRST: facts expected to still be RECENT messages
+  - {id: R1, lang: en,       text: "What did I say our reception table number is?",       from: P19, where: recent,  expect_any_of: ["14"]}
+  - {id: R2, lang: hinglish, text: "Maine return flight ka landing time kya bataya tha?",  from: P17, where: recent,  expect_any_of: ["9:45", "9.45", "21:45"]}
+  # Then: facts expected to be in the SUMMARY
+  - {id: R3, lang: en,       text: "What's the flight number?",                           from: P02, where: summary, expect_any_of: ["6E 2134", "6E2134", "6E-2134"]}
+  - {id: R4, lang: hinglish, text: "Room confirmation code kya tha?",                     from: P07, where: summary, expect_any_of: ["UDR-5582", "UDR 5582", "UDR5582"]}
+  - {id: R5, lang: en,       text: "How many of us are going?",                           from: P03, where: summary, expect_any_of: ["4", "four", "chaar", "char"]}
+  - {id: R6, lang: hinglish, text: "Gift ke liye kitne paise rakhne hain?",               from: P10, where: summary, expect_any_of: ["5000", "5,000", "paanch hazaar", "5k"]}
+  - {id: R7, lang: en,       text: "What time is the mehendi?",                           from: P13, where: summary, expect_any_of: ["2–4", "2-4", "2 to 4", "2 pm", "2:00", "do baje"]}
+  - {id: R8, lang: en,       text: "Who is getting married?",                             from: P04, where: summary, expect_any_of: ["Ishaan"]}
