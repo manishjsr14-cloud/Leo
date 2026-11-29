@@ -1,0 +1,106 @@
+{
+ "machine": "Machine: laptop (GPU: NVIDIA GeForce GTX 1650, 4096 MiB); power: plugged in (battery 100 %); Ollama: 0.40.19",
+ "commit": "dc93295",
+ "verdict": "passed",
+ "calls": [
+  {
+   "id": "S1",
+   "schema": "supervisor",
+   "schema_name": "SupervisorPlan",
+   "error": null,
+   "provider": "groq",
+   "valid": true,
+   "text": "{\"agents\":[\"calendar\"],\"task\":\"Add a dentist appointment at 9 AM tomorrow to the calendar\"}",
+   "total_s": 0.48499999998603016,
+   "rejected": []
+  },
+  {
+   "id": "S2",
+   "schema": "calendar_first_step",
+   "schema_name": "AgentFirstStep",
+   "error": null,
+   "provider": "groq",
+   "valid": true,
+   "text": "{\"create_event\": {\"title\": \"Meeting with Ravi\"}}",
+   "total_s": 0.6879999999655411,
+   "rejected": []
+  },
+  {
+   "id": "S3",
+   "schema": "calendar_step",
+   "schema_name": "AgentStep",
+   "error": null,
+   "provider": "groq",
+   "valid": true,
+   "text": "{\n  \"cancel_event\": {\n    \"event_id\": \"smoke-evt-doctor\"\n  }\n}",
+   "total_s": 1.7349999999860302,
+   "rejected": []
+  },
+  {
+   "id": "S4",
+   "schema": "research_first_step",
+   "schema_name": "AgentFirstStep",
+   "error": null,
+   "provider": "groq",
+   "valid": true,
+   "text": "{\"get_weather\": {\"place\": \"Pune\"}}",
+   "total_s": 5.702999999979511,
+   "rejected": []
+  },
+  {
+   "id": "S5",
+   "schema": "research_step",
+   "schema_name": "AgentStep",
+   "error": null,
+   "provider": "groq",
+   "valid": true,
+   "text": "{\"get_weather\": {\"place\": \"Pune\"}}",
+   "total_s": 6.920999999972992,
+   "rejected": []
+  },
+  {
+   "id": "S6",
+   "schema": "productivity_first_step",
+   "schema_name": "AgentFirstStep",
+   "error": null,
+   "provider": "groq",
+   "valid": true,
+   "text": "{\"add_task\": {\"title\": \"buy milk\"}}",
+   "total_s": 9.922000000020489,
+   "rejected": []
+  },
+  {
+   "id": "S7",
+   "schema": "productivity_step",
+   "schema_name": "AgentStep",
+   "error": null,
+   "provider": "groq",
+   "valid": true,
+   "text": "{\"add_task\": {\"title\": \"buy milk\"}}",
+   "total_s": 10.98499999998603,
+   "rejected": []
+  },
+  {
+   "id": "S8",
+   "schema": "memory_extraction",
+   "schema_name": "MemoryDecision",
+   "error": null,
+   "provider": "groq",
+   "valid": true,
+   "text": "{\"subject\":\"favorite_colour\",\"replaces\":0}",
+   "total_s": 3.889999999955762,
+   "rejected": []
+  },
+  {
+   "id": "S9",
+   "schema": "summary",
+   "schema_name": null,
+   "error": null,
+   "provider": "groq",
+   "valid": true,
+   "text": "- User: Meri flight 6E 2134 kal subah 7 baje hai.  \n- Leo: Confirmed flight 6E 2134 kal subah 7 baje.  \n- User: Hotel ka naam Sea Breeze hai, Goa mein.  \n- Leo: Noted Sea Breeze hotel, Goa.",
+   "total_s": 3.969000000040978,
+   "rejected": []
+  }
+ ]
+}
