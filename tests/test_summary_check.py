@@ -7,18 +7,27 @@ from langchain_core.messages import AIMessage, HumanMessage
 
 from leo.graph.responder import responder_node
 from leo.graph.summary import summarize_node, summary_request
-from leo.graph.summary_check import actions_run, is_claim, remove_sentences, unsupported
+from leo.graph.summary_check import (
+    actions_run,
+    altered_tokens,
+    drop_tool_lines,
+    is_claim,
+    remove_sentences,
+    unsupported,
+)
 from tests.graph_fakes import FakeChat
 
 CHARGER = ["Added task 'pack the charger'"]
+FACTS = "Train 12956, hotel HX4471, budget 25000, check-in 1:30 pm."
 
 
-# Four user/Leo pairs; the reply to q2 carries `actions` (the calls that ran).
+# Four user/Leo pairs (the first message gives FACTS); the reply to q2 carries
+# `actions` (the calls that ran).
 def thread(actions: list[str]) -> list:
     out = []
     for i in range(1, 5):
         meta = {"actions": actions} if i == 2 else {}
-        out += [HumanMessage(f"q{i}", id=f"h{i}"),
+        out += [HumanMessage(FACTS if i == 1 else f"q{i}", id=f"h{i}"),
                 AIMessage(f"a{i}", id=f"a{i}", response_metadata=meta)]
     return out
 
@@ -85,7 +94,7 @@ def test_reply_carries_actions():
 # The summary call sees "Tools run:" after every Leo line.
 def test_request_shows_tools_run():
     data = summary_request("", thread(CHARGER)[:4])[1]["content"]
-    assert "Leo: a1\nTools run: none" in data
+    assert f"User: {FACTS}\nLeo: a1\nTools run: none" in data
     assert "Leo: a2\nTools run: Added task 'pack the charger'" in data
 
 
@@ -121,3 +130,37 @@ def test_mixed_sentence_removed_and_logged(caplog):
         update = fold(FakeChat(bad), [])
     assert update["summary"] == "- Cab driver Govind."
     assert "summary sentence removed: - Budget 25000 and power bank added." in caplog.text
+
+
+# "Tools run:" lines copied into the summary are dropped, in the node too.
+def test_tools_run_lines_dropped():
+    text = "- Train 12956.\n- Tools run: Added task 'x'\nTools run: none"
+    assert drop_tool_lines(text) == "- Train 12956."
+    update = fold(FakeChat("- Train 12956.\n- Tools run: none"), [])
+    assert update["summary"] == "- Train 12956."
+
+
+# A number or code must appear exactly in the folded text or the old summary.
+def test_altered_tokens():
+    assert altered_tokens("- Hotel booking ID is HX4476.", FACTS) == \
+        [("- Hotel booking ID is HX4476.", "HX4476")]
+    assert altered_tokens("- Hotel HX4471, check-in 1:30 pm, budget 25000.", FACTS) == []
+    assert altered_tokens("- Train 12956.", "<summary>\n- Train 12956.\n</summary>") == []
+
+
+# HX4471 -> HX4476: the retry names the token and its fixed summary is used.
+def test_altered_code_fixed_on_retry():
+    fixed = "- Hotel booking ID is HX4471.\n- Train 12956."
+    chat = FakeChat("- Hotel booking ID is HX4476.\n- Train 12956.", fixed)
+    update = fold(chat, [])
+    assert update["summary"] == fixed
+    assert "has HX4476, which is not in the conversation" in chat.calls[1]["messages"][-1]["content"]
+
+
+# HX4476 again on the retry: that sentence is removed and logged; the fold happens.
+def test_altered_code_removed(caplog):
+    bad = "- Hotel booking ID is HX4476.\n- Train 12956."
+    with caplog.at_level(logging.WARNING, logger="leo.graph.summary"):
+        update = fold(FakeChat(bad, bad), [])
+    assert update["summary"] == "- Train 12956." and len(update["messages"]) == 6
+    assert "summary sentence removed: - Hotel booking ID is HX4476." in caplog.text

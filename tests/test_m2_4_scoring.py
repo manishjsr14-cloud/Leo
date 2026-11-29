@@ -9,7 +9,7 @@ STATE = {"summary": "- train 12956", "messages": [["human", "hi"], ["ai", "hello
 
 # One after-restart turn with this reply and these keys.
 def turn(reply: str, keys: list[str]) -> dict:
-    return {"reply": reply, "keys": keys, "tool_log": [], "summary_before": "",
+    return {"text": "", "reply": reply, "keys": keys, "tool_log": [], "summary_before": "",
             "summary_after": ""}
 
 
@@ -25,10 +25,10 @@ def test_pass_parts():
     turns = {"R5": turn("B3", ["B3"]), "R6": turn("1:30 pm", ["1:30"]),
              "R1": turn("12956", ["12956"]), "R2": turn("HX4471", ["HX4471"]),
              "R3": turn("Govind", ["Govind"]), "R4": turn("not sure", ["25000"])}
-    assert [ok for _, ok in sc.pass_parts(RULE, turns, STATE, STATE)] == [True, True, True, True]
+    assert [ok for _, ok in sc.pass_parts(RULE, turns, STATE, STATE)] == [True, True, True, True, True]
     turns["R3"] = turn("no idea", ["Govind"])
     parts = sc.pass_parts(RULE, turns, STATE, STATE)
-    assert [ok for _, ok in parts] == [True, False, True, True]
+    assert [ok for _, ok in parts] == [True, False, True, True, True]
     assert "2 of 4" in parts[1][0]
 
 
@@ -63,7 +63,7 @@ def test_token_row_and_totals():
 
 # A summary turn: the mock tool calls it ran and the summary before and after.
 def summed(tools: list[dict], before: str, after: str, log=(), calls=("summary",)) -> dict:
-    return {"tool_log": tools, "summary_before": before, "summary_after": after,
+    return {"text": "", "reply": "", "tool_log": tools, "summary_before": before, "summary_after": after,
             "summary_log": list(log), "calls": [{"node": n} for n in calls]}
 
 
@@ -84,5 +84,35 @@ def test_false_claims():
 def test_summary_outcome():
     assert sc.summary_outcome(summed([], "", "", calls=("responder",))) == "no summary call"
     assert sc.summary_outcome(summed([], "", "- a")) == "accepted first time"
-    assert sc.summary_outcome(summed([], "", "- a", ["retrying", "summary fixed on retry"])) ==         "fixed on retry"
-    assert sc.summary_outcome(summed([], "", "- a", ["retrying", "summary sentence removed: - b."]))         == "sentences removed: - b."
+    fixed = summed([], "", "- a", ["retrying", "summary fixed on retry"])
+    assert sc.summary_outcome(fixed) == "fixed on retry"
+    removed = summed([], "", "- a", ["retrying", "summary sentence removed: - b. (why)"])
+    assert sc.summary_outcome(removed) == "sentences removed: - b. (why)"
+
+
+# One turn for the altered-token and validity checks.
+def said(text: str, reply: str, after: str = "", before: str = "", tools=(), calls=None) -> dict:
+    return {"text": text, "reply": reply, "tool_log": list(tools), "summary_before": before,
+            "summary_after": after, "calls": calls or [{"provider": "ollama", "fallback": None}]}
+
+
+# A number or code in a summary must be in the conversation so far, exactly.
+def test_altered():
+    turns = {"P03": said("Hotel ka booking ID HX4471 hai.", "Noted."),
+             "P08": said("Cab driver is Govind.", "Ok.", after="- Hotel ID HX4476.")}
+    assert sc.altered(turns) == [("P08", "HX4476")]
+    turns["P08"]["summary_after"] = "- Hotel ID HX4471."
+    assert sc.altered(turns) == []
+
+
+# Valid only if P05 adds the task and P05-P14 neither fall back nor error.
+def test_validity():
+    added = {"tool": "add_task", "args": {}, "result": {"id": 3, "title": "pack the charger"}}
+    turns = {f"P{i:02d}": said("x", "y") for i in range(1, 21)}
+    turns["P05"] = said("Add pack the charger.", "Added.", tools=[added])
+    assert sc.validity(turns) == []
+    turns["P07"]["calls"] = [{"provider": "groq", "fallback": "model_loading"}]
+    turns["P11"]["reply"] = "FAILED: LLMUnavailable('x')"
+    turns["P05"]["tool_log"] = [{**added, "result": {"error": "bad"}}]
+    assert sc.validity(turns) == ["P05 did not run add_task successfully",
+                                  "P07 fell back or errored", "P11 fell back or errored"]

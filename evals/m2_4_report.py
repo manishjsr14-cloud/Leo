@@ -14,8 +14,11 @@ def secs(value) -> str:
     return "?" if value is None else f"{value:.1f}"
 
 
-# The result line from the summary variant's parts.
-def result_line(parts: list | None) -> str:
+# The result line from the summary variant's parts and the run-validity problems.
+def result_line(parts: list | None, invalid: list[str] = ()) -> str:
+    if invalid:
+        return ("**Result: INVALID RUN** (does not count; the user decides what next): "
+                + "; ".join(invalid) + ".")
     if parts is None:
         return "**Result: NOT MET** (a part of the run did not finish; see below)."
     if all(ok for _, ok in parts):
@@ -107,9 +110,11 @@ def summary_lines(run: dict) -> list[str]:
         out += [f"- {tid}: {sc.summary_outcome(r)}",
                 f"  - tool calls run so far: {'; '.join(lines) or 'none'}",
                 f"  - summary after: {r['summary_after']!r}"]
-    claims = sc.false_claims(run["turns"])
+    claims, tokens = sc.false_claims(run["turns"]), sc.altered(run["turns"])
     return out + ["", "Unsupported claims in accepted summaries: "
-                  + ("; ".join(f"{t}: {s}" for t, s in claims) or "none")]
+                  + ("; ".join(f"{t}: {s}" for t, s in claims) or "none"),
+                  "Altered numbers or codes in accepted summaries: "
+                  + ("; ".join(f"{t}: {s}" for t, s in tokens) or "none")]
 
 
 # The whole report.
@@ -122,7 +127,9 @@ def report(result: dict, data: dict) -> list[str]:
            (f"Summary settings: summarize_after {conv['summarize_after']}, keep_messages "
            f"{conv['keep_messages']}."),
            f"Databases left by the check: {runs['summary']['db']}, {runs['no_summary']['db']}.",
-           "", result_line(runs["summary"]["parts"]), "", "## Pass rule (summary variant)", ""]
+           "", result_line(runs["summary"]["parts"], sc.validity(runs["summary"]["turns"])),
+           "", ("Run validity (the user's rule): P05 runs add_task successfully and no turn from "
+           "P05 to P14 falls back or errors."), "", "## Pass rule (summary variant)", ""]
     out += [f"- {'met' if ok else 'MISSED'}: {text}" for text, ok in runs["summary"]["parts"]
             or []]
     out += ["", "## Kill and restart", ""]

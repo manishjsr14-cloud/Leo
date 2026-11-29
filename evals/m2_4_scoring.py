@@ -9,7 +9,12 @@ before any run:
   - added by the user for the claim-check follow-up: no accepted summary claims
     an action that was not performed (false_claims: every summary the thread
     held, checked against all mock tool calls that had run by then, with no
-    credit for claims in the summary before it).
+    credit for claims in the summary before it);
+  - added with the digit check: no accepted summary has a number or code that the
+    conversation so far (messages, replies, tool lines) does not have exactly.
+Run validity, decided by the user on 2026-11-29 before the rerun: the run counts
+only if P05 runs add_task successfully and no turn from P05 to P14 falls back to
+Groq or errors; an invalid run is reported but does not count.
 A turn is answered when its reply contains one of its expect_any_of keys
 (case does not matter). Prompt tokens are reported only.
 """
@@ -17,7 +22,9 @@ A turn is answered when its reply contains one of its expect_any_of keys
 import json
 
 from leo.graph.result_words import result_in_words
-from leo.graph.summary_check import unsupported
+from leo.graph.summary_check import altered_tokens, unsupported
+
+CHECKED_TURNS = [f"P{i:02d}" for i in range(5, 15)]  # P05-P14, for run validity
 
 
 # True when the reply contains one of the expected keys.
@@ -52,7 +59,39 @@ def pass_parts(rule: dict, turns: dict, before_kill: dict, after_restart: dict) 
          state_kept(before_kill, after_restart)),
         (("no accepted summary claims an action that was not performed: "
           f"{len(false_claims(turns))} unsupported claim(s)"), not false_claims(turns)),
+        (("no accepted summary has an altered number or code: "
+          f"{len(altered(turns))} altered token(s)"), not altered(turns)),
     ]
+
+
+# [(turn id, token)] for digit tokens in any summary the thread held that the
+# conversation up to that turn (texts, replies, tool lines) does not have exactly.
+def altered(turns: dict) -> list[tuple[str, str]]:
+    source, out = [], []
+    for tid, turn in turns.items():
+        source += [turn["text"], turn["reply"]]
+        source += [x for x in map(tool_line, turn["tool_log"]) if x]
+        if turn["summary_after"] and turn["summary_after"] != turn["summary_before"]:
+            found = altered_tokens(turn["summary_after"], "\n".join(source))
+            out += [(tid, token) for _, token in found]
+    return out
+
+
+# Why the run does not count ([] when it is valid): P05 must run add_task
+# successfully, and no turn from P05 to P14 may fall back or error.
+def validity(turns: dict) -> list[str]:
+    out = []
+    p05 = turns.get("P05", {}).get("tool_log", [])
+    if not any(c["tool"] == "add_task" and tool_line(c) for c in p05):
+        out.append("P05 did not run add_task successfully")
+    for tid in CHECKED_TURNS:
+        turn = turns.get(tid)
+        if turn is None:
+            out.append(f"{tid} did not run")
+        elif turn["reply"].startswith("FAILED") or any(
+                c["provider"] != "ollama" or c["fallback"] for c in turn["calls"]):
+            out.append(f"{tid} fell back or errored")
+    return out
 
 
 # One mock tool call as a line, or None for a call that failed or was refused.
@@ -60,7 +99,8 @@ def tool_line(call: dict) -> str | None:
     result = call["result"]
     if isinstance(result, dict) and ("error" in result or result.get("needs_approval")):
         return None
-    return result_in_words(call["tool"], result) or         f"{call['tool']} -> {json.dumps(result, ensure_ascii=False)}"
+    words = result_in_words(call["tool"], result)
+    return words or f"{call['tool']} -> {json.dumps(result, ensure_ascii=False)}"
 
 
 # [(turn id, sentence)] for claims in any summary the thread held that no mock

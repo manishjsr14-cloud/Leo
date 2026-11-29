@@ -53,7 +53,7 @@ def test_restart_check_plumbing(monkeypatch, capsys, tmp_path):
     assert summary["after_restart"] == summary["before_kill"]
     assert summary["before_kill"]["summary"].startswith("- facts")
     assert len(summary["before_kill"]["messages"]) == 8  # P17-P20
-    assert [ok for _, ok in summary["parts"]] == [True, True, True, True]
+    assert [ok for _, ok in summary["parts"]] == [True, True, True, True, True]
     assert len(runs["no_summary"]["before_kill"]["messages"]) == 40
     assert not runs["no_summary"]["parts"][2][1]  # no summary without the summary node
     calls = [c["node"] for t in summary["turns"].values() for c in t["calls"]]
@@ -62,5 +62,6 @@ def test_restart_check_plumbing(monkeypatch, capsys, tmp_path):
               "now": data["now"], "model": "fake", "runs": runs,
               "conversation": {"summarize_after": 12, "keep_messages": 6}}
     text = "\n".join(report(result, data))
-    assert "**Result: PASSED**" in text and "| R5 | B3 | yes | recent |" in text
+    assert "**Result: INVALID RUN**" in text  # the fake plans no add_task at P05
+    assert "P05 did not run add_task successfully" in text and "| R5 | B3 | yes | recent |" in text
     assert "## Summary calls (summary variant)" in text and ": accepted first time" in text
