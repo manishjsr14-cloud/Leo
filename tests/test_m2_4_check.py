@@ -28,8 +28,8 @@ def fake_chat(messages, output_model=None, force_cloud=False):
 
 
 # Run one part of the child in-process; return its events like run_child would.
-def run_part(monkeypatch, capsys, db, variant: str, part: str) -> dict:
-    monkeypatch.setattr(sys, "argv", ["m2_4_child", str(db), variant, part])
+def run_part(monkeypatch, capsys, db, variant: str, part: str, path=child.SET) -> dict:
+    monkeypatch.setattr(sys, "argv", ["m2_4_child", str(db), variant, part, str(path)])
     monkeypatch.setattr(sys, "stdin", io.StringIO(""))
     child.main()
     events = [json.loads(line) for line in capsys.readouterr().out.splitlines()]

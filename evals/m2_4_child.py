@@ -1,11 +1,14 @@
 """One process of the M2.4 restart check: runs one part of the conversation.
 
-  python -m evals.m2_4_child <database> <variant> <part>
+  python -m evals.m2_4_child <database> <variant> <part> [<set>]
 
 variant: "summary" (the graph ends with the rolling summary, config
-conversation) or "no_summary" (checkpoints only). part 1 runs P01-P20, prints
-the thread's state, then waits for input like the CLI, where the parent
-hard-kills it. part 2 prints the state it finds, then runs R5, R6, R1-R4.
+conversation), "no_summary" (checkpoints only), or "retry_on" / "retry_off"
+(the summary with conversation.summary_retry on or off; fix round). part 1
+runs the set's before_kill turns, prints the thread's state, then waits for
+input like the CLI, where the parent hard-kills it. part 2 prints the state it
+finds, then runs the after_restart turns in the set's order. <set> defaults
+to the M2.4 restart set.
 Leo's real graph with memory OFF (the user's decision), MOCK tools, the real
 LLM gateway, a fixed "now", and the checkpointer on the given temporary
 database (never leo_data/). Each event is one JSON line on stdout.
@@ -83,7 +86,10 @@ def restart_graph(db: Path, variant: str, config, now: datetime, chat, log: list
         "calendar": tagged(calendar_agent(chat, by_name(mock_calendar_tools(
             log, data["mock_calendar"])), steps, config.calendar, now=lambda: now),
             "calendar", runs)}
-    conversation = config.conversation if variant == "summary" else None
+    retry = {"retry_on": True, "retry_off": False}.get(variant)
+    conversation = None if variant == "no_summary" else config.conversation
+    if retry is not None:
+        conversation = conversation.model_copy(update={"summary_retry": retry})
     return build_graph(chat, agents=agents, config=config, now=lambda: now,
                        checkpointer=open_checkpointer(open_db(db)), conversation=conversation)
 
@@ -125,7 +131,8 @@ def run_one(graph, turn: dict, chat, log: list, runs: list) -> dict:
 # Run one part and print its events; part 1 then waits to be killed.
 def main() -> None:
     db, variant, part = Path(sys.argv[1]), sys.argv[2], sys.argv[3]
-    data = yaml.safe_load(SET.read_text(encoding="utf-8"))
+    path = Path(sys.argv[4]) if len(sys.argv) > 4 else SET
+    data = yaml.safe_load(path.read_text(encoding="utf-8"))
     config, now = gateway.load_config(), datetime.fromisoformat(data["now"])
     load_model(config)  # warm-up, as the CLI does; not part of the conversation
     chat, log, runs = SummaryTimedChat(), [], []

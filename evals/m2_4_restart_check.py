@@ -34,8 +34,8 @@ VARIANTS = ["summary", "no_summary"]
 
 # Run one child process and collect its events. The child is hard-killed as
 # soon as it says it is waiting for the next message (part 1 only says so).
-def run_child(db: Path, variant: str, part: str) -> dict:
-    command = [sys.executable, "-m", "evals.m2_4_child", str(db), variant, part]
+def run_child(db: Path, variant: str, part: str, set_path: Path = SET) -> dict:
+    command = [sys.executable, "-m", "evals.m2_4_child", str(db), variant, part, str(set_path)]
     proc = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                             text=True, encoding="utf-8")
     events, killed = [], False
