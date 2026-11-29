@@ -1,0 +1,83 @@
+# M2.4 follow-up: Groq fallback check (2026-11-29). The user's decisions,
+# written here and committed by itself BEFORE any check code (AGENTS.md).
+# Never edit this file to improve a result; a changed rule is a new file.
+#
+# Why: every agent call that fell back to Groq failed with a 400, because the
+# schema name sent was "RootModel[Union[...]]" and Groq allows only
+# ^[a-zA-Z0-9_-]+$ (m2_4_claims_run_diagnosis_2026-11-29.md).
+#
+# Part 1, the suite runs (both on the same commit, laptop, MOCK tools):
+# - First the M1.10 suite (evals/scenarios/m1_10_suite.yaml) runs locally
+#   (Ollama, normal gateway) with evals/run_eval.py. This is the baseline.
+# - Right after it, the same suite runs with force_cloud on every call: every
+#   LLM call goes to Groq (openai/gpt-oss-120b).
+# - The Groq report puts its routing accuracy, tool-call accuracy and turns
+#   passed next to the local run's. The M1.10 reports run1 and run2
+#   (2026-11-23) are listed for reference only, not compared.
+#
+# Part 2, the smoke test: one real force_cloud call per structured-output
+# schema, plus one summary call, each with the short made-up input below.
+
+suite:
+  file: evals/scenarios/m1_10_suite.yaml
+  baseline: local run on the same commit, right before the Groq run
+  reference_only:
+    - evals/reports/m1.10_eval_2026-11-23_run1.json
+    - evals/reports/m1.10_eval_2026-11-23_run2.json
+  validity: every LLM call in the Groq run has provider groq
+  pass_rule:
+    - every turn gets a reply (not empty, not "FAILED: ...")
+    - no LLM call fails with api_error (or any other error), except rate_limited
+  reported_not_judged:   # Groq is a different model from the local one
+    - routing accuracy
+    - tool-call accuracy
+    - turns passed (all checks)
+  rate_limits:
+    # A turn with a rate_limited call is reported separately and is not a failure.
+    # More than this share of suite turns rate limited: the run is inconclusive,
+    # it is repeated later and not judged.
+    inconclusive_above: 0.10
+
+smoke:
+  pass_rule:
+    - every call has provider groq
+    - every schema call returns output that matches its schema
+    - the summary call returns non-empty text
+    - no call fails with api_error (or any other error)
+  # Not stated by the user (Claude's reading, flagged in the report): a
+  # rate_limited smoke call makes the smoke test inconclusive, repeated later.
+  rate_limited: inconclusive
+  # All names, codes and facts are made up.
+  calls:
+    - id: S1
+      schema: supervisor
+      agents: [calendar, research, productivity]
+      text: "Kal subah 9 baje dentist appointment add kar do."
+    - id: S2
+      schema: calendar_first_step
+      text: "Add a meeting with Ravi tomorrow at 4 pm."
+    - id: S3
+      schema: calendar_step
+      text: "Add a meeting with Ravi tomorrow at 4 pm."
+    - id: S4
+      schema: research_first_step
+      text: "Pune mein kal mausam kaisa rahega?"
+    - id: S5
+      schema: research_step
+      text: "Pune mein kal mausam kaisa rahega?"
+    - id: S6
+      schema: productivity_first_step
+      text: "Add a task: buy milk."
+    - id: S7
+      schema: productivity_step
+      text: "Add a task: buy milk."
+    - id: S8
+      schema: memory_extraction
+      text: "Mera favourite colour neela hai."
+    - id: S9
+      schema: summary
+      messages:
+        - {role: user, text: "Meri flight 6E 2134 kal subah 7 baje hai."}
+        - {role: assistant, text: "Theek hai, flight 6E 2134 kal subah 7 baje."}
+        - {role: user, text: "Hotel ka naam Sea Breeze hai, Goa mein."}
+        - {role: assistant, text: "Noted: Sea Breeze hotel, Goa."}
