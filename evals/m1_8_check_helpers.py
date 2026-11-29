@@ -9,6 +9,13 @@ from leo.graph.supervisor import SupervisorPlan
 from leo.llm import gateway
 
 
+# Which node made a call, read from its schema: supervisor, responder or agent.
+def node_name(output_model) -> str:
+    if isinstance(output_model, type) and issubclass(output_model, SupervisorPlan):
+        return "supervisor"
+    return "responder" if output_model is None else "agent"
+
+
 class TimedChat:
     """Wraps gateway.chat and records each call: node, provider, reply, tokens, times."""
 
@@ -18,14 +25,8 @@ class TimedChat:
     # Call the real gateway and record who called it and how long it took.
     def __call__(self, messages, output_model=None, force_cloud=False):
         result = gateway.chat(messages, output_model, force_cloud)
-        if isinstance(output_model, type) and issubclass(output_model, SupervisorPlan):
-            node = "supervisor"
-        elif output_model is None:
-            node = "responder"
-        else:
-            node = "agent"
         self.calls.append({
-            "node": node, "provider": result.provider, "fallback": result.fallback_reason,
+            "node": node_name(output_model), "provider": result.provider, "fallback": result.fallback_reason,
             "text": result.text, "prompt_tokens": result.prompt_tokens,
             "first_token_s": result.first_token_s, "total_s": result.total_s})
         return result

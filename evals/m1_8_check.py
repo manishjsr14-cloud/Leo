@@ -46,8 +46,10 @@ ISSUE_TURNS = {"I01", "I02", "I03", "I04", "I05"}
 
 
 # Run one turn on a fresh graph and mock tools. Returns a dict with everything found.
-def run_one(turn: dict, data: dict, config, now: datetime, memory=None) -> dict:
-    chat, log, runs, steps = TimedChat(), [], [], config.agent.max_steps
+# force_cloud sends every LLM call to Groq; chat replaces the TimedChat (Groq check).
+def run_one(turn: dict, data: dict, config, now: datetime, memory=None,
+            force_cloud: bool = False, chat=None) -> dict:
+    chat, log, runs, steps = chat or TimedChat(), [], [], config.agent.max_steps
     calendar = by_name(mock_calendar_tools(log, data["mock_calendar"]))
     web = by_name(mock_research_tools(log, data["mock_weather"]))
     tasks = by_name(mock_productivity_tools(log))
@@ -61,7 +63,7 @@ def run_one(turn: dict, data: dict, config, now: datetime, memory=None) -> dict:
                         now=lambda: now)  # the responder's now (M2.3c)
     start = time.perf_counter()
     try:
-        reply = str(cli.run_turn(graph, [], turn["text"], False)[0].content)
+        reply = str(cli.run_turn(graph, [], turn["text"], force_cloud)[0].content)
     except LLMUnavailable as error:  # both models failed: report it
         reply = f"FAILED: {error!r}"
     wall = time.perf_counter() - start

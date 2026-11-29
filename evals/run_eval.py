@@ -54,12 +54,15 @@ def known_keys(files: list[tuple[Path, dict]]) -> dict[str, str]:
 
 
 # Run one turn: the turn with its language, and the file data with its calendar.
-def run_turn(turn: dict, data: dict, lang: str, config, memory=None) -> dict:
+# force_cloud and chat are for the Groq fallback check (evals/m2_4_groq_check.py).
+def run_turn(turn: dict, data: dict, lang: str, config, memory=None,
+             force_cloud: bool = False, chat=None) -> dict:
     turn = {**turn, "lang": turn.get("lang", lang)}
     data = dict(data)
     if "calendars" in data:
         data["mock_calendar"] = data["calendars"][turn["calendar"]]
-    return run_one(turn, data, config, datetime.fromisoformat(data["now"]), memory)
+    return run_one(turn, data, config, datetime.fromisoformat(data["now"]), memory,
+                   force_cloud, chat)
 
 
 # The JSON-ready record of one scored turn.
