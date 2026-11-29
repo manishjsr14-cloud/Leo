@@ -32,6 +32,8 @@ class ConversationConfig(Strict):
     thread_id: str = Field(min_length=1)  # the CLI's default thread
     summarize_after: int = Field(ge=2)    # more messages than this: summarize the older ones
     keep_messages: int = Field(ge=2)      # the last messages kept as they are
+    summary_max_lines: int = Field(ge=1)  # summary lines kept; the oldest drop above this
+    summary_retry: bool                   # retry a summary with a problem once before removing
 
     # Keeping must leave something to summarize.
     @model_validator(mode="after")

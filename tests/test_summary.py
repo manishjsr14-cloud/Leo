@@ -31,15 +31,16 @@ def test_no_summary_at_or_below_the_limit():
     assert chat.calls == []
 
 
-# Above the limit the older messages are removed, the last ones kept, and the
-# old summary and the older messages go to the model as delimited data.
+# Above the limit the older messages are removed, the last ones kept, only the
+# older messages go to the model as delimited data, and the new lines follow
+# the old summary (append-only).
 def test_older_messages_folded_into_the_summary():
     chat = FakeChat("- new summary")
     update = summarize_node({"messages": pairs(4), "summary": "- old"}, chat, keep=2, limit=6)
-    assert update["summary"] == "- new summary"
+    assert update["summary"] == "- old\n- new summary"
     assert [m.id for m in update["messages"]] == ["h1", "a1", "h2", "a2", "h3", "a3"]
     data = chat.calls[0]["messages"][1]["content"]
-    assert "<summary>\n- old\n</summary>" in data
+    assert data.startswith("<conversation>\n") and "- old" not in data
     assert "User: q1\nLeo: a1" in data and "User: q3\nLeo: a3" in data and "q4" not in data
 
 
@@ -92,7 +93,7 @@ def test_graph_keeps_summary_and_recent_messages():
     assert saved["summary"] == "reply"  # the fake answers every call the same way
     assert [m.content for m in saved["messages"]] == ["message 4", "reply"]
     summary_calls = [i for i, c in enumerate(chat.calls)
-                     if c["messages"][-1]["content"].startswith("<summary>")]
+                     if c["messages"][-1]["content"].startswith("<conversation>")]
     assert len(summary_calls) == 1 and shown[-1] == summary_calls[0]
     cli.run_turn(graph, [], "message 5", False, thread_id="t")
     assert "Earlier in this conversation:\nreply" in [m["content"] for m in chat.calls[-1]["messages"]]

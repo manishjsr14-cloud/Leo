@@ -49,7 +49,7 @@ class SummaryTimedChat(TimedChat):
     # Call the gateway; mark the call when it is the summary or its retry.
     def __call__(self, messages, output_model=None, force_cloud=False):
         result = super().__call__(messages, output_model, force_cloud)
-        if len(messages) > 1 and str(messages[1]["content"]).startswith("<summary>"):
+        if len(messages) > 1 and str(messages[1]["content"]).startswith("<conversation>"):
             self.calls[-1]["node"] = "summary"
         return result
 

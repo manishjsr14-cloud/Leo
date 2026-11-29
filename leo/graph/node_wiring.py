@@ -68,7 +68,8 @@ def add_summary_node(graph: StateGraph, chat: Callable, conversation: Conversati
     # Summary node with the LLM and the limits filled in.
     def summarize(state: LeoState, config: RunnableConfig) -> dict:
         return summarize_node(state, chat, conversation.keep_messages,
-                              conversation.summarize_after, cloud_requested(config))
+                              conversation.summarize_after, cloud_requested(config),
+                              conversation.summary_max_lines, conversation.summary_retry)
 
     graph.add_node("summarize", traced("summarize", "chain", summarize, {
         "prompt_version": summary_module.PROMPT.tag}))

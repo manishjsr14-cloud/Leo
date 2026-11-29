@@ -1,18 +1,22 @@
-"""The rolling conversation summary (M2.4, architecture section 6.6).
+"""The rolling conversation summary (M2.4, architecture section 4.6).
 
 At the end of a turn, when the thread holds more than conversation.summarize_after
-messages, the older ones are folded into state["summary"] by one LLM call and
-removed from the state; the last conversation.keep_messages stay as they are
-(the cut moves forward to a user message, so the recent part starts with one).
-Prompts then carry the summary as one system line before the recent messages
+messages, the older ones are summarized by one LLM call and removed from the
+state; the last conversation.keep_messages stay as they are (the cut moves
+forward to a user message, so the recent part starts with one). Prompts then
+carry the summary as one system line before the recent messages
 (leo/graph/state.py, summary_message). If the call fails, nothing is removed
 and the old summary stays. The node runs after the reply has been shown.
-Each Leo line goes to the model with the tool calls that ran in that turn
-("Tools run: ..."); such lines copied into the summary are dropped. A summary
-that claims an action no call did, or has a number or code that is not in the
-folded text (leo/graph/summary_check.py), is asked for once more, naming each
-problem; if the retry still has one, only those sentences are removed and
-logged. A problem never stops the fold, so messages do not pile up.
+Append-only, capped (the user's decision in the fix round): the model sees only
+the newly folded messages and writes lines for them; the old summary's lines are
+kept as they are and never sent back, and above conversation.summary_max_lines
+the oldest lines drop. Each Leo line goes to the model with the tool calls that
+ran in that turn ("Tools run: ..."); such lines copied into the summary are
+dropped. New lines that claim an action no call did, deny one that ran, or have
+a number or code that is not in the folded text (leo/graph/summary_check.py)
+are asked for once more, naming each problem (when conversation.summary_retry
+is on); sentences that still have one are removed and logged. A problem never
+stops the fold, so messages do not pile up.
 """
 
 import logging
@@ -63,59 +67,66 @@ def transcript(messages: list[AnyMessage]) -> str:
     return "\n".join(lines)
 
 
-# The summary call's messages: the prompt, then the old summary and the older
-# messages as delimited data.
-def summary_request(old_summary: str, older: list[AnyMessage]) -> list[dict]:
-    data = (f"<summary>\n{old_summary or '(none yet)'}\n</summary>\n"
-            f"<conversation>\n{transcript(older)}\n</conversation>")
+# The summary call's messages: the prompt, then only the newly folded messages
+# as delimited data (the old summary is never sent back).
+def summary_request(older: list[AnyMessage]) -> list[dict]:
+    data = f"<conversation>\n{transcript(older)}\n</conversation>"
     return [{"role": "system", "content": PROMPT.render()}, {"role": "user", "content": data}]
 
 
-# [(sentence, why)] for the summary's problems: unsupported action claims, and
+# [(sentence, why)] for the new lines' problems: unsupported action claims, and
 # numbers or codes not found exactly in `source`.
-def problems(text: str, actions: list[str], old_summary: str, source: str) -> list:
-    claims = [(s, CLAIM) for s in unsupported(text, actions, old_summary)]
+def problems(text: str, actions: list[str], source: str) -> list:
+    claims = [(s, CLAIM) for s in unsupported(text, actions)]
     return claims + [(s, f"has {token}, which is not in the conversation")
                      for s, token in altered_tokens(text, source)]
 
 
-# The new summary with no problem: as written, from one retry that names the
-# problems, or with the sentences that still have one removed.
-def checked_summary(text: str, request: list[dict], chat: Callable, force_cloud: bool,
-                    actions: list[str], old_summary: str, source: str) -> str:
-    found = problems(text, actions, old_summary, source)
+# The new lines with no problem: as written, from one retry that names the
+# problems (when `retry` is on), or with the sentences that still have one removed.
+def checked_lines(text: str, request: list[dict], chat: Callable, force_cloud: bool,
+                  actions: list[str], source: str, retry: bool = True) -> str:
+    found = problems(text, actions, source)
     if not found:
         return text
-    log.warning("summary has problems, retrying: %s", found)
-    named = "\n".join(f"{s} ({why})" for s, why in found)
-    retry = [*request, {"role": "assistant", "content": text},
-             {"role": "system", "content": RETRY_NOTE + named}]
-    try:
-        again = drop_tool_lines(chat(retry, None, force_cloud).text.strip())
-    except LLMUnavailable as error:
-        log.warning("summary retry failed: %s", error)
-        again = ""
-    if again and not problems(again, actions, old_summary, source):
-        log.warning("summary fixed on retry")
-        return again
+    again = ""
+    if retry:
+        log.warning("summary has problems, retrying: %s", found)
+        named = "\n".join(f"{s} ({why})" for s, why in found)
+        messages = [*request, {"role": "assistant", "content": text},
+                    {"role": "system", "content": RETRY_NOTE + named}]
+        try:
+            again = drop_tool_lines(chat(messages, None, force_cloud).text.strip())
+        except LLMUnavailable as error:
+            log.warning("summary retry failed: %s", error)
+        if again and not problems(again, actions, source):
+            log.warning("summary fixed on retry")
+            return again
     again = again or text
-    for sentence, why in problems(again, actions, old_summary, source):
+    for sentence, why in problems(again, actions, source):
         log.warning("summary sentence removed: %s (%s)", sentence, why)
         again = remove_sentences(again, [sentence])
     return again
 
 
+# The old summary's lines unchanged, then the new lines; above `max_lines`
+# the oldest lines drop.
+def capped(old: str, new: str, max_lines: int) -> str:
+    lines = [line for line in f"{old}\n{new}".splitlines() if line.strip()]
+    return "\n".join(lines[-max_lines:])
+
+
 # Fold the older messages into the summary when there are more than `limit`
 # messages; otherwise (or if the model fails) change nothing.
 def summarize_node(state: LeoState, chat: Callable, keep: int, limit: int,
-                   force_cloud: bool = False) -> dict:
+                   force_cloud: bool = False, max_lines: int = 30, retry: bool = True) -> dict:
     messages, old = state.get("messages", []), state.get("summary", "")
     if len(messages) <= limit:
         return {}
     older = messages[:recent_start(messages, keep)]
     if not older:
         return {}
-    request = summary_request(old, older)
+    request = summary_request(older)
     try:
         result = chat(request, None, force_cloud)
     except LLMUnavailable as error:
@@ -126,9 +137,9 @@ def summarize_node(state: LeoState, chat: Callable, keep: int, limit: int,
         log.warning("summary call returned nothing, messages kept")
         return {}
     actions = [line for m in older for line in actions_of(m)]
-    source = request[1]["content"]  # the old summary and the folded messages with their tools
-    text = checked_summary(text, request, chat, force_cloud, actions, old, source).strip()
+    source = request[1]["content"]  # the folded messages with their tool lines
+    text = checked_lines(text, request, chat, force_cloud, actions, source, retry).strip()
     if not text:  # every sentence was removed: keep the old summary, still fold
         log.warning("summary empty after removals, old summary kept")
-        text = old
-    return {"summary": text, "messages": [RemoveMessage(id=m.id) for m in older]}
+    return {"summary": capped(old, text, max_lines),
+            "messages": [RemoveMessage(id=m.id) for m in older]}

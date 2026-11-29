@@ -93,7 +93,7 @@ def test_reply_carries_actions():
 
 # The summary call sees "Tools run:" after every Leo line.
 def test_request_shows_tools_run():
-    data = summary_request("", thread(CHARGER)[:4])[1]["content"]
+    data = summary_request(thread(CHARGER)[:4])[1]["content"]
     assert f"User: {FACTS}\nLeo: a1\nTools run: none" in data
     assert "Leo: a2\nTools run: Added task 'pack the charger'" in data
 
