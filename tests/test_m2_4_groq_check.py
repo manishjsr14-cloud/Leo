@@ -8,7 +8,9 @@ import pytest
 from evals import m2_4_groq_check, m2_4_groq_smoke
 from evals.m2_4_groq_scoring import (
     ErrorRecordingChat,
+    errors,
     load_rule,
+    rejected_lines,
     smoke_verdict,
     suite_verdict,
     turn_outcome,
@@ -95,12 +97,34 @@ def fake_groq(messages, output_model=None, force_cloud=False):
     return llm_result("Theek hai.", provider="groq")
 
 
-# The whole suite runs in-process with force_cloud and every call on the fake Groq.
+# The whole suite runs in-process with force_cloud and every call on the fake
+# Groq. Its agent replies fail the schema, so those turns fail as bad_output
+# and their texts are listed; the other turns are ok.
 def test_run_suite_with_fake_groq(monkeypatch):
     monkeypatch.setattr(gateway, "chat", fake_groq)
     records = m2_4_groq_check.run_suite(load_config())
     assert len(records) == 42
-    assert suite_verdict(records, 0.10)["verdict"] == "passed"
+    check = suite_verdict(records, 0.10)
+    assert check["verdict"] == "failed" and check["not_groq"] == []
+    agent_turns = [r["key"] for r in records if any(c["node"] == "agent" for c in r["calls"])]
+    assert agent_turns and check["failed"] == agent_turns
+    assert {e for r in records for e in errors(r)} == {"bad_output"}
+    lines = rejected_lines([(r["key"], c) for r in records for c in r["calls"]])
+    assert all("final, failed the schema): `not json`" in line for line in lines)
+
+
+# A final invalid reply is bad_output; a rejected first try that the second
+# try replaced is listed but is not a failure.
+def test_rejected_texts_and_bad_output():
+    replaced = {"node": "agent", "provider": "groq", "valid": True, "rejected": ["oops"],
+                "text": "{}"}
+    final = {"node": "agent", "provider": "groq", "valid": False, "rejected": [],
+             "text": "bad\n`x`"}
+    assert turn_outcome({"key": "a", "reply": "ok", "calls": [replaced]}) == "ok"
+    assert turn_outcome({"key": "b", "reply": "ok", "calls": [final]}) == "failed"
+    assert rejected_lines([("a", replaced), ("b", final)]) == [
+        "- a (agent, replaced by the second try): `oops`",
+        "- b (agent, final, failed the schema): `bad 'x'`"]
 
 
 # A fake Groq whose every reply is valid (the smoke runner only reads `valid`).

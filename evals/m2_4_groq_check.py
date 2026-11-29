@@ -23,6 +23,7 @@ from evals.m2_4_groq_scoring import (
     comparison_table,
     errors,
     load_rule,
+    rejected_lines,
     suite_verdict,
 )
 from evals.machine import machine_line
@@ -88,6 +89,11 @@ def main() -> None:
              (f"Every LLM call sent to {config.llm.fallback.model} (force_cloud). All tools "
              f"are mocks. Rule: {Path('evals/scenarios/m2_4_groq_rule.yaml').as_posix()}."), "",
              *verdict_lines(check, limit),
+             "## Rejected replies", "",
+             ("Every Groq reply that failed the schema: replaced by the second try, or "
+              "final (a final one counts as a failed call, bad_output: the reading in "
+              "evals/scenarios/m2_4_groq_smoke2_set.yaml)."), "",
+             *rejected_lines([(r["key"], c) for r in records for c in r["calls"]]), "",
              "## Groq run next to the local run (reported, not judged)", "",
              ("Groq is a different model, so these rates are not judged. The Groq column "
              f"counts {len(scored)} turns (rate-limited turns left out). The M1.10 runs "

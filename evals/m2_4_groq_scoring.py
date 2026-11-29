@@ -26,13 +26,16 @@ def load_rule() -> dict:
 
 class ErrorRecordingChat(TimedChat):
     """TimedChat that also records a call that raised (with its reason), then
-    raises it again, so a failed agent call is never missed."""
+    raises it again, so a failed agent call is never missed; and, for every
+    call, whether its reply matched the schema and the texts it rejected."""
 
     # Call the gateway; on LLMUnavailable record the failure and raise it again.
     def __call__(self, messages, output_model=None, force_cloud=False):
         start = time.perf_counter()
         try:
-            return super().__call__(messages, output_model, force_cloud)
+            result = super().__call__(messages, output_model, force_cloud)
+            self.calls[-1].update(valid=result.valid, rejected=result.rejected)
+            return result
         except LLMUnavailable as error:
             self.calls.append({
                 "node": node_name(output_model), "provider": "groq", "fallback": None,
@@ -41,9 +44,30 @@ class ErrorRecordingChat(TimedChat):
             raise
 
 
-# The reasons of the calls in one turn that failed.
+# The reasons of the calls in one turn that failed. A call whose final reply
+# still failed the schema counts as bad_output (fix-round reading,
+# evals/scenarios/m2_4_groq_smoke2_set.yaml).
 def errors(record: dict) -> list[str]:
-    return [c["error"] for c in record["calls"] if c.get("error")]
+    return [c["error"] if c.get("error") else "bad_output" for c in record["calls"]
+            if c.get("error") or c.get("valid") is False]
+
+
+# Markdown lines with every rejected reply text: the ones a second try replaced
+# and the final ones that still failed the schema. `items` is [(label, call)].
+def rejected_lines(items: list[tuple[str, dict]]) -> list[str]:
+    lines = []
+    for label, call in items:
+        texts = [("replaced by the second try", t) for t in call.get("rejected") or []]
+        if call.get("valid") is False:
+            texts.append(("final, failed the schema", call.get("text") or ""))
+        for kind, text in texts:
+            lines.append(f"- {label} ({call.get('node', '-')}, {kind}): `{one_line(text)}`")
+    return lines or ["- none"]
+
+
+# A reply text on one line, with backticks made safe for Markdown.
+def one_line(text: str) -> str:
+    return " ".join(text.split()).replace("`", "'")
 
 
 # One turn's outcome: "failed" (any error but a rate limit, or no real reply),
