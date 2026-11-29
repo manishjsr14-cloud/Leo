@@ -37,6 +37,7 @@ from leo.graph.offer_reply import offer_reply
 from leo.graph.quick_reply import quick_reply
 from leo.graph.result_words import refused_words, result_in_words, still_on_calendar
 from leo.graph.state import LeoState, latest_user_text, summary_message
+from leo.graph.summary_check import actions_run
 from leo.language.calendar_words import asks_to_cancel
 from leo.language.time_parser import current_time
 from leo.llm.prompts import load_prompt
@@ -120,15 +121,16 @@ def responder_messages(state: LeoState) -> list[dict]:
             {"role": "system", "content": f"Reply in {language}."}]
 
 
-# The reply as an AIMessage, with provider, model and timings in response_metadata.
-def reply_message(text: str, result=None) -> AIMessage:
+# The reply as an AIMessage, with provider, model, timings and the tool calls
+# that ran this turn ("actions", read by the rolling summary) in response_metadata.
+def reply_message(text: str, result=None, actions: list[str] | None = None) -> AIMessage:
     metadata = {"provider": "code", "model": None, "total_s": 0.0, "first_token_s": None,
                 "fallback_reason": None}
     if result is not None:
         metadata = {"provider": result.provider, "model": result.model,
                     "total_s": result.total_s, "first_token_s": result.first_token_s,
                     "fallback_reason": result.fallback_reason}
-    return AIMessage(content=text, response_metadata=metadata)
+    return AIMessage(content=text, response_metadata={**metadata, "actions": actions or []})
 
 
 # The reply: code-written for a single successful write, else from the LLM,
@@ -137,12 +139,13 @@ def responder_node(state: LeoState, chat: Callable, force_cloud: bool = False,
                    now: datetime | None = None) -> dict:
     text = (offer_reply(state, now or current_time())  # M2.3c fix round a
             or quick_reply(state) or calendar_reply(state))
+    actions = actions_run(state.get("agent_results") or {})
     if text is not None:
-        return {"messages": [reply_message(text)]}
+        return {"messages": [reply_message(text, actions=actions)]}
     messages = responder_messages(state)
     result = chat(messages, None, force_cloud)
     if state.get("language") in ("en", "hinglish") and DEVANAGARI.search(result.text):
         retry = [*messages, {"role": "assistant", "content": result.text},
                  {"role": "system", "content": RETRY_NOTE}]
         result = chat(retry, None, force_cloud)
-    return {"messages": [reply_message(result.text, result)]}
+    return {"messages": [reply_message(result.text, result, actions)]}
