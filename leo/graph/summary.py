@@ -26,6 +26,7 @@ from langchain_core.messages import AnyMessage, HumanMessage, RemoveMessage
 
 from leo.graph.state import LeoState
 from leo.graph.summary_check import drop_tool_lines, remove_sentences, unsupported
+from leo.graph.summary_denials import false_denials
 from leo.graph.summary_tokens import altered_tokens
 from leo.llm.gateway import LLMUnavailable
 from leo.llm.prompts import load_prompt
@@ -35,6 +36,7 @@ PROMPT = load_prompt("summary")
 RETRY_NOTE = ("These sentences are wrong. Write the summary again: leave each one out, or copy "
               "the number or code exactly as the conversation has it; keep everything else:\n")
 CLAIM = "says Leo did something that no tool call did"
+DENIAL = "says Leo did not do something that a tool call did"
 
 
 # Where the kept recent messages start: `keep` from the end, moved forward to a
@@ -70,19 +72,22 @@ def summary_request(older: list[AnyMessage]) -> list[dict]:
     return [{"role": "system", "content": PROMPT.render()}, {"role": "user", "content": data}]
 
 
-# [(sentence, why)] for the new lines' problems: unsupported action claims, and
-# numbers or codes not found exactly in `source`.
-def problems(text: str, actions: list[str], source: str) -> list:
-    claims = [(s, CLAIM) for s in unsupported(text, actions)]
-    return claims + [(s, f"has {token}, which is not in the conversation")
-                     for s, token in altered_tokens(text, source)]
+# [(sentence, why)] for the new lines' problems: unsupported action claims,
+# false denials, and numbers or codes not in the folded text. `facts` holds the
+# folded turns' tool lines ("actions"), the folded text ("source") and the old
+# summary ("old", for denials of calls claimed there).
+def problems(text: str, facts: dict) -> list:
+    claims = [(s, CLAIM) for s in unsupported(text, facts["actions"])]
+    denials = [(s, DENIAL) for s in false_denials(text, facts["actions"], facts["old"])]
+    return claims + denials + [(s, f"has {token}, which is not in the conversation")
+                               for s, token in altered_tokens(text, facts["source"])]
 
 
 # The new lines with no problem: as written, from one retry that names the
 # problems (when `retry` is on), or with the sentences that still have one removed.
 def checked_lines(text: str, request: list[dict], chat: Callable, force_cloud: bool,
-                  actions: list[str], source: str, retry: bool = True) -> str:
-    found = problems(text, actions, source)
+                  facts: dict, retry: bool = True) -> str:
+    found = problems(text, facts)
     if not found:
         return text
     again = ""
@@ -95,11 +100,11 @@ def checked_lines(text: str, request: list[dict], chat: Callable, force_cloud: b
             again = drop_tool_lines(chat(messages, None, force_cloud).text.strip())
         except LLMUnavailable as error:
             log.warning("summary retry failed: %s", error)
-        if again and not problems(again, actions, source):
+        if again and not problems(again, facts):
             log.warning("summary fixed on retry")
             return again
     again = again or text
-    for sentence, why in problems(again, actions, source):
+    for sentence, why in problems(again, facts):
         log.warning("summary sentence removed: %s (%s)", sentence, why)
         again = remove_sentences(again, [sentence])
     return again
@@ -132,9 +137,9 @@ def summarize_node(state: LeoState, chat: Callable, keep: int, limit: int,
     if not text:
         log.warning("summary call returned nothing, messages kept")
         return {}
-    actions = [line for m in older for line in actions_of(m)]
-    source = request[1]["content"]  # the folded messages with their tool lines
-    text = checked_lines(text, request, chat, force_cloud, actions, source, retry).strip()
+    facts = {"actions": [line for m in older for line in actions_of(m)],
+             "source": request[1]["content"], "old": old}  # source: folded messages and tools
+    text = checked_lines(text, request, chat, force_cloud, facts, retry).strip()
     if not text:  # every sentence was removed: keep the old summary, still fold
         log.warning("summary empty after removals, old summary kept")
     return {"summary": capped(old, text, max_lines),
