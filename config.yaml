@@ -28,6 +28,8 @@ llm:
     reasoning_effort: low          # fast for live requests; judges use medium
     timeout_s: 30
     max_retries: 2                 # SDK retries for rate limits and network blips
+    max_bad_outputs: 2             # tries while the reply fails the schema; then it is returned
+                                   # as invalid, like a local reply (Groq fix round)
   escalate_risk_threshold: 0.7
 
 # Set as Windows environment variables for Ollama (task 0.4); kept here as the record.

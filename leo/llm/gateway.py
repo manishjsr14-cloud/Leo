@@ -48,6 +48,7 @@ class LLMResult(BaseModel):
     total_s: float
     thinking_seen: bool
     fallback_reason: str | None = None
+    rejected: list[str] = []  # earlier replies to this request that failed the schema
 
 
 # Turn a client error into a short fallback reason for the logs.
@@ -94,7 +95,7 @@ def _to_result(
 # if the gateway should fall back, the reason.
 def _ask_local(config: LeoConfig, client: Any, messages: list[dict], output_model):
     cfg = config.llm.primary
-    result = None
+    result, rejected = None, []
     for attempt in range(1, cfg.max_bad_outputs + 1):
         with llm_span("ollama", cfg.model, messages, output_model, attempt) as (span, started):
             try:
@@ -104,14 +105,18 @@ def _ask_local(config: LeoConfig, client: Any, messages: list[dict], output_mode
                 record_error(span, fallback_reason(error))
                 return result, fallback_reason(error)
             result = _to_result(stream, "ollama", cfg.model, output_model)
+            result.rejected = list(rejected)
             record_result(span, started, result)
         if result.valid:
             return result, None
+        rejected.append(result.text)
     return result, "bad_output"
 
 
-# Ask Groq. Raises LLMUnavailable if the key is missing, the call fails,
-# or the reply fails the schema.
+# Ask Groq, up to max_bad_outputs times while the reply fails the schema (the
+# same handling as local replies, Groq fix round). Returns the last result,
+# valid or not, with the earlier rejected texts. Raises LLMUnavailable if the
+# key is missing or a call fails.
 def _ask_groq(config: LeoConfig, client: Any, messages: list[dict], output_model) -> LLMResult:
     cfg = config.llm.fallback
     if client is None:
@@ -119,24 +124,29 @@ def _ask_groq(config: LeoConfig, client: Any, messages: list[dict], output_model
         if not key:
             raise LLMUnavailable("GROQ_API_KEY is not set in .env", "no_key")
         client = clients.groq_client(cfg, key)
-    with llm_span("groq", cfg.model, messages, output_model, 1) as (span, started):
-        try:
-            request = clients.groq_request(cfg, messages, output_model)
-            stream = clients.run_stream(client, request, cfg.timeout_s)
-        except (openai.APIError, LLMTimeout) as error:
-            record_error(span, fallback_reason(error))
-            reason = fallback_reason(error)
-            raise LLMUnavailable(f"Groq failed: {reason}", reason) from error
-        result = _to_result(stream, "groq", cfg.model, output_model)
-        record_result(span, started, result)
-    if not result.valid:
-        raise LLMUnavailable("Groq reply did not match the schema", "bad_output")
+    rejected: list[str] = []
+    for attempt in range(1, cfg.max_bad_outputs + 1):
+        with llm_span("groq", cfg.model, messages, output_model, attempt) as (span, started):
+            try:
+                request = clients.groq_request(cfg, messages, output_model)
+                stream = clients.run_stream(client, request, cfg.timeout_s)
+            except (openai.APIError, LLMTimeout) as error:
+                reason = fallback_reason(error)
+                record_error(span, reason)
+                raise LLMUnavailable(f"Groq failed: {reason}", reason) from error
+            result = _to_result(stream, "groq", cfg.model, output_model)
+            result.rejected = list(rejected)
+            record_result(span, started, result)
+        if result.valid:
+            break
+        rejected.append(result.text)
     return result
 
 
 # Answer a chat: local model first; Groq if a trigger fires, force_cloud is set or
-# a background load is running. If Groq also fails, return the local result when
-# there is one, else raise. load_client is the background load's client (tests).
+# a background load is running. If the Groq call fails, return the local result
+# when there is one, else raise; a Groq reply that still fails the schema is
+# returned as invalid, like a local one. load_client is the background load's client.
 def chat(
     messages: list[dict],
     output_model: type[BaseModel] | None = None,

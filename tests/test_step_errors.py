@@ -59,3 +59,22 @@ def test_second_argument_error_ends_the_run():
 def test_unknown_shape_is_not_retried():
     out, _ = run(TextChat('{"tool": "create_event", "args": {}}'))
     assert out == {"steps": [], "summary": "", "stopped": "invalid_output"}
+
+
+# Groq fix round: on Groq (force_cloud) an argument error goes back to the model
+# like a local one. The real gateway with a fake Groq client: two replies with
+# end == start (the second try), then a good one, then done.
+def test_groq_argument_error_is_sent_back(monkeypatch):
+    from functools import partial
+
+    from leo.config import load_config
+    from leo.llm import gateway
+    from tests.llm_fakes import FakeClient
+    cloud = FakeClient(SAME, SAME, GOOD, DONE)
+    chat = partial(gateway.chat, config=load_config(), cloud_client=cloud)
+    log = []
+    tools = by_name(mock_calendar_tools(log))
+    state = {"messages": [HumanMessage("add a dentist visit")], "agent_results": {}}
+    out = run_steps("prompt", "v", state, chat, tools, 6, force_cloud=True)
+    assert out["stopped"] == "done" and [c.tool for c in log] == ["create_event"]
+    assert "end must be after start" in str(out["steps"][0]["result"])

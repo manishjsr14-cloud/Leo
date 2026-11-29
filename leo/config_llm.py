@@ -42,6 +42,7 @@ class FallbackLLM(Strict):
     reasoning_effort: Literal["low", "medium", "high"]
     timeout_s: float = Field(gt=0)
     max_retries: int = Field(ge=0)
+    max_bad_outputs: int = Field(ge=1)  # schema failures before the reply is returned as invalid
 
 
 class LLMConfig(Strict):

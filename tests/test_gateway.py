@@ -104,11 +104,28 @@ def test_groq_error_carries_reason(status, reason):
     assert raised.value.reason == reason and reason in str(raised.value)
 
 
-# A Groq reply that fails the schema is reported as bad_output.
-def test_groq_bad_output_reason():
-    with pytest.raises(gateway.LLMUnavailable) as raised:
-        ask(FakeClient(), FakeClient("not json"), output_model=Choice, force_cloud=True)
-    assert raised.value.reason == "bad_output"
+# Groq gets a second try when its reply fails the schema (Groq fix round);
+# the rejected text is kept on the result.
+def test_groq_second_try_keeps_rejected_text():
+    cloud = FakeClient("not json", '{"next": "done"}')
+    result = ask(FakeClient(), cloud, output_model=Choice, force_cloud=True)
+    assert result.valid and result.parsed.next == "done"
+    assert result.rejected == ["not json"] and len(cloud.requests) == 2
+
+
+# Two bad Groq replies: the last is returned as invalid (no exception), so the
+# caller handles it like a local one (e.g. the agent loop's loose_call).
+def test_groq_bad_twice_returns_invalid():
+    cloud = FakeClient("bad one", "bad two")
+    result = ask(FakeClient(), cloud, output_model=Choice, force_cloud=True)
+    assert (result.provider, result.valid, result.text) == ("groq", False, "bad two")
+    assert result.rejected == ["bad one"]
+
+
+# A local reply fixed on the second try also keeps the rejected text.
+def test_local_second_try_keeps_rejected_text():
+    result = ask(FakeClient("nope", '{"next": "x"}'), FakeClient(), output_model=Choice)
+    assert result.provider == "ollama" and result.rejected == ["nope"]
 
 # A missing Groq key gives a clear error instead of a confusing API failure.
 def test_missing_groq_key_raises(monkeypatch):
