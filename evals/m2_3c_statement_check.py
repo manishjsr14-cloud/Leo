@@ -8,10 +8,12 @@ actually ran). The report lists, per message, the kind read by code
 The M1.10 part of the pass rule is judged from the M1.10 regression report,
 and the t09 reply is the user's judgement; this report does not judge them.
 
-  python -m evals.m2_3c_statement_check <report stem> [--set fixround]
+  python -m evals.m2_3c_statement_check <report stem> [--set fixround|noun]
 
 --set fixround runs the fix-round set (evals/scenarios/m2_3c_fixround_set.yaml,
 scored by evals/m2_3c_fix_scoring.py); its report says the set is not blind.
+--set noun runs the follow-up set (evals/scenarios/m2_3c_noun_set.yaml, scored
+by evals/m2_3c_noun_scoring.py), with its extra mock calendar event.
 
 Writes <stem>.md and <stem>.json; never overwrites a report or database.
 """
@@ -28,6 +30,7 @@ from evals.eval_paths import EVAL_DB_DIR
 from evals.git_state import git_state
 from evals.m2_3b_check_turns import mock_data, run_message
 from evals.m2_3c_fix_scoring import fix_parts
+from evals.m2_3c_noun_scoring import noun_notes, noun_parts
 from evals.machine import machine_line
 from leo.language.turn_kind import turn_kind
 from leo.llm import gateway
@@ -37,7 +40,11 @@ from leo.memory.store import open_db
 from leo.ml.embedder import load_embedder
 
 ELSEWHERE = [("- judged elsewhere: the M1.10 suite, no new failures against "
-             "evals/reports/m1.10_eval_2026-11-23_run1.json, t09 excluded")]
+             "evals/reports/m1.10_eval_2026-11-23_run1.json, t09 excluded"),
+             # M2.3c follow-up (the user's request): R6 of the M2.4 restart set.
+             (f"- note: R6 'Check-in kitne baje hai?' (m2_4_restart_set) is now read as "
+              f"a {turn_kind('Check-in kitne baje hai?')} (it was a request before the "
+              "M2.3c follow-up)")]
 # set name -> (file, groups in run order, lines added after the parts)
 SETS = {
     "first": (Path("evals/scenarios/m2_3c_statement_set.yaml"),
@@ -48,6 +55,8 @@ SETS = {
                  ["event_statements", "first_person_statements", "requests"],
                  [*ELSEWHERE, ("- NOT blind: this set was written by Claude after the "
                   "fix-round design (fixes a and b)")]),
+    "noun": (Path("evals/scenarios/m2_3c_noun_set.yaml"), ["statements", "requests"],
+             [*ELSEWHERE, "- the user's lines, committed before the follow-up code"]),
 }
 
 
@@ -100,7 +109,7 @@ def report(run: dict, config) -> list[str]:
 
 # Run the check and write the report files.
 def main() -> None:
-    stem, name = Path(sys.argv[1]), "fixround" if sys.argv[2:] == ["--set", "fixround"] else "first"
+    stem, name = Path(sys.argv[1]), sys.argv[3] if sys.argv[2:3] == ["--set"] else "first"
     set_file, groups, _ = SETS[name]
     md, js = stem.parent / f"{stem.name}.md", stem.parent / f"{stem.name}.json"
     db = EVAL_DB_DIR / f"{stem.name}.db"
@@ -113,13 +122,20 @@ def main() -> None:
     load_model(config)
     bank = open_bank(open_db(db), embedder, config.memory, config.embedder.dimension)
     mocks, records = mock_data(), {}
+    mocks["mock_calendar"] = mocks["mock_calendar"] + data.get("mock_calendar_extra", [])
     for group in groups:
         for m in data[group]:
             record = run_message(m, bank, config, now, mocks)
             records[m["id"]] = {**record, "group": group, "kind": turn_kind(m["text"]),
                                 "note": m.get("note")}
             print(f"{m['id']}: {[c['tool'] for c in record['tool_log']]}", flush=True)
-    parts = fix_parts(data, records, now) if name == "fixround" else sc.parts(data, records)
+    if name == "fixround":
+        parts = fix_parts(data, records, now)
+    elif name == "noun":
+        parts = noun_parts(data, records)
+        SETS[name][2].extend(noun_notes(data, records))  # recorded only
+    else:
+        parts = sc.parts(data, records)
     run = {"set": name, "machine": machine, "commit": commit, "now": data["now"],
            "db": db.as_posix(), "records": records, "parts": parts}
     js.write_text(json.dumps(run, indent=1, default=str, ensure_ascii=False) + "\n",

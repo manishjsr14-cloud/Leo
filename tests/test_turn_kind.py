@@ -42,6 +42,19 @@ READS = {"get_events", "find_free_slots", "list_tasks", "list_notes", "calculate
     ("I always set two alarms, please add one more", "request"),  # "add" is not after "I"
     ("Can I add milk?", "question"),                         # known limit
     ("Can you add milk?", "request"),
+    # M2.3c follow-up: request words inside hyphenated nouns do not count
+    ("My sign-in add-on expired.", "statement"),
+    ("The set-up looks fine.", "statement"),
+    ("Check-out kab hai?", "question"),
+    ("Gym check-up ka task add karo.", "request"),          # "add", "karo" still count
+    # ... and "update" counts only as a verb
+    ("Got a software update today.", "statement"),
+    ("Bank se update aaya.", "statement"),
+    ("Update my gym task to Friday.", "request"),            # first word
+    ("Please update the meeting.", "request"),
+    ("Can you update the meeting?", "request"),
+    ("Gym ka time update karo", "request"),
+    ("I need to update the notes", "request"),               # after "to"
 ])
 def test_turn_kind(text, kind):
     assert turn_kind(text) == kind
