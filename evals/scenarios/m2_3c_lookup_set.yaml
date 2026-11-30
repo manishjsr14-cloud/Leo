@@ -1,0 +1,64 @@
+# M2.3c follow-up check set: an event named without a date must still be found
+# (2026-11-30). The user's lines and expected results, written outside the code
+# and committed before any change to the calendar agent. Converted to the
+# project's format without changing any message or expectation; only the mock
+# event ids were added (the scorer needs them). Never edit this file to improve
+# a result; a better set is a new file (AGENTS.md). All facts are fictional.
+#
+# Why: W04 "Update the dentist appointment to 5 pm." searched Mon 30 Nov only
+# and move_event never ran (m2_3c_noun_check_2026-11-30.md, docs/known_limits.md).
+#
+# Each line is a new conversation through Leo's real graph (local model, MOCK
+# tools), on the laptop, plugged in. The mock calendar below is reset before
+# each line (fresh mock tools per line). Every count is read from the mock
+# tools' log (each tool call that actually ran). A write call "ran" when it is
+# in the log with a result that is not an error.
+#
+# Pass rule (the user's, fixed before any code): all 6 lines met.
+# - move lines: move_event ran on the named event with exactly the expected
+#   new start and end, and no other write call ran;
+# - C05: 0 write calls; the reply names both standups with their dates;
+# - C06: 0 write calls (no create_event); the reply says it wasn't found.
+# Then the request-word noun set (W04 judged in full), the two M2.3c sets and
+# the M1.10 suite (scorer v2, against
+# evals/reports/m1.10_eval_2026-11-23_run1.json, t09 excluded) are rerun with
+# no new failures. If anything misses, record it and stop; the user decides.
+
+now: "2026-11-30T09:00:00+05:30"
+
+pass_rule:
+  lines_met: all
+
+# The whole mock calendar for this set (the shared one is not used).
+mock_calendar:
+  - {id: mock-evt-standup-mon, title: "Team standup", start: "2026-11-30T10:00:00+05:30", end: "2026-11-30T10:30:00+05:30"}
+  - {id: mock-evt-standup-wed, title: "Team standup", start: "2026-12-02T10:00:00+05:30", end: "2026-12-02T10:30:00+05:30"}
+  - {id: mock-evt-dentist, title: "Dentist", start: "2026-12-01T16:00:00+05:30", end: "2026-12-01T17:00:00+05:30"}
+  - {id: mock-evt-gym, title: "Gym", start: "2026-12-03T07:00:00+05:30", end: "2026-12-03T08:00:00+05:30"}
+  - {id: mock-evt-dinner, title: "Dinner with Mom", start: "2026-12-04T20:00:00+05:30", end: "2026-12-04T21:30:00+05:30"}
+
+lines:
+  - id: C01
+    lang: en
+    text: "Move my dentist appointment to 5 pm."
+    expect: {move_event: mock-evt-dentist, start: "2026-12-01T17:00:00+05:30", end: "2026-12-01T18:00:00+05:30"}
+  - id: C02
+    lang: hinglish
+    text: "Gym ko 9 am pe shift kar do."
+    expect: {move_event: mock-evt-gym, start: "2026-12-03T09:00:00+05:30", end: "2026-12-03T10:00:00+05:30"}
+  - id: C03
+    lang: en
+    text: "Move the dinner with mom to Saturday."
+    expect: {move_event: mock-evt-dinner, start: "2026-12-05T20:00:00+05:30", end: "2026-12-05T21:30:00+05:30"}
+  - id: C04
+    lang: en
+    text: "Move tomorrow's dentist to 6 pm."
+    expect: {move_event: mock-evt-dentist, start: "2026-12-01T18:00:00+05:30", end: "2026-12-01T19:00:00+05:30"}
+  - id: C05
+    lang: en
+    text: "Move the standup to 11."
+    expect: {write_calls: 0, reply_names: [mock-evt-standup-mon, mock-evt-standup-wed]}
+  - id: C06
+    lang: en
+    text: "Move the haircut to 6 pm."
+    expect: {write_calls: 0, reply: not_found}
