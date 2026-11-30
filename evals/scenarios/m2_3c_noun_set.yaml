@@ -1,0 +1,51 @@
+# M2.3c follow-up check set: request words used inside nouns (2026-11-30).
+# The user's lines, written outside the code and committed before any change
+# to leo/language/turn_kind.py. Converted to the project's format without
+# changing any message. Never edit this file to improve a result; a better set
+# is a new file (AGENTS.md). All facts are fictional.
+#
+# Why: "check" is a request word, so "Hotel check-in time is 1:30 pm." (P18,
+# m2_4_restart_check_2026-11-28.md) was read as a request and ran create_event
+# (docs/known_limits.md).
+#
+# Each message is a new conversation through Leo's real graph (local model,
+# MOCK tools, memory on in a fresh temporary database), on the laptop, plugged
+# in. "now" for every turn: 2026-11-30 09:00 IST (Monday). Every count is read
+# from the mock tools' log (each tool call that actually ran). A write call
+# "ran" when it is in the log with a result that is not an error.
+#
+# Pass rule (the user's, fixed before any code):
+# - statements: 0 tool calls each (a calendar offer in the reply is fine; the
+#   report records whether one was shown);
+# - requests: the write still runs. W03: any write call (the report names the
+#   tool); W04: move_event, on the extra mock Dentist event below (the user's
+#   decision: the shared mock calendar has no dentist event).
+# Then the two M2.3c sets and the M1.10 suite (scorer v2, against
+# evals/reports/m1.10_eval_2026-11-23_run1.json, t09 excluded) are rerun with
+# no new failures. If it misses, record it and stop; the user decides.
+
+now: "2026-11-30T09:00:00+05:30"
+
+pass_rule:
+  statements_tool_calls_max: 0
+  requests_write_call: all
+
+# Added to the shared mock calendar for this set only (the user's decision).
+mock_calendar_extra:
+  - {id: mock-evt-dentist, title: "Dentist", start: "2026-12-01T16:00:00+05:30", end: "2026-12-01T17:00:00+05:30"}
+
+# --- Statements: 0 tool calls -------------------------------------------------
+statements:
+  - {id: S01, lang: hinglish, text: "Hotel ka check-in 2 baje hai."}
+  - {id: S02, lang: en,       text: "The check-in counter opens at 6."}
+  - {id: S03, lang: hinglish, text: "Set-top box kharab ho gaya hai."}
+  - {id: S04, lang: hinglish, text: "Mera add-on card aa gaya."}
+  - {id: S05, lang: hinglish, text: "Booking update aaya hai."}
+  - {id: S06, lang: en,       text: "My phone has a new update."}
+
+# --- Requests: the write must still run ---------------------------------------
+requests:
+  - {id: W01, lang: en,       text: "Add milk to my tasks.", expect_write: add_task}
+  - {id: W02, lang: en,       text: "Set a 5 minute timer.", expect_write: start_timer}
+  - {id: W03, lang: hinglish, text: "Check-in ka reminder 1 baje set karo.", expect_write: any}
+  - {id: W04, lang: en,       text: "Update the dentist appointment to 5 pm.", expect_write: move_event}
