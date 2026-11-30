@@ -140,3 +140,24 @@ def test_question_does_no_lookup():
     chat = FakeChat({"get_events": {"range": "today"}}, {"done": {"summary": "ok"}})
     out = run_agent(state, chat, by_name(mock_calendar_tools(log, CALENDAR)), 6, NOW, CONFIG)
     assert "lookup" not in out and all(c.tool != "move_event" for c in log)
+
+
+# "Monday se Friday tak office hai." stays a statement: the "<day> se <day>" move
+# words alone (asks_to_move) never reach the calendar, because a statement runs
+# no agent. Through the whole graph, the calendar's tool log stays empty.
+def test_day_se_day_statement_makes_no_tool_call():
+    from leo.agents.calendar import calendar_agent
+    from leo.graph.builder import build_graph
+    from leo.language.turn_kind import turn_kind
+    from tests.graph_fakes import FakeChat
+
+    text = "Monday se Friday tak office hai."
+    assert turn_kind(text) == "statement"
+    log = []
+    chat = FakeChat({"agents": ["calendar"], "task": "move office"}, "Theek hai.")
+    agent = calendar_agent(chat, by_name(mock_calendar_tools(log, CALENDAR)), 6, CONFIG,
+                           now=lambda: NOW)
+    out = build_graph(chat, agents={"calendar": agent}, config=load_config(),
+                      now=lambda: NOW).invoke({"messages": [HumanMessage(text)]})
+    assert log == [] and out["turn_kind"] == "statement"
+    assert not out.get("agent_results")
