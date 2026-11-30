@@ -23,3 +23,22 @@ def test_create_words():
                  "schedule a call", "trip plan kar do", "book a slot"):
         assert asks_to_create(text), text
     assert not asks_to_create("3 baje wali meeting 5 baje kar do")
+
+
+# M2.3c follow-up: "update" as a verb and "<day> se <day>" ask to move.
+def test_update_verb_and_day_to_day_ask_to_move():
+    for text in ("Update the dentist appointment to 5 pm.", "Please update the gym to 7",
+                 "Dentist ko Tuesday se Wednesday kar do", "Gym kal se parso kar do"):
+        assert asks_to_move(text), text
+    for text in ("Booking update aaya hai.", "My phone has a new update.",
+                 "Dentist Tuesday ko hai"):
+        assert not asks_to_move(text), text
+
+
+# The update-as-verb rule is one shared function, not a copy (the user's rule).
+def test_update_rule_is_shared_with_turn_kind():
+    from leo.language import calendar_words, turn_kind, update_verb
+
+    assert turn_kind.update_is_verb is update_verb.update_is_verb
+    assert calendar_words.has_update_verb is update_verb.has_update_verb
+    assert not hasattr(turn_kind, "VERB_BEFORE") and not hasattr(turn_kind, "noun_update")

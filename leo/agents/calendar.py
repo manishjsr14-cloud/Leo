@@ -21,20 +21,24 @@ the model then only adds or moves an event if the message asks for that.
 An "agar"/"if" condition on adding an event is checked by code
 (calendar_condition.py): when it holds the event back, create_event is not
 offered and the outcome carries "held". M2.3c: a question gets reads only.
+M2.3c follow-up (W04): a move with at most one time that names its event
+("Move my dentist appointment to 5 pm") is done in code by calendar_lookup.py:
+code picks the search range and the event, with no LLM call.
 """
 
 from collections.abc import Callable
-from datetime import datetime, timedelta
+from datetime import datetime
 
 from leo.agents.calendar_clear import clear_range
 from leo.agents.calendar_condition import create_hold
 from leo.agents.calendar_fill import (
-    Range,
     fill_calendar_tools,
     named_ranges,
+    times_lines,
     waking_ranges,
 )
 from leo.agents.calendar_guard import guard_calendar_tools
+from leo.agents.calendar_lookup import move_by_name
 from leo.agents.finish import finish_rule
 from leo.agents.loop import agent_node, describe_tools, run_steps
 from leo.config import CalendarConfig
@@ -46,7 +50,8 @@ from leo.language.calendar_words import (
     asks_to_create,
     asks_to_move,
 )
-from leo.language.say_time import say_clock, say_day, say_span
+from leo.language.event_names import event_words
+from leo.language.normalize import has_joiner
 from leo.language.time_parser import current_time
 from leo.language.time_spans import CalendarTimes, read_calendar_times
 from leo.llm.prompts import load_prompt
@@ -59,22 +64,6 @@ VERSION = PROMPT.tag              # tags this agent's spans
 # A run ends in code after one of these succeeds (not cancel: "clear" may need several).
 ENDS_RUN = {"create_event", "move_event"}
 READS = {"get_events", "find_free_slots"}
-
-
-# The times and range names for the prompt, written out, one per line.
-def times_lines(times: CalendarTimes, ranges: dict[str, Range], event_minutes: int) -> str:
-    lines = []
-    if times.start is not None:
-        span = say_span(times.start, times.start + timedelta(minutes=event_minutes))
-        label = "New time for the moved event" if times.move_from else "Event time"
-        lines.append(f"- {label}: {span}")
-    else:
-        lines.append("- No event time in the user's words.")
-    if times.move_from is not None:
-        lines.append(f"- The event to move now starts: {say_day(times.move_from)}, "
-                     f"{say_clock(times.move_from)}")
-    lines += [f'- range "{name}": {say_span(*span)}' for name, span in ranges.items()]
-    return "\n".join(lines)
 
 
 # The tools offered for this message: cancel_event only when it asks to
@@ -106,6 +95,14 @@ def asks_change(text: str, times: CalendarTimes) -> bool:
             or times.move_from is not None)
 
 
+# True when code finds the event to move by its name (calendar_lookup.py): a
+# move with at most one time, name words, and no add, cancel (or clear) or
+# second request.
+def by_name(offered: dict[str, Tool], text: str, times: CalendarTimes) -> bool:
+    return ("move_event" in offered and times.move_from is None and bool(event_words(text))
+            and not (asks_to_create(text) or asks_to_cancel(text) or has_joiner(text)))
+
+
 # Run the agent for the supervisor's latest task, with `now` in IST.
 # Returns {"steps": [...], "summary": str, "stopped": why, "assumed_ampm": bool,
 # "today": ISO date the responder uses for "tomorrow" etc.}.
@@ -121,6 +118,8 @@ def run_agent(state: LeoState, chat: Callable, tools: dict[str, Tool], max_steps
     free, seen = waking_ranges(ranges, config.waking_hours), {}  # seen: events listed
     offered = offered_tools(tools_for_turn(tools, state.get("turn_kind")), text, times)
     extra = {"assumed_ampm": times.assumed_ampm, "today": now.date().isoformat()}
+    if by_name(offered, text, times):  # M2.3c follow-up: code finds the event
+        return {**extra, **move_by_name(offered, text, times, now, config)}
     if "create_event" in offered and asks_to_create(text) and times.start is not None:
         held = create_hold(text, times.start, state.get("agent_results") or {},
                            config.rain_skip_percent)

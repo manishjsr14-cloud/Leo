@@ -19,6 +19,7 @@ from typing import Literal
 from pydantic import Field, create_model
 
 from leo.agents.calendar_guard import ASK_DAY_TIME, ASK_MOVE, ASK_TIME
+from leo.language.say_time import say_clock, say_day, say_span
 from leo.language.time_spans import CalendarTimes
 from leo.tools.base import AskUser, Tool, ToolArgs, ToolError
 
@@ -105,3 +106,19 @@ def fill_calendar_tools(tools: dict[str, Tool], times: CalendarTimes,
              "create_event": (TitleArgs, create), "move_event": (EventIdArgs, move)}
     return {name: tool.model_copy(update={"model_args": fills[name][0], "fill": fills[name][1]})
             if name in fills else tool for name, tool in tools.items()}
+
+
+# The times and range names for the prompt, written out, one per line.
+def times_lines(times: CalendarTimes, ranges: dict[str, Range], event_minutes: int) -> str:
+    lines = []
+    if times.start is not None:
+        span = say_span(times.start, times.start + timedelta(minutes=event_minutes))
+        label = "New time for the moved event" if times.move_from else "Event time"
+        lines.append(f"- {label}: {span}")
+    else:
+        lines.append("- No event time in the user's words.")
+    if times.move_from is not None:
+        lines.append(f"- The event to move now starts: {say_day(times.move_from)}, "
+                     f"{say_clock(times.move_from)}")
+    lines += [f'- range "{name}": {say_span(*span)}' for name, span in ranges.items()]
+    return "\n".join(lines)

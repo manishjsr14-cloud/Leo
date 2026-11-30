@@ -15,8 +15,11 @@
 # when the message asked for a change but only get_events ran.
 # Version 7 (M2.3c fix round a): calendar_offer and part_* for the code-written
 # offer after a statement that names a coming event (leo/graph/offer_reply.py).
+# Version 8 (M2.3c follow-up, W04): lookup_several, lookup_none and
+# lookup_none_day for a move whose event code looked up by name
+# (leo/graph/lookup_reply.py): several matches, or none.
 name: replies
-version: 7
+version: 8
 en:
   create_event: "Done! Added '{title}' on {when}."
   move_event: "Done! Moved '{title}' to {when}."
@@ -45,6 +48,9 @@ en:
   part_afternoon: "afternoon"
   part_evening: "evening"
   part_night: "night"
+  lookup_several: "More than one event matches: {events}. Which one should I move?"
+  lookup_none: "I couldn't find '{name}' on your calendar in the next {days} days, so nothing was changed."
+  lookup_none_day: "I couldn't find '{name}' on your calendar on {day}, so nothing was changed."
 hinglish:
   create_event: "Ho gaya! '{title}' {when} calendar mein daal diya."
   move_event: "Ho gaya! '{title}' ko {when} pe shift kar diya."
@@ -73,3 +79,6 @@ hinglish:
   part_afternoon: "dopahar"
   part_evening: "shaam"
   part_night: "raat"
+  lookup_several: "Ek se zyada event mile: {events}. Kaunsa move karna hai?"
+  lookup_none: "Agle {days} din mein aapke calendar mein '{name}' nahi mila, isliye kuch nahi badla."
+  lookup_none_day: "{day} ko aapke calendar mein '{name}' nahi mila, isliye kuch nahi badla."

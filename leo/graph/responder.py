@@ -32,6 +32,7 @@ from langchain_core.messages import AIMessage, convert_to_openai_messages
 
 from leo.agents.calendar_condition import hold_words
 from leo.graph.calendar_reply import calendar_reply
+from leo.graph.lookup_reply import lookup_reply
 from leo.graph.memory_hints import memory_hints
 from leo.graph.offer_reply import offer_reply
 from leo.graph.quick_reply import quick_reply
@@ -138,6 +139,7 @@ def reply_message(text: str, result=None, actions: list[str] | None = None) -> A
 def responder_node(state: LeoState, chat: Callable, force_cloud: bool = False,
                    now: datetime | None = None) -> dict:
     text = (offer_reply(state, now or current_time())  # M2.3c fix round a
+            or lookup_reply(state)  # M2.3c follow-up: a move looked up by name
             or quick_reply(state) or calendar_reply(state))
     actions = actions_run(state.get("agent_results") or {})
     if text is not None:

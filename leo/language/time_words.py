@@ -25,6 +25,8 @@ WEEKDAYS = {
     6: ["sunday", "ravivaar", "ravivar", "raviwar", "itvaar"],
 }
 WEEKDAY_OF = {word: day for day, words in WEEKDAYS.items() for word in words}
+# Every word that names one date ("next", "agle" only qualify a weekday).
+DAY_WORDS = TODAY | TOMORROW | YESTERDAY | PARSO | KAL | set(WEEKDAY_OF)
 DAY_NAMES = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
 
 # Parts of the day.
