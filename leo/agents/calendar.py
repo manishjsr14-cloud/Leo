@@ -26,6 +26,7 @@ M2.3c follow-up (W04): a move with at most one time that names its event
 code picks the search range and the event, with no LLM call. A question
 about a named event ("When is my dentist appointment?") is looked up the
 same way, with reads only (find_by_question).
+Which tools a message is offered: leo/agents/calendar_rules.py (split out before M2.5).
 """
 
 from collections.abc import Callable
@@ -41,22 +42,22 @@ from leo.agents.calendar_fill import (
 )
 from leo.agents.calendar_guard import guard_calendar_tools
 from leo.agents.calendar_lookup import find_by_question, move_by_name
+from leo.agents.calendar_rules import (
+    ENDS_RUN,
+    asked_writes,
+    asks_change,
+    by_name,
+    ends_run,
+    offered_tools,
+)
 from leo.agents.finish import finish_rule
 from leo.agents.loop import agent_node, describe_tools, run_steps
 from leo.config import CalendarConfig
 from leo.graph.state import LeoState, latest_user_text
-from leo.language.calendar_words import (
-    ADD_OR_MOVE,
-    asks_to_cancel,
-    asks_to_clear,
-    asks_to_create,
-    asks_to_move,
-)
-from leo.language.event_names import event_words
+from leo.language.calendar_words import ADD_OR_MOVE, asks_to_clear, asks_to_create
 from leo.language.event_question import asks_about_event
-from leo.language.normalize import has_joiner
 from leo.language.time_parser import current_time
-from leo.language.time_spans import CalendarTimes, read_calendar_times
+from leo.language.time_spans import read_calendar_times
 from leo.llm.prompts import load_prompt
 from leo.tools.base import Tool
 from leo.tools.registry import tools_for_turn
@@ -64,46 +65,7 @@ from leo.tools.registry import tools_for_turn
 NAME = "calendar"
 PROMPT = load_prompt("calendar")  # prompts/calendar.yaml
 VERSION = PROMPT.tag              # tags this agent's spans
-# A run ends in code after one of these succeeds (not cancel: "clear" may need several).
-ENDS_RUN = {"create_event", "move_event"}
 READS = {"get_events", "find_free_slots"}
-
-
-# The tools offered for this message: cancel_event only when it asks to
-# cancel, move_event only when it asks to move or holds two times, and no
-# create_event when it holds two times.
-def offered_tools(tools: dict[str, Tool], text: str, times: CalendarTimes) -> dict[str, Tool]:
-    left_out = {"create_event"} if times.move_from is not None else set()
-    if not asks_to_cancel(text):
-        left_out.add("cancel_event")
-    if not (asks_to_move(text) or times.move_from is not None):
-        left_out.add("move_event")
-    return {name: tool for name, tool in tools.items() if name not in left_out}
-
-
-# After a clear, the run ends once the add or move asked for has been done.
-def ends_run(tool: str) -> bool:
-    return tool in ENDS_RUN
-
-
-# After a clear: only the writes the message also asks for (add, move).
-def asked_writes(tools: dict[str, Tool], text: str) -> dict[str, Tool]:
-    wanted = {"move_event"} | ({"create_event"} if asks_to_create(text) else set())
-    return {name: tool for name, tool in tools.items() if name in wanted}
-
-
-# True when the message asks to add, move or cancel (a read then does not end the run).
-def asks_change(text: str, times: CalendarTimes) -> bool:
-    return (asks_to_create(text) or asks_to_move(text) or asks_to_cancel(text)
-            or times.move_from is not None)
-
-
-# True when code finds the event to move by its name (calendar_lookup.py): a
-# move with at most one time, name words, and no add, cancel (or clear) or
-# second request.
-def by_name(offered: dict[str, Tool], text: str, times: CalendarTimes) -> bool:
-    return ("move_event" in offered and times.move_from is None and bool(event_words(text))
-            and not (asks_to_create(text) or asks_to_cancel(text) or has_joiner(text)))
 
 
 # Run the agent for the supervisor's latest task, with `now` in IST.
