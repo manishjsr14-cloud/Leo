@@ -40,7 +40,7 @@ READS = {"get_events", "find_free_slots", "list_tasks", "list_notes", "calculate
     ("Main remind karta hoon sabko.", "statement"),
     ("Hum cancel kar dete hain aksar.", "statement"),
     ("I always set two alarms, please add one more", "request"),  # "add" is not after "I"
-    ("Can I add milk?", "question"),                         # known limit
+    ("Can I add milk?", "request"),                          # kind follow-up: "Can I"
     ("Can you add milk?", "request"),
     # M2.3c follow-up: request words inside hyphenated nouns do not count
     ("My sign-in add-on expired.", "statement"),
@@ -57,6 +57,28 @@ READS = {"get_events", "find_free_slots", "list_tasks", "list_notes", "calculate
     ("I need to update the notes", "request"),               # after "to"
 ])
 def test_turn_kind(text, kind):
+    assert turn_kind(text) == kind
+
+
+# M2.3c kind follow-up: the user's lines not in the check set, and the test
+# author's own (polite "Can I", questions about the past, possessive "ki").
+@pytest.mark.parametrize("text, kind", [
+    ("Kya tumne meeting cancel ki?", "question"),             # ergative "tumne"
+    ("Aapne alarm lagayi thi?", "question"),                  # ergative "aapne"
+    ("Did Leo add milk to my tasks?", "question"),            # "did" first
+    ("Mom ki dinner Saturday ko shift kar do.", "request"),   # possessive "ki", no "?"
+    ("Jo maine add kiya tha use delete kar do", "request"),   # no "?": not a question
+    ("Jo maine add kiya tha use delete kar doge?", "question"),  # known limit (fails safe)
+    ("Rahul ne gym ka task add kiya?", "question"),           # "<name> ne"
+    ("Has the timer been set?", "question"),
+    ("Could I set a reminder for 6 pm?", "request"),
+    ("May I add a note?", "request"),
+    ("Can I set reminders on weekends?", "question"),         # a kind of thing
+    ("I set my alarm early.", "statement"),                   # fix round b unchanged
+    ("Should I add milk?", "question"),                       # only can / could / may
+    ("Can you set reminders?", "request"),                    # known limit, unchanged
+])
+def test_turn_kind_follow_up(text, kind):
     assert turn_kind(text) == kind
 
 

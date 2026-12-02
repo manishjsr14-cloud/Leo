@@ -10,7 +10,9 @@ M1 exit check: only a command ("clear kar do", "clear my ...") is a clear;
 free time, so they never offer cancel_event.
 M2.3c follow-up: "update" used as a verb ("Update the dentist appointment to
 5 pm") asks to move; as a noun ("Booking update aaya hai") it does not.
-So does "<day> se <day>" ("Dentist ko Tuesday se Wednesday kar do").
+So does "<day> se <day>" ("Dentist ko Tuesday se Wednesday kar do"), but
+only with a "do" phrase as well (M2.3c kind follow-up, the user's rule): "Monday
+se Friday tak office hai kya?" asks about a range and is not a move.
 """
 
 from leo.language.time_parser import split_words
@@ -26,6 +28,8 @@ CLEAR_PHRASES = {"clear kar do", "clear kardo", "clear karo", "clear kar dena", 
 
 # Words that ask to move an event.
 MOVE_WORDS = {"move", "shift", "badal", "change"}
+# "Do" phrases that make "<day> se <day>" a move (kind follow-up).
+DO_PHRASES = {"kar do", "kardo", "karo", "kar dena", "kar doge", "kar dijiye", "kar dijie"}
 
 
 # True when the text holds one of these phrases as whole words.
@@ -54,10 +58,11 @@ def day_to_day(words: list[str]) -> bool:
 
 # True when the text asks to move something: a move word, "update" used as
 # a verb (the same rule as the message kind, leo/language/update_verb.py), or
-# "<day> se <day>".
+# "<day> se <day>" with a "do" phrase ("kar do").
 def asks_to_move(text: str) -> bool:
     words = split_words(text)
-    return bool(set(words) & MOVE_WORDS) or has_update_verb(words) or day_to_day(words)
+    return (bool(set(words) & MOVE_WORDS) or has_update_verb(words)
+            or (day_to_day(words) and has_phrase(text, DO_PHRASES)))
 
 
 # Words that ask to add an event. With two times in the message as well, the

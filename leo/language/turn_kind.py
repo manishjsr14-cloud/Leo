@@ -25,6 +25,17 @@ dena ("Booking update aaya hai" is a statement; the rule is shared with the
 calendar's move words, leo/language/update_verb.py). Known limits: "check in"
 without a hyphen, "Did you update ...?", "Update: ..." as a heading and other
 request words used as nouns still count as requests.
+M2.3c kind follow-up (the user's, 2026-12-02):
+- polite requests phrased as questions: after can / could / may, "I" does not
+  block a request word ("Can I add bread to my tasks?" is a request), unless
+  the next word is a plural kind of thing ("Can I add tasks without a date?"
+  asks what Leo can do, so it stays a question);
+- a question about what already happened is a question even with a request
+  word ("Did you update ...?", "Kya tumne ... move kiya?"): it starts with
+  did / have / has, has an ergative subject (maine, tumne, aapne, humne, hamne,
+  "<name> ne"), or holds a past word (kiya, diya, lagaya, ...). This is checked
+  only for questions, so "Jo maine add kiya tha use delete kar do" is a request.
+  Known limit: with a "?" such a request is a question and nothing is written.
 """
 
 import re
@@ -38,6 +49,16 @@ EXTRA_REQUEST = re.compile(r"\b(start|laga|rakh|rakho|move|likh|likho)\b")
 
 SUBJECTS = {"i", "main", "maine", "hum", "we"}  # fix round b
 
+# Kind follow-up: "Can I ..." asks Leo to act, unless it asks about a kind of thing.
+POLITE_ASK = {"can", "could", "may"}
+KINDS_OF_THING = {"tasks", "events", "reminders", "timers", "alarms", "notes",
+                  "appointments", "meetings"}
+# Kind follow-up: signs that a question is about something already done.
+PAST_START = {"did", "have", "has"}
+ERGATIVE = {"maine", "tumne", "aapne", "humne", "hamne", "ne"}  # "ne": "<name> ne"
+PAST_WORDS = {"kiya", "kiye", "kia", "kiyaa", "diya", "diye", "liya", "liye", "lagaya",
+              "lagayi"}
+
 REQUEST_KIND, QUESTION_KIND, STATEMENT_KIND = "request", "question", "statement"
 
 
@@ -47,14 +68,21 @@ def join_hyphens(text: str) -> str:
     return re.sub(r"(?<=[A-Za-z])-(?=[A-Za-z])", "", text)
 
 
+# True when a request word after a first-person subject still counts: only
+# after "can / could / may I", and not before a kind of thing ("Can I add tasks").
+def counts_after_subject(before: list[str], after: list[str]) -> bool:
+    polite = before[-1] == "i" and len(before) >= 2 and before[-2] in POLITE_ASK
+    return polite and not (after and after[0] in KINDS_OF_THING)
+
+
 # True when a request word in the message is not directly after a first-person
-# subject ("I set ..." does not count; "Set ..." and "you add" do) and is not
-# "update" used as a noun.
+# subject ("I set ..." does not count; "Set ...", "you add" and "Can I add" do)
+# and is not "update" used as a noun.
 def has_request_word(joined: str) -> bool:
     for pattern in (REQUEST, EXTRA_REQUEST):
         for match in pattern.finditer(joined):
             before, after = joined[:match.start()].split(), joined[match.end():].split()
-            if before and before[-1] in SUBJECTS:
+            if before and before[-1] in SUBJECTS and not counts_after_subject(before, after):
                 continue
             if match.group(0) == "update" and not update_is_verb(before, after):
                 continue
@@ -62,8 +90,19 @@ def has_request_word(joined: str) -> bool:
     return False
 
 
+# True when the message is a question about something already done: did / have
+# / has first, an ergative subject (maine, tumne, "<name> ne") or a past word.
+def asks_about_past(text: str, words: list[str]) -> bool:
+    if not words or not is_question(text):
+        return False
+    return words[0] in PAST_START or any(w in ERGATIVE or w in PAST_WORDS for w in words)
+
+
 # The kind of the message: "request", "question" or "statement".
 def turn_kind(text: str) -> str:
-    if has_request_word(" ".join(words_of(join_hyphens(text)))):
+    words = words_of(join_hyphens(text))
+    if asks_about_past(text, words):
+        return QUESTION_KIND
+    if has_request_word(" ".join(words)):
         return REQUEST_KIND
     return QUESTION_KIND if is_question(text) else STATEMENT_KIND

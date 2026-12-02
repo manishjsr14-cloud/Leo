@@ -9,7 +9,9 @@ empty result gives the "nothing on" reply for the range asked about.
 Same pattern as the free-slot replies (free_reply in quick_reply.py).
 When the message asked for a change (cancel, move, create or clear words, as
 in leo/language/calendar_words.py), only this get_events ran, so no write
-succeeded: the reply then adds a line saying nothing was changed.
+succeeded: the reply then adds a line saying nothing was changed. Only a
+request gets that line (M2.3c kind follow-up, the user's rule): a question
+such as "Did you update the dentist appointment?" asked for no change.
 """
 
 from datetime import datetime
@@ -21,6 +23,7 @@ from leo.language.calendar_words import (
     asks_to_move,
 )
 from leo.language.say_time import say_clock_span, say_day, say_iso_span
+from leo.language.turn_kind import REQUEST_KIND, turn_kind
 
 
 # "a", "a and b", "a, b and c" with the template's word for "and".
@@ -28,10 +31,10 @@ def joined(items: list[str], word: str) -> str:
     return items[0] if len(items) == 1 else f"{', '.join(items[:-1])} {word} {items[-1]}"
 
 
-# True when the message asks to cancel, move, add or clear an event.
+# True when the message is a request to cancel, move, add or clear an event.
 def asks_for_change(message: str) -> bool:
-    return any(ask(message) for ask in (asks_to_cancel, asks_to_move, asks_to_create,
-                                        asks_to_clear))
+    return turn_kind(message) == REQUEST_KIND and any(
+        ask(message) for ask in (asks_to_cancel, asks_to_move, asks_to_create, asks_to_clear))
 
 
 # The reply for a successful get_events result (a list of events), with the

@@ -186,6 +186,16 @@ def test_events_reply_for_a_question_has_no_change_line():
         assert "nahi hua" not in quick_reply(asked(text, "hinglish"))
 
 
+# Kind follow-up: only a request gets the change line; a question about a
+# range or about a past change does not.
+def test_events_reply_change_line_only_for_requests():
+    for text in ("Monday se Friday tak office hai kya?", "Did you update the dentist appointment?",
+                 "Kya tumne dentist wala appointment move kiya?"):
+        assert "not made" not in quick_reply(asked(text)), text
+        assert "nahi hua" not in quick_reply(asked(text, "hinglish")), text
+    assert "not made" in quick_reply(asked("Will you move the call to 11 am?"))
+
+
 # The change line passes the eval's reply rules, incl. "no invented results".
 def test_change_line_passes_the_eval_reply_rules():
     from evals.eval_scoring import invented_results

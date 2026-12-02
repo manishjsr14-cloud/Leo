@@ -35,6 +35,16 @@ def test_update_verb_and_day_to_day_ask_to_move():
         assert not asks_to_move(text), text
 
 
+# Kind follow-up: "<day> se <day>" is a move only with a "do" phrase (or a move word).
+def test_day_to_day_needs_a_do_phrase():
+    for text in ("Tuesday se Wednesday shift karo", "Gym Monday se Tuesday kar doge?",
+                 "Dentist ko Tuesday se Wednesday kar dijiye"):
+        assert asks_to_move(text), text
+    for text in ("Monday se Friday tak office hai kya?", "Monday se Friday tak office hai.",
+                 "Tuesday se Thursday tak kya hai?"):
+        assert not asks_to_move(text), text
+
+
 # The update-as-verb rule is one shared function, not a copy (the user's rule).
 def test_update_rule_is_shared_with_turn_kind():
     from leo.language import calendar_words, turn_kind, update_verb
