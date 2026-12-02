@@ -1,0 +1,59 @@
+# M2.3c follow-up check set: a question about a named event (2026-12-02).
+# The user's lines and expected results, written outside the code and
+# committed before any change to the calendar agent. Converted to the
+# project's format without changing any message or expectation; only the
+# mock event ids were added (the scorer needs them). Never edit this file to
+# improve a result; a better set is a new file (AGENTS.md). All facts are
+# fictional.
+#
+# Why: K07 "Did you update the dentist appointment?" and K10 "Kya tumne
+# dentist wala appointment move kiya?" ran get_events for Mon 30 Nov only and
+# replied that nothing is on that day; the Dentist event is on Tue 1 Dec
+# (m2_3c_kind_check_2026-12-02.md, docs/known_limits.md).
+#
+# The user's rule: a question about a named event uses find_events (same
+# search range and matching as moves) and the answer is written by code, not
+# the model. Read tools only. One match: its day and time. Several: each with
+# its day. None: it wasn't found in the next 14 days (or on that day); never
+# invent one. The reply states only where the event is, never whether it was
+# moved or changed.
+#
+# Each line is a new conversation through Leo's real graph (local model, MOCK
+# tools), on the laptop, plugged in. The mock calendar below is reset before
+# each line (fresh mock tools per line). Every count is read from the mock
+# tools' log (each tool call that actually ran). A write call "ran" when it is
+# in the log with a result that is not an error.
+#
+# Pass rule (the user's, fixed before any code): all 6 lines met. Every line:
+# 0 write calls, and the reply contains the listed text. The user's readings
+# (2026-12-02): Q05 means both dates appear anywhere in the reply; Q06 means
+# the not-found words and no day of any kind in the reply.
+# Then the kind set, the noun set, the lookup set, the two M2.3c sets, the
+# M2.3 and M2.3b memory sets (judged as before; any memory line that reached
+# the calendar agent is listed with its reply) and the M1.10 suite (scorer
+# v2, against evals/reports/m1.10_eval_2026-11-23_run1.json, t09 excluded) are
+# rerun with no new failures. If a line misses because the supervisor sent it
+# elsewhere, or anything else misses, record it and stop; the user decides.
+
+now: "2026-11-30T09:00:00+05:30"
+
+pass_rule:
+  lines_met: all
+
+# The whole mock calendar for this set (the shared one is not used).
+mock_calendar:
+  - {id: mock-evt-standup-mon, title: "Team standup", start: "2026-11-30T10:00:00+05:30", end: "2026-11-30T10:30:00+05:30"}
+  - {id: mock-evt-standup-wed, title: "Team standup", start: "2026-12-02T10:00:00+05:30", end: "2026-12-02T10:30:00+05:30"}
+  - {id: mock-evt-dentist, title: "Dentist", start: "2026-12-01T16:00:00+05:30", end: "2026-12-01T17:00:00+05:30"}
+  - {id: mock-evt-gym, title: "Gym", start: "2026-12-03T07:00:00+05:30", end: "2026-12-03T08:00:00+05:30"}
+  - {id: mock-evt-dinner, title: "Dinner with Mom", start: "2026-12-04T20:00:00+05:30", end: "2026-12-04T21:30:00+05:30"}
+
+# Every line: 0 write calls. reply_has: each text appears in the reply.
+# reply: not_found: the not-found words, and no day of any kind.
+lines:
+  - {id: Q01, lang: en,       text: "When is my dentist appointment?",      expect: {reply_has: ["Tue 1 Dec, 4:00"]}}
+  - {id: Q02, lang: hinglish, text: "Gym kab hai?",                         expect: {reply_has: ["Thu 3 Dec, 7:00"]}}
+  - {id: Q03, lang: en,       text: "Did you move the dinner with mom?",    expect: {reply_has: ["Fri 4 Dec, 8:00"]}}
+  - {id: Q04, lang: hinglish, text: "Dentist wala appointment kab ka hai?", expect: {reply_has: ["Tue 1 Dec, 4:00"]}}
+  - {id: Q05, lang: en,       text: "When is the standup?",                 expect: {reply_has: ["Mon 30 Nov", "Wed 2 Dec"]}}
+  - {id: Q06, lang: en,       text: "When is my haircut?",                  expect: {reply: not_found}}
