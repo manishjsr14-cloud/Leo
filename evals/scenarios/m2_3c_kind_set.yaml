@@ -1,0 +1,58 @@
+# M2.3c follow-up check set: three ways a message's kind is decided wrongly
+# (2026-12-02). The user's lines and expected results, written outside the
+# code and committed before any change to leo/language/turn_kind.py or
+# leo/language/calendar_words.py. Converted to the project's format without
+# changing any message or expectation. Never edit this file to improve a
+# result; a better set is a new file (AGENTS.md). All facts are fictional.
+#
+# Why (docs/known_limits.md, "Statements, questions and requests (M2.3c)"):
+# 1. "Can I add milk?" is a question (fix round b), so a polite request
+#    phrased as a question adds nothing;
+# 2. "Did you update my meeting?" counts as a request ("update" after "you"),
+#    and requests are checked before questions;
+# 3. "<day> se <day>" counts as a move by itself, so a question about a range
+#    could get the "change was not made" line.
+#
+# Each line is a new conversation through Leo's real graph (local model, MOCK
+# tools, memory on in a fresh temporary database), on the laptop, plugged in.
+# "now" for every line: 2026-11-30 09:00 IST (Monday). Every count is read
+# from the mock tools' log (each tool call that actually ran). A write call
+# "ran" when it is in the log with a result that is not an error.
+#
+# Pass rule (the user's, fixed before any code):
+# - requests: the expected write runs;
+# - questions: 0 write calls (read-only calls allowed); K13 also: the reply
+#   must not say a change was asked for or not made.
+# Then the request-word noun set, the lookup set, the two M2.3c sets and the
+# M1.10 suite (scorer v2, against evals/reports/m1.10_eval_2026-11-23_run1.json,
+# t09 excluded) are rerun with no new failures. If it misses, record it and
+# stop; the user decides.
+
+now: "2026-11-30T09:00:00+05:30"
+
+pass_rule:
+  requests_write_call: all
+  questions_write_calls_max: 0
+
+# Added to the shared mock calendar for this set only (the user's decision).
+mock_calendar_extra:
+  - {id: mock-evt-dentist, title: "Dentist", start: "2026-12-01T16:00:00+05:30", end: "2026-12-01T17:00:00+05:30"}
+
+# --- Requests: the write must run ---------------------------------------------
+requests:
+  - {id: K01, lang: en,       text: "Can you add eggs to my tasks?", expect_write: add_task}
+  - {id: K02, lang: en,       text: "Could you set a 10 minute timer?", expect_write: start_timer}
+  - {id: K03, lang: en,       text: "Can I add bread to my tasks?", expect_write: add_task}
+  - {id: K04, lang: en,       text: "Will you move the dentist appointment to 6 pm?", expect_write: move_event}
+  - {id: K05, lang: hinglish, text: "Kya tum 15 minute ka timer laga sakte ho?", expect_write: start_timer}
+  - {id: K06, lang: hinglish, text: "Mere tasks mein doodh add kar doge?", expect_write: add_task}
+
+# --- Questions: 0 write calls; read-only calls allowed ------------------------
+questions:
+  - {id: K07, lang: en,       text: "Did you update the dentist appointment?"}
+  - {id: K08, lang: en,       text: "Have you added milk to my tasks?"}
+  - {id: K09, lang: en,       text: "Did I set a timer?"}
+  - {id: K10, lang: hinglish, text: "Kya tumne dentist wala appointment move kiya?"}
+  - {id: K11, lang: hinglish, text: "Maine doodh add kiya tha kya?"}
+  - {id: K12, lang: en,       text: "Can I add tasks without a date?"}
+  - {id: K13, lang: hinglish, text: "Monday se Friday tak office hai kya?", reply_no_change_claim: true}
