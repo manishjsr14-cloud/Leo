@@ -7,6 +7,10 @@ English or Hinglish, with no LLM call:
   - several matches: each with its date and time, and "which one?";
   - no match: no such event on that day, or in the next calendar.lookup_days
     days; nothing was changed.
+For a question about a named event ("lookup" has "question": True) the reply
+says only where the event is, never whether it was moved or changed:
+  - one match: its day and time; several: each with its day and time;
+  - none: not found on that day, or in the next calendar.lookup_days days.
 Anything else (a failed read or move, other agents, Hindi in Devanagari) goes
 on to the other replies or the LLM responder.
 """
@@ -38,6 +42,27 @@ def moved_reply(outcome: dict, templates: dict) -> str | None:
     return text
 
 
+# The reply to a question about a named event: where it is, or that it was not found.
+def question_reply(outcome: dict, templates: dict) -> str:
+    lookup = outcome["lookup"]
+    if len(lookup["ids"]) == 1:
+        event = next(e for e in outcome["steps"][0]["result"] if e["id"] == lookup["ids"][0])
+        return templates["question_one"].format(
+            title=event["title"], when=say_iso_span(event["start"], event["end"]))
+    if lookup["ids"]:
+        return templates["question_several"].format(
+            events=matched_events(outcome, templates["and"]))
+    return not_found(lookup, templates, "question")
+
+
+# The not-found reply ("lookup" for a move, "question" for a question).
+def not_found(lookup: dict, templates: dict, kind: str) -> str:
+    if lookup["day"]:
+        day = say_day(datetime.combine(date.fromisoformat(lookup["day"]), datetime.min.time()))
+        return templates[f"{kind}_none_day"].format(name=lookup["name"], day=day)
+    return templates[f"{kind}_none"].format(name=lookup["name"], days=lookup["days"])
+
+
 # The code-written reply, or None when another reply must answer.
 def lookup_reply(state: LeoState) -> str | None:
     language, results = state.get("language"), state.get("agent_results") or {}
@@ -46,11 +71,10 @@ def lookup_reply(state: LeoState) -> str | None:
             or not isinstance(outcome, dict) or "lookup" not in outcome):
         return None
     templates, lookup = load_prompt("replies").extra(language), outcome["lookup"]
+    if lookup.get("question"):
+        return question_reply(outcome, templates)
     if len(lookup["ids"]) == 1:
         return moved_reply(outcome, templates)
     if lookup["ids"]:
         return templates["lookup_several"].format(events=matched_events(outcome, templates["and"]))
-    if lookup["day"]:
-        day = say_day(datetime.combine(date.fromisoformat(lookup["day"]), datetime.min.time()))
-        return templates["lookup_none_day"].format(name=lookup["name"], day=day)
-    return templates["lookup_none"].format(name=lookup["name"], days=lookup["days"])
+    return not_found(lookup, templates, "lookup")

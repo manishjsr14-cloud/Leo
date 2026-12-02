@@ -15,6 +15,11 @@ Both calls go through the calendar guard and code fill, as if the model had
 made them, and use only the calendar tools' interface (get_events,
 move_event), so this carries over to the Radicale calendar (M2.6);
 find_events can serve cancels too (M2.5).
+A question about a named event ("When is my dentist appointment?",
+leo/language/event_question.py) uses the same range and matching
+(find_by_question): only get_events runs, and the outcome's "lookup" entry
+has "question": True, so the reply says where the event is (lookup_reply.py).
+In a question every day word names the event's day ("Gym kal kab hai?").
 """
 
 from datetime import datetime, time, timedelta
@@ -23,7 +28,15 @@ from leo.agents.calendar_fill import Range, fill_calendar_tools
 from leo.agents.calendar_guard import ASK_TIME, guard_calendar_tools
 from leo.agents.loop import code_step
 from leo.config import CalendarConfig
-from leo.language.event_names import best_matches, day_roles, event_words, keep_one_day
+from leo.language.event_names import (
+    DAY_WORDS,
+    best_matches,
+    day_roles,
+    event_words,
+    keep_one_day,
+    plain_words,
+)
+from leo.language.event_question import question_name_words
 from leo.language.time_parser import parse_time
 from leo.language.time_spans import CalendarTimes
 from leo.tools.base import Tool
@@ -53,6 +66,33 @@ def find_events(tools: dict[str, Tool], words: list[str], span: Range, minutes: 
     return step, best_matches(listed, words) if isinstance(listed, list) else []
 
 
+# Where to look: the event's day when the message names it, else now through
+# calendar.lookup_days.
+def search_span(event_day, now: datetime, config: CalendarConfig) -> Range:
+    if event_day is None:
+        return (now, now + timedelta(days=config.lookup_days))
+    start = datetime.combine(event_day, time(0), now.tzinfo)
+    return (start, start + timedelta(days=1))
+
+
+# Look up the event a question names, with reads only. Returns the calendar
+# outcome: {"steps", "summary", "stopped", "lookup": {..., "question": True}}.
+def find_by_question(tools: dict[str, Tool], text: str, now: datetime,
+                     config: CalendarConfig) -> dict:
+    days = [i for i, word in enumerate(plain_words(text)) if word in DAY_WORDS]
+    event_day = date_at(text, days[0], now) if days else None
+    if isinstance(event_day, str):
+        return {"steps": [], "summary": event_day, "stopped": "ask"}
+    words = question_name_words(text)
+    step, found = find_events(tools, words, search_span(event_day, now, config),
+                              config.default_event_minutes, {})
+    if not isinstance(step["result"], list):  # the read failed: the responder says so
+        return {"steps": [step], "summary": "", "stopped": "done"}
+    lookup = {"name": " ".join(words), "day": event_day and event_day.isoformat(),
+              "days": config.lookup_days, "ids": [e["id"] for e in found], "question": True}
+    return {"steps": [step], "summary": "", "stopped": "done", "lookup": lookup}
+
+
 # The event's new start: the new day (or the event's own day) at the
 # message's time (or the event's own start clock).
 def new_start(event_start: datetime, new_day, times: CalendarTimes) -> datetime | None:
@@ -73,11 +113,7 @@ def move_by_name(tools: dict[str, Tool], text: str, times: CalendarTimes, now: d
     for asked in (event_day, new_day):
         if isinstance(asked, str):
             return {"steps": [], "summary": asked, "stopped": "ask"}
-    if event_day is not None:
-        start = datetime.combine(event_day, time(0), now.tzinfo)
-        span = (start, start + timedelta(days=1))
-    else:
-        span = (now, now + timedelta(days=config.lookup_days))
+    span = search_span(event_day, now, config)
     seen: dict = {}
     step, found = find_events(tools, words, span, config.default_event_minutes, seen)
     lookup = {"name": " ".join(words), "day": event_day and event_day.isoformat(),

@@ -18,8 +18,11 @@
 # Version 8 (M2.3c follow-up, W04): lookup_several, lookup_none and
 # lookup_none_day for a move whose event code looked up by name
 # (leo/graph/lookup_reply.py): several matches, or none.
+# Version 9 (M2.3c follow-up, named-event questions): question_one,
+# question_several, question_none and question_none_day for a question about
+# a named event; they say only where the event is, never whether it changed.
 name: replies
-version: 8
+version: 9
 en:
   create_event: "Done! Added '{title}' on {when}."
   move_event: "Done! Moved '{title}' to {when}."
@@ -51,6 +54,10 @@ en:
   lookup_several: "More than one event matches: {events}. Which one should I move?"
   lookup_none: "I couldn't find '{name}' on your calendar in the next {days} days, so nothing was changed."
   lookup_none_day: "I couldn't find '{name}' on your calendar on {day}, so nothing was changed."
+  question_one: "'{title}' is on {when}."
+  question_several: "These events match: {events}."
+  question_none: "I couldn't find '{name}' on your calendar in the next {days} days."
+  question_none_day: "I couldn't find '{name}' on your calendar on {day}."
 hinglish:
   create_event: "Ho gaya! '{title}' {when} calendar mein daal diya."
   move_event: "Ho gaya! '{title}' ko {when} pe shift kar diya."
@@ -82,3 +89,7 @@ hinglish:
   lookup_several: "Ek se zyada event mile: {events}. Kaunsa move karna hai?"
   lookup_none: "Agle {days} din mein aapke calendar mein '{name}' nahi mila, isliye kuch nahi badla."
   lookup_none_day: "{day} ko aapke calendar mein '{name}' nahi mila, isliye kuch nahi badla."
+  question_one: "'{title}' {when} ko hai."
+  question_several: "Ye events mile: {events}."
+  question_none: "Agle {days} din mein aapke calendar mein '{name}' nahi mila."
+  question_none_day: "{day} ko aapke calendar mein '{name}' nahi mila."

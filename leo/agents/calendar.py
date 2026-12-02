@@ -23,7 +23,9 @@ An "agar"/"if" condition on adding an event is checked by code
 offered and the outcome carries "held". M2.3c: a question gets reads only.
 M2.3c follow-up (W04): a move with at most one time that names its event
 ("Move my dentist appointment to 5 pm") is done in code by calendar_lookup.py:
-code picks the search range and the event, with no LLM call.
+code picks the search range and the event, with no LLM call. A question
+about a named event ("When is my dentist appointment?") is looked up the
+same way, with reads only (find_by_question).
 """
 
 from collections.abc import Callable
@@ -38,7 +40,7 @@ from leo.agents.calendar_fill import (
     waking_ranges,
 )
 from leo.agents.calendar_guard import guard_calendar_tools
-from leo.agents.calendar_lookup import move_by_name
+from leo.agents.calendar_lookup import find_by_question, move_by_name
 from leo.agents.finish import finish_rule
 from leo.agents.loop import agent_node, describe_tools, run_steps
 from leo.config import CalendarConfig
@@ -51,6 +53,7 @@ from leo.language.calendar_words import (
     asks_to_move,
 )
 from leo.language.event_names import event_words
+from leo.language.event_question import asks_about_event
 from leo.language.normalize import has_joiner
 from leo.language.time_parser import current_time
 from leo.language.time_spans import CalendarTimes, read_calendar_times
@@ -114,6 +117,9 @@ def run_agent(state: LeoState, chat: Callable, tools: dict[str, Tool], max_steps
         return {"steps": [], "summary": times.question, "stopped": "ask"}
     if times.move_from is not None and asks_to_create(text):
         return {"steps": [], "summary": ADD_OR_MOVE, "stopped": "ask"}
+    if asks_about_event(text):  # code looks the event up and answers (reads only)
+        return {"today": now.date().isoformat(),
+                **find_by_question(tools_for_turn(tools, "question"), text, now, config)}
     minutes, ranges = config.default_event_minutes, named_ranges(times, now)
     free, seen = waking_ranges(ranges, config.waking_hours), {}  # seen: events listed
     offered = offered_tools(tools_for_turn(tools, state.get("turn_kind")), text, times)
