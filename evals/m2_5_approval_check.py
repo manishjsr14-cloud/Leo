@@ -21,48 +21,32 @@ from pathlib import Path
 
 import yaml
 
+from evals.eval_graph import mock_graph
 from evals.eval_paths import EVAL_DB_DIR
 from evals.git_state import git_state
-from evals.m1_5_check_helpers import tagged
 from evals.m2_3b_check_turns import MemoryTimedChat, mock_data
 from evals.m2_5_approval_scoring import parts, score
 from evals.machine import machine_line
 from leo import cli
-from leo.agents.calendar import calendar_agent
-from leo.agents.productivity import productivity_agent
-from leo.agents.research import research_agent
-from leo.graph.builder import build_graph
 from leo.llm import gateway
 from leo.llm.gateway import LLMUnavailable
 from leo.llm.warmup import load_model
-from leo.memory.audit import audit_rows, audit_writer
+from leo.memory.audit import audit_rows
 from leo.memory.checkpoints import open_checkpointer
 from leo.memory.memories import open_bank
 from leo.memory.store import open_db
 from leo.ml.embedder import load_embedder
-from leo.tools.mock.calendar import mock_calendar_tools
-from leo.tools.mock.productivity import mock_productivity_tools
-from leo.tools.mock.research import mock_research_tools
-from leo.tools.registry import by_name
 
 SET = Path("evals/scenarios/m2_5_approval_set.yaml")
 
 
-# Leo's graph for one dialog: fresh mock tools on the set's data. Returns (graph, log, runs).
+# Leo's graph for one dialog: fresh mock tools on the set's data, built the
+# CLI's way (evals/eval_graph.py). Returns (graph, log, runs).
 def dialog_graph(conn, bank, config, data: dict, now: datetime, chat):
-    log, runs, steps = [], [], config.agent.max_steps
-    calendar = by_name(mock_calendar_tools(log, data["mock_calendar"]))
-    tasks = by_name(mock_productivity_tools(log, data["mock_tasks"]))
-    web = by_name(mock_research_tools(log, mock_data()["mock_weather"]))
-    agents = {
-        "productivity": tagged(productivity_agent(chat, tasks, steps), "productivity", runs),
-        "research": tagged(research_agent(chat, web, steps, today=lambda: now.date()),
-                           "research", runs),
-        "calendar": tagged(calendar_agent(chat, calendar, steps, config.calendar,
-                                          now=lambda: now), "calendar", runs)}
-    graph = build_graph(chat, agents=agents, config=config, memory=bank, now=lambda: now,
-                        checkpointer=open_checkpointer(conn), tools={**calendar, **tasks, **web},
-                        audit=audit_writer(conn, now=lambda: now))
+    log, runs = [], []
+    tools_data = {**data, "mock_weather": mock_data()["mock_weather"]}
+    graph = mock_graph(chat, config, now, tools_data, log, runs, memory=bank,
+                       checkpointer=open_checkpointer(conn), audit_conn=conn)
     return graph, log, runs
 
 

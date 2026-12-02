@@ -18,7 +18,7 @@ from pathlib import Path
 
 import yaml
 
-from evals.m1_5_check_helpers import tagged
+from evals.eval_graph import mock_graph
 from evals.m1_7_calendar_check import git_state
 from evals.m1_8_check_helpers import (
     TimedChat,
@@ -30,37 +30,21 @@ from evals.m1_8_check_helpers import (
 from evals.m1_8_scoring import all_calls_attempted, language_ok, reply_fails, tool_fails
 from evals.machine import machine_line
 from leo import cli
-from leo.agents.calendar import calendar_agent
-from leo.agents.productivity import productivity_agent
-from leo.agents.research import research_agent
 from leo.config import load_config
-from leo.graph.builder import build_graph
 from leo.llm.gateway import LLMUnavailable
-from leo.tools.mock.calendar import mock_calendar_tools
-from leo.tools.mock.productivity import mock_productivity_tools
-from leo.tools.mock.research import mock_research_tools
-from leo.tools.registry import by_name
 
 TURNS_FILE = Path("evals/scenarios/m1_8_language_turns.yaml")
 ISSUE_TURNS = {"I01", "I02", "I03", "I04", "I05"}
 
 
-# Run one turn on a fresh graph and mock tools. Returns a dict with everything found.
+# Run one turn on a fresh graph (evals/eval_graph.py) and mock tools. Returns a dict with everything found.
 # force_cloud sends every LLM call to Groq; chat replaces the TimedChat (Groq check).
 def run_one(turn: dict, data: dict, config, now: datetime, memory=None,
             force_cloud: bool = False, chat=None) -> dict:
-    chat, log, runs, steps = chat or TimedChat(), [], [], config.agent.max_steps
-    calendar = by_name(mock_calendar_tools(log, data["mock_calendar"]))
-    web = by_name(mock_research_tools(log, data["mock_weather"]))
-    tasks = by_name(mock_productivity_tools(log))
-    agents = {
-        "productivity": tagged(productivity_agent(chat, tasks, steps), "productivity", runs),
-        "research": tagged(research_agent(chat, web, steps, today=lambda: now.date()),
-                           "research", runs),
-        "calendar": tagged(calendar_agent(chat, calendar, steps, config.calendar,
-                                          now=lambda: now), "calendar", runs)}
-    graph = build_graph(chat, agents=agents, config=config, memory=memory,  # memory: M2.3b
-                        now=lambda: now)  # the responder's now (M2.3c)
+    chat, log, runs = chat or TimedChat(), [], []
+    # The CLI's graph on mock tools, approval node included (M2.5 follow-up);
+    # memory: M2.3b; audit rows are kept in memory, not reported.
+    graph = mock_graph(chat, config, now, data, log, runs, memory=memory)
     start = time.perf_counter()
     try:
         reply = str(cli.run_turn(graph, [], turn["text"], force_cloud)[0].content)

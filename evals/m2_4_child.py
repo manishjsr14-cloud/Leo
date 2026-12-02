@@ -23,23 +23,15 @@ from pathlib import Path
 
 import yaml
 
-from evals.m1_5_check_helpers import tagged
+from evals.eval_graph import mock_graph
 from evals.m1_8_check_helpers import TimedChat
 from evals.m2_3b_check_turns import mock_data
 from leo import cli
-from leo.agents.calendar import calendar_agent
-from leo.agents.productivity import productivity_agent
-from leo.agents.research import research_agent
-from leo.graph.builder import build_graph
 from leo.llm import gateway
 from leo.llm.gateway import LLMUnavailable
 from leo.llm.warmup import load_model
 from leo.memory.checkpoints import open_checkpointer
 from leo.memory.store import open_db
-from leo.tools.mock.calendar import mock_calendar_tools
-from leo.tools.mock.productivity import mock_productivity_tools
-from leo.tools.mock.research import mock_research_tools
-from leo.tools.registry import by_name
 
 SET = Path("evals/scenarios/m2_4_restart_set.yaml")
 THREAD = "m2.4-restart"
@@ -75,23 +67,18 @@ logging.getLogger("leo.graph.summary").addHandler(SUMMARY_LOG)
 
 
 # Leo's graph without memory: mock tools, fixed now, checkpoints on `db`, and
-# the summary for the "summary" variant. Mock tool calls go to `log`.
+# the summary for the "summary" variant. Mock tool calls go to `log`. Built the
+# CLI's way, approval node included (evals/eval_graph.py, M2.5 follow-up);
+# audit rows go to `db`.
 def restart_graph(db: Path, variant: str, config, now: datetime, chat, log: list, runs: list):
-    steps, data = config.agent.max_steps, mock_data()
-    agents = {
-        "productivity": tagged(productivity_agent(chat, by_name(mock_productivity_tools(log)),
-                                                  steps), "productivity", runs),
-        "research": tagged(research_agent(chat, by_name(mock_research_tools(
-            log, data["mock_weather"])), steps, today=lambda: now.date()), "research", runs),
-        "calendar": tagged(calendar_agent(chat, by_name(mock_calendar_tools(
-            log, data["mock_calendar"])), steps, config.calendar, now=lambda: now),
-            "calendar", runs)}
     retry = {"retry_on": True, "retry_off": False}.get(variant)
     conversation = None if variant == "no_summary" else config.conversation
     if retry is not None:
         conversation = conversation.model_copy(update={"summary_retry": retry})
-    return build_graph(chat, agents=agents, config=config, now=lambda: now,
-                       checkpointer=open_checkpointer(open_db(db)), conversation=conversation)
+    conn = open_db(db)
+    return mock_graph(chat, config, now, mock_data(), log, runs,
+                      checkpointer=open_checkpointer(conn), conversation=conversation,
+                      audit_conn=conn)
 
 
 # The thread's saved state: the summary and the messages as [type, text] pairs.

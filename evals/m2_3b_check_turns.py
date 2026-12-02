@@ -16,19 +16,11 @@ from pathlib import Path
 
 import yaml
 
-from evals.m1_5_check_helpers import tagged
+from evals.eval_graph import mock_graph
 from evals.m1_8_check_helpers import TimedChat
 from leo import cli
-from leo.agents.calendar import calendar_agent
-from leo.agents.productivity import productivity_agent
-from leo.agents.research import research_agent
-from leo.graph.builder import build_graph
 from leo.graph.memory_nodes import MemoryDecision
 from leo.llm.gateway import LLMUnavailable
-from leo.tools.mock.calendar import mock_calendar_tools
-from leo.tools.mock.productivity import mock_productivity_tools
-from leo.tools.mock.research import mock_research_tools
-from leo.tools.registry import by_name
 
 MOCK_DATA = Path("evals/scenarios/m1_8_language_turns.yaml")  # mock calendar and weather
 
@@ -51,19 +43,13 @@ def mock_data() -> dict:
 
 
 # Leo's graph with mock tools, the given memory bank, and a fixed "now" for agents.
-# Every mock tool call that runs is appended to `log` (M2.3c).
+# Every mock tool call that runs is appended to `log` (M2.3c). Built the CLI's
+# way, approval node included (evals/eval_graph.py, M2.5 follow-up); audit
+# rows go to the memory database.
 def memory_graph(bank, config, now: datetime, chat: TimedChat, data: dict, log: list):
-    steps, runs = config.agent.max_steps, []
-    agents = {
-        "productivity": tagged(productivity_agent(chat, by_name(mock_productivity_tools(log)),
-                                                  steps), "productivity", runs),
-        "research": tagged(research_agent(chat, by_name(mock_research_tools(
-            log, data["mock_weather"])), steps, today=lambda: now.date()), "research", runs),
-        "calendar": tagged(calendar_agent(chat, by_name(mock_calendar_tools(
-            log, data["mock_calendar"])), steps, config.calendar, now=lambda: now),
-            "calendar", runs)}
-    return build_graph(chat, agents=agents, config=config, memory=bank,
-                       now=lambda: now), runs  # the responder's now (M2.3c)
+    runs: list = []
+    return mock_graph(chat, config, now, data, log, runs, memory=bank,
+                      audit_conn=bank.conn), runs
 
 
 # Every memory row, by id: (subject, text, active, replaced_by).

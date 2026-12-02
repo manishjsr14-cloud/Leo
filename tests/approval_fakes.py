@@ -10,15 +10,14 @@ import json
 from datetime import datetime
 
 from leo import cli
-from leo.agents.calendar import calendar_agent
-from leo.agents.productivity import productivity_agent
 from leo.config import load_config
-from leo.graph.builder import build_graph
+from leo.graph.assemble import leo_graph
 from leo.memory.audit import audit_writer
 from leo.memory.checkpoints import open_checkpointer
 from leo.memory.store import open_db
 from leo.tools.mock.calendar import mock_calendar_tools
 from leo.tools.mock.productivity import mock_productivity_tools
+from leo.tools.mock.research import mock_research_tools
 from leo.tools.registry import by_name
 from tests.graph_fakes import llm_result
 
@@ -59,18 +58,16 @@ class ScriptChat:
         return llm_result(self.text)
 
 
-# Leo's graph on `path` with fresh mock tools; returns (graph, log, connection).
+# Leo's graph on `path` with fresh mock tools, built the CLI's way
+# (leo/graph/assemble.py); returns (graph, log, connection).
 def approval_graph(path, chat: ScriptChat, log: list | None = None):
     log = [] if log is None else log
     conn = open_db(path)
-    calendar = by_name(mock_calendar_tools(log, CALENDAR))
-    tasks = by_name(mock_productivity_tools(log, TASKS))
-    steps = CONFIG.agent.max_steps
-    agents = {"calendar": calendar_agent(chat, calendar, steps, CONFIG.calendar, now=lambda: NOW),
-              "productivity": productivity_agent(chat, tasks, steps)}
-    graph = build_graph(chat, agents=agents, config=CONFIG, now=lambda: NOW,
-                        checkpointer=open_checkpointer(conn), tools={**calendar, **tasks},
-                        audit=audit_writer(conn, now=lambda: NOW))
+    tools = {"calendar": by_name(mock_calendar_tools(log, CALENDAR)),
+             "productivity": by_name(mock_productivity_tools(log, TASKS)),
+             "research": by_name(mock_research_tools(log))}
+    graph = leo_graph(chat, tools, CONFIG, now=lambda: NOW, checkpointer=open_checkpointer(conn),
+                      audit=audit_writer(conn, now=lambda: NOW))
     return graph, log, conn
 
 

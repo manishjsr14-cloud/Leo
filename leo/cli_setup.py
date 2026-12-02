@@ -7,16 +7,14 @@ Long-term memory (M2.3) and the conversation checkpoints (M2.4) are in the
 same database, written through its one connection.
 M2.5: the approval node runs approved deletes and accepted offers on the same
 tools, and writes the audit log (leo/memory/audit.py) in the same database.
+The graph is built by leo/graph/assemble.py, the same function every check uses.
 """
 
 import threading
 from collections.abc import Callable
 
-from leo.agents.calendar import calendar_agent
-from leo.agents.productivity import productivity_agent
-from leo.agents.research import research_agent
 from leo.config import load_config
-from leo.graph.builder import build_graph
+from leo.graph.assemble import leo_graph
 from leo.llm import gateway
 from leo.memory.audit import audit_writer
 from leo.memory.checkpoints import open_checkpointer
@@ -51,14 +49,10 @@ def default_graph(output_fn: Callable[[str], None]):
     tasks = by_name(real_productivity_tools(conn, schedule=timer_ringer(output_fn)))
     web = by_name(real_research_tools(config.research))
     calendar = by_name(mock_calendar_tools([]))
-    steps = config.agent.max_steps
     output_fn("Note: the calendar is a mock (fixed events, nothing saved) until M2.6.")
     output_fn("Loading the embedder for memory...")
     bank = open_bank(conn, load_embedder(config.embedder), config.memory,
                      config.embedder.dimension)
-    return build_graph(memory=bank, agents={
-        "productivity": productivity_agent(gateway.chat, tasks, steps),
-        "research": research_agent(gateway.chat, web, steps),
-        "calendar": calendar_agent(gateway.chat, calendar, steps, config.calendar)},
-        config=config, checkpointer=open_checkpointer(conn), conversation=config.conversation,
-        tools={**tasks, **web, **calendar}, audit=audit_writer(conn))
+    return leo_graph(gateway.chat, {"productivity": tasks, "research": web, "calendar": calendar},
+                     config, memory=bank, checkpointer=open_checkpointer(conn),
+                     conversation=config.conversation, audit=audit_writer(conn))
