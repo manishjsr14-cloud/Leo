@@ -27,6 +27,8 @@ class LeoState(TypedDict, total=False):
     personal_question: bool  # the recall gate opened for this message (M2.3b)
     turn_kind: str  # "request", "question" or "statement" (M2.3c)
     summary: str  # older turns of this thread, folded in by leo/graph/summary.py (M2.4)
+    pending_action: dict | None  # what the next message may answer (M2.5, leo/graph/pending.py)
+    approval_answered: bool  # the approval node answered this message itself (M2.5)
 
 
 # The text of the user's latest message ("" when there is none).

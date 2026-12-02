@@ -36,10 +36,16 @@ M2.3c kind follow-up (the user's, 2026-12-02):
   "<name> ne"), or holds a past word (kiya, diya, lagaya, ...). This is checked
   only for questions, so "Jo maine add kiya tha use delete kar do" is a request.
   Known limit: with a "?" such a request is a question and nothing is written.
+M2.5 (the user's rules): a message made only of yes or no words ("haan",
+"kar do", "mat karo", leo/language/answer_words.py) is a statement, so with
+nothing pending no agent runs; a clear command ("Clear my tasks.", the
+calendar's clear phrases) is a request.
 """
 
 import re
 
+from leo.language.answer_words import answer_of
+from leo.language.calendar_words import asks_to_clear
 from leo.language.memory_words import REQUEST, is_question, words_of
 from leo.language.update_verb import update_is_verb
 
@@ -100,9 +106,11 @@ def asks_about_past(text: str, words: list[str]) -> bool:
 
 # The kind of the message: "request", "question" or "statement".
 def turn_kind(text: str) -> str:
+    if answer_of(text) is not None:  # M2.5: "haan", "kar do" alone
+        return STATEMENT_KIND
     words = words_of(join_hyphens(text))
     if asks_about_past(text, words):
         return QUESTION_KIND
-    if has_request_word(" ".join(words)):
+    if has_request_word(" ".join(words)) or asks_to_clear(text):
         return REQUEST_KIND
     return QUESTION_KIND if is_question(text) else STATEMENT_KIND

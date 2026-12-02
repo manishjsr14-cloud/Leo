@@ -27,11 +27,14 @@ code picks the search range and the event, with no LLM call. A question
 about a named event ("When is my dentist appointment?") is looked up the
 same way, with reads only (find_by_question).
 Which tools a message is offered: leo/agents/calendar_rules.py (split out before M2.5).
+M2.5: a cancel that names its event is looked up in code (calendar_cancel.py);
+its cancel waits for the user's yes.
 """
 
 from collections.abc import Callable
 from datetime import datetime
 
+from leo.agents.calendar_cancel import cancel_by_name
 from leo.agents.calendar_clear import clear_range
 from leo.agents.calendar_condition import create_hold
 from leo.agents.calendar_fill import (
@@ -47,6 +50,7 @@ from leo.agents.calendar_rules import (
     asked_writes,
     asks_change,
     by_name,
+    cancels_by_name,
     ends_run,
     offered_tools,
 )
@@ -88,6 +92,8 @@ def run_agent(state: LeoState, chat: Callable, tools: dict[str, Tool], max_steps
     extra = {"assumed_ampm": times.assumed_ampm, "today": now.date().isoformat()}
     if by_name(offered, text, times):  # M2.3c follow-up: code finds the event
         return {**extra, **move_by_name(offered, text, times, now, config)}
+    if cancels_by_name(offered, text):  # M2.5: code finds the event; cancel waits for yes
+        return {**extra, **cancel_by_name(offered, text, now, config)}
     if "create_event" in offered and asks_to_create(text) and times.start is not None:
         held = create_hold(text, times.start, state.get("agent_results") or {},
                            config.rain_skip_percent)

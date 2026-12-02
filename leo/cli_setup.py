@@ -5,6 +5,8 @@ agent uses DuckDuckGo, web pages and Open-Meteo over the internet. The calendar
 agent uses the MOCK calendar (fixed events, nothing saved) until M2.6.
 Long-term memory (M2.3) and the conversation checkpoints (M2.4) are in the
 same database, written through its one connection.
+M2.5: the approval node runs approved deletes and accepted offers on the same
+tools, and writes the audit log (leo/memory/audit.py) in the same database.
 """
 
 import threading
@@ -16,6 +18,7 @@ from leo.agents.research import research_agent
 from leo.config import load_config
 from leo.graph.builder import build_graph
 from leo.llm import gateway
+from leo.memory.audit import audit_writer
 from leo.memory.checkpoints import open_checkpointer
 from leo.memory.memories import open_bank
 from leo.memory.store import open_db
@@ -57,4 +60,5 @@ def default_graph(output_fn: Callable[[str], None]):
         "productivity": productivity_agent(gateway.chat, tasks, steps),
         "research": research_agent(gateway.chat, web, steps),
         "calendar": calendar_agent(gateway.chat, calendar, steps, config.calendar)},
-        config=config, checkpointer=open_checkpointer(conn), conversation=config.conversation)
+        config=config, checkpointer=open_checkpointer(conn), conversation=config.conversation,
+        tools={**tasks, **web, **calendar}, audit=audit_writer(conn))

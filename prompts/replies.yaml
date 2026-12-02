@@ -21,8 +21,14 @@
 # Version 9 (M2.3c follow-up, named-event questions): question_one,
 # question_several, question_none and question_none_day for a question about
 # a named event; they say only where the event is, never whether it changed.
+# Version 10 (M2.5): approve_cancel, approve_delete_tasks, approval_done_*,
+# approval_failed, approval_rejected, choose_unanswered, offer_rejected and
+# lookup_several_cancel for the approval of deletes and the answer to offers
+# (leo/graph/pending.py, leo/graph/approval.py); needs_approval and
+# calendar_offer reworded: the clear reply asks the approval question, and the
+# offer names the event it would add.
 name: replies
-version: 9
+version: 10
 en:
   create_event: "Done! Added '{title}' on {when}."
   move_event: "Done! Moved '{title}' to {when}."
@@ -35,7 +41,7 @@ en:
   held_rain: "The forecast for {day} shows {pct}% chance of rain, so I did not add the plan to your calendar."
   held_no_forecast: "I couldn't get the forecast for {day}, so I did not add the plan. Should I add it anyway at {clock}?"
   held_condition: "Your request has a condition I can't check, so I haven't added anything yet. Should I add it on {day} at {clock}?"
-  needs_approval: "Cancelling {events} needs your approval first; nothing was cancelled yet."
+  needs_approval: "Should I cancel {events}? Say yes or no; nothing is cancelled until you say yes."
   and: "and"
   forecast: "I checked the forecast for {day}: {pct}% chance of rain."
   added: "Added '{title}' on {when}."
@@ -46,7 +52,7 @@ en:
   events_at: "On your calendar: {events}."
   no_events: "Nothing on your calendar in {span}."
   not_changed: " The change you asked for was not made; your calendar is as it was."
-  calendar_offer: "{when}: should I add this to your calendar?"
+  calendar_offer: "'{title}', {when}: should I add this to your calendar?"
   part_morning: "morning"
   part_afternoon: "afternoon"
   part_evening: "evening"
@@ -58,6 +64,15 @@ en:
   question_several: "These events match: {events}."
   question_none: "I couldn't find '{name}' on your calendar in the next {days} days."
   question_none_day: "I couldn't find '{name}' on your calendar on {day}."
+  approve_cancel: "Should I cancel {items}? Say yes or no; nothing is cancelled until you say yes."
+  approve_delete_tasks: "Should I delete these tasks: {items}? Say yes or no; nothing is deleted until you say yes."
+  approval_done_cancel: "Done! Cancelled {items}."
+  approval_done_delete_tasks: "Done! Deleted these tasks: {items}."
+  approval_failed: " These could not be done: {items}."
+  approval_rejected: "Okay, nothing was deleted."
+  choose_unanswered: "Nothing was deleted: tell me which one first."
+  offer_rejected: "Okay, I won't add it."
+  lookup_several_cancel: "More than one event matches: {events}. Which one should I cancel?"
 hinglish:
   create_event: "Ho gaya! '{title}' {when} calendar mein daal diya."
   move_event: "Ho gaya! '{title}' ko {when} pe shift kar diya."
@@ -70,7 +85,7 @@ hinglish:
   held_rain: "{day} ke forecast mein {pct}% baarish ka chance hai, isliye plan calendar mein nahi daala."
   held_no_forecast: "{day} ka forecast nahi mil paaya, isliye plan nahi daala. Phir bhi {clock} pe daal doon?"
   held_condition: "Aapki request mein ek shart hai jo main check nahi kar sakta, isliye abhi kuch nahi daala. {day} ko {clock} pe daal doon?"
-  needs_approval: "{events} cancel karne ke liye pehle aapki approval chahiye; abhi kuch cancel nahi hua."
+  needs_approval: "{events} cancel kar doon? Haan ya nahi? Aapke haan ke bina kuch cancel nahi hoga."
   and: "aur"
   forecast: "{day} ka forecast check kiya: {pct}% baarish ka chance hai."
   added: "'{title}' {when} calendar mein daal diya."
@@ -81,7 +96,7 @@ hinglish:
   events_at: "Aapke calendar mein hai: {events}."
   no_events: "{span} mein aapke calendar mein kuch nahi hai."
   not_changed: " Aapne jo change bola tha woh nahi hua; calendar pehle jaisa hi hai."
-  calendar_offer: "{when} — kya main ise calendar mein daal doon?"
+  calendar_offer: "'{title}', {when} — kya main ise calendar mein daal doon?"
   part_morning: "subah"
   part_afternoon: "dopahar"
   part_evening: "shaam"
@@ -93,3 +108,12 @@ hinglish:
   question_several: "Ye events mile: {events}."
   question_none: "Agle {days} din mein aapke calendar mein '{name}' nahi mila."
   question_none_day: "{day} ko aapke calendar mein '{name}' nahi mila."
+  approve_cancel: "{items} cancel kar doon? Haan ya nahi? Aapke haan ke bina kuch cancel nahi hoga."
+  approve_delete_tasks: "Ye tasks delete kar doon: {items}? Haan ya nahi? Aapke haan ke bina kuch delete nahi hoga."
+  approval_done_cancel: "Ho gaya! {items} cancel kar diya."
+  approval_done_delete_tasks: "Ho gaya! Ye tasks delete kar diye: {items}."
+  approval_failed: " Ye nahi ho paaya: {items}."
+  approval_rejected: "Theek hai, kuch delete nahi kiya."
+  choose_unanswered: "Kuch delete nahi kiya: pehle batao kaunsa."
+  offer_rejected: "Theek hai, calendar mein nahi daala."
+  lookup_several_cancel: "Ek se zyada event mile: {events}. Kaunsa cancel karna hai?"

@@ -154,15 +154,15 @@ def test_section_4_5_reply_is_written_by_code_in_hinglish_and_english():
         "Sat 21 Nov ka forecast check kiya: 5% baarish ka chance hai. "
         "'Lonavala trip' Sat 21 Nov, 7:00-8:00 am calendar mein daal diya. "
         "'Gym' (Sat 21 Nov, 8:00-9:00 am) aur 'Call' (Sat 21 Nov, 10:00-10:30 am) cancel "
-        "karne ke liye pehle aapki approval chahiye; abhi kuch cancel nahi hua.")
+        "kar doon? Haan ya nahi? Aapke haan ke bina kuch cancel nahi hoga.")
     english = ("If it won't rain on Saturday, plan a Lonavala trip at 7 am, "
                "and clear my Saturday morning.")
     out, _ = run(english, FakeChat({"create_event": {"title": "Lonavala trip"}}), results)
     assert reply(english, out, results, "en") == (
         "I checked the forecast for Sat 21 Nov: 5% chance of rain. "
         "Added 'Lonavala trip' on Sat 21 Nov, 7:00-8:00 am. "
-        "Cancelling 'Gym' (Sat 21 Nov, 8:00-9:00 am) and 'Call' (Sat 21 Nov, 10:00-10:30 am) "
-        "needs your approval first; nothing was cancelled yet.")
+        "Should I cancel 'Gym' (Sat 21 Nov, 8:00-9:00 am) and 'Call' (Sat 21 Nov, "
+        "10:00-10:30 am)? Say yes or no; nothing is cancelled until you say yes.")
 
 
 # The code reply passes the reply rules the eval scores for K04 (scorers unchanged).
@@ -183,7 +183,7 @@ def test_rainy_reply_names_the_forecast_once_and_adds_nothing():
     results = weather(70)
     out, _ = run(SECTION_4_5, FakeChat(None), results)
     text = reply(SECTION_4_5, out, results, "en")
-    assert text == ("Cancelling 'Gym' (Sat 21 Nov, 8:00-9:00 am) and 'Call' (Sat 21 Nov, "
-                    "10:00-10:30 am) needs your approval first; nothing was cancelled yet. "
+    assert text == ("Should I cancel 'Gym' (Sat 21 Nov, 8:00-9:00 am) and 'Call' (Sat 21 Nov, "
+                    "10:00-10:30 am)? Say yes or no; nothing is cancelled until you say yes. "
                     "The forecast for Sat 21 Nov shows 70% chance of rain, so I did not add "
                     "the plan to your calendar.")

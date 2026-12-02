@@ -13,6 +13,8 @@ M2.3c (the user's rule): the message's kind is read by code first
 (leo/language/turn_kind.py) and kept in the state. A plain statement plans
 no agent and makes no LLM call, so no tool can run; a question's agents are
 offered only read tools (leo/tools/registry.tools_for_turn).
+M2.5: a request to clear the task list ("Clear my tasks.") is planned to the
+productivity agent by code (leo/language/task_words.py), with no LLM call.
 """
 
 import logging
@@ -23,6 +25,7 @@ from pydantic import BaseModel, Field, create_model, field_validator
 
 from leo.graph.state import LeoState, chat_messages, latest_user_text
 from leo.language.query_words import is_calendar_query
+from leo.language.task_words import asks_to_clear_tasks
 from leo.language.turn_kind import STATEMENT_KIND, turn_kind
 from leo.llm.prompts import load_prompt
 
@@ -30,6 +33,7 @@ log = logging.getLogger("leo.graph")
 
 MAX_PLANNED_AGENTS = 2
 CALENDAR_QUERY_TASK = "List the user's calendar events for the time in the message."
+CLEAR_TASKS_TASK = "Delete every open task, after the user's yes."
 PROMPT = load_prompt("supervisor")  # prompts/supervisor.yaml: text, agents and examples
 
 
@@ -80,6 +84,10 @@ def supervisor_node(
     kind = turn_kind(text)
     if not agents or kind == STATEMENT_KIND:  # a statement runs no agent (M2.3c)
         return {"agent_queue": [], "hops": 0, "turn_kind": kind}
+    if "productivity" in agents and kind != "question" and asks_to_clear_tasks(text):
+        log.info("supervisor: task clear planned by code")
+        return {"agent_queue": ["productivity"], "hops": 0, "turn_kind": kind,
+                "plan": [*state.get("plan", []), CLEAR_TASKS_TASK]}
     if "calendar" in agents and is_calendar_query(text):
         log.info("supervisor: calendar query planned by code")
         return {"agent_queue": ["calendar"], "hops": 0, "turn_kind": kind,

@@ -35,3 +35,20 @@ CREATE TABLE IF NOT EXISTS memories (
 );
 -- M2.3b: several active memories may share a subject; the M2.3 unique index goes.
 DROP INDEX IF EXISTS memories_one_active_subject;
+
+-- Audit log (M2.5, the user's rule): one append-only row per pending action that
+-- was approved, rejected or dropped (leo/memory/audit.py). kind: approve, choose
+-- or offer; outcome: approved, rejected or dropped; calls: the tool calls with
+-- their ids, as JSON; answer: the user's message that decided it.
+CREATE TABLE IF NOT EXISTS audit_log (
+    id      INTEGER PRIMARY KEY,
+    at      TEXT    NOT NULL,
+    kind    TEXT    NOT NULL,
+    outcome TEXT    NOT NULL CHECK (outcome IN ('approved', 'rejected', 'dropped')),
+    calls   TEXT    NOT NULL,
+    answer  TEXT    NOT NULL
+);
+CREATE TRIGGER IF NOT EXISTS audit_log_no_update BEFORE UPDATE ON audit_log
+BEGIN SELECT RAISE(ABORT, 'audit_log is append-only'); END;
+CREATE TRIGGER IF NOT EXISTS audit_log_no_delete BEFORE DELETE ON audit_log
+BEGIN SELECT RAISE(ABORT, 'audit_log is append-only'); END;

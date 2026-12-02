@@ -19,7 +19,7 @@ def call(tool: str, result=None) -> dict:
 # Writes are exactly the tools not marked read-only.
 def test_writes():
     assert sc.WRITES == {"create_event", "move_event", "cancel_event", "add_task",
-                         "complete_task", "add_note", "start_timer"}
+                         "complete_task", "add_note", "start_timer", "delete_task"}
 
 
 # Every part met: no statement call, reads only for the question, the write ran.

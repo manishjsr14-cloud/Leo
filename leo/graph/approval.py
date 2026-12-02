@@ -1,0 +1,129 @@
+"""The approval node: the user's next message answers the pending action (M2.5).
+
+The user's rules, all in code (no model call):
+  - only the very next message can answer a pending action (leo/graph/pending.py);
+  - a yes (leo/language/answer_words.py) runs exactly the stored calls, same
+    ids, through call_tool with approved=True; for an offer it adds exactly
+    the offered event (create_event);
+  - a no drops it and says nothing was deleted (for an offer: not added);
+  - "which one?" (choose): a weekday or day word that leaves exactly one
+    candidate ("Wednesday wala") makes it an approval question; nothing is
+    deleted until the yes. A yes or no names none, so nothing runs;
+  - anything else drops it, and the message is handled as a new one.
+A clear is approved or rejected as a whole. Every approved, rejected or
+dropped pending action gets one audit row (leo/memory/audit.py).
+The node runs first in the graph; when it answered, the turn ends there.
+"""
+
+from collections.abc import Callable
+from datetime import datetime
+
+from pydantic import ValidationError
+
+from leo.graph.code_reply import reply_message
+from leo.graph.pending import approval_text, item_name
+from leo.graph.result_words import result_in_words
+from leo.graph.state import LeoState, latest_user_text
+from leo.language.answer_words import answer_of
+from leo.language.say_time import say_iso_span
+from leo.language.time_parser import parse_time, split_words
+from leo.language.time_words import WEEKDAY_OF
+from leo.llm.prompts import load_prompt
+from leo.tools.base import Tool, ToolError
+from leo.tools.registry import UnknownToolError, call_tool
+
+
+# The tool calls a pending action stands for, as stored in the audit log.
+def calls_of(pending: dict) -> list[dict]:
+    if pending["kind"] == "approve":
+        return pending["calls"]
+    if pending["kind"] == "offer":
+        return [{"tool": "create_event", "args": pending["event"]}]
+    return [{"tool": pending["tool"], "args": {"event_id": e["id"]}}
+            for e in pending["candidates"]]
+
+
+# The one candidate the answer names by its day, or None.
+def pick(candidates: list[dict], text: str, now: datetime) -> dict | None:
+    weekdays = {WEEKDAY_OF[w] for w in split_words(text) if w in WEEKDAY_OF}
+    if weekdays:
+        found = [e for e in candidates
+                 if datetime.fromisoformat(e["start"]).weekday() in weekdays]
+    else:
+        parsed = parse_time(text, now)
+        day = parsed.date if parsed.status == "ok" else None
+        found = [e for e in candidates
+                 if day is not None and datetime.fromisoformat(e["start"]).date() == day]
+    return found[0] if len(found) == 1 else None
+
+
+# Run the stored calls with approval. Returns (lines of what ran, failed item names).
+def run_approved(tools: dict[str, Tool], calls: list[dict], names: list[str]):
+    ran, failed = [], []
+    for call, name in zip(calls, names):
+        try:
+            result = call_tool(tools, call["tool"], call["args"], approved=True)
+            ran.append(result_in_words(call["tool"], result) or f"{call['tool']} {name}")
+        except (ToolError, ValidationError, UnknownToolError):
+            failed.append(name)
+    return ran, failed
+
+
+# The update for a message the node answered itself.
+def answered(text: str, pending: dict | None = None, actions: list[str] | None = None) -> dict:
+    return {"messages": [reply_message(text, actions=actions)], "pending_action": pending,
+            "approval_answered": True}
+
+
+# The reply after a yes: run the stored action and say what was done.
+def run_yes(pending: dict, tools: dict[str, Tool], templates: dict) -> dict:
+    if pending["kind"] == "offer":
+        event = pending["event"]
+        ran, failed = run_approved(tools, calls_of(pending), [f"'{event['title']}'"])
+        when = say_iso_span(event["start"], event["end"])
+        text = templates["create_event"].format(title=event["title"], when=when)
+    else:
+        ran, failed = run_approved(tools, pending["calls"], pending["items"])
+        text = approval_text(pending, "approval_done", templates)
+    if failed:
+        text = (text if ran else "") + templates["approval_failed"].format(
+            items=", ".join(failed))
+    return answered(text.strip(), actions=ran)
+
+
+# The approval node. `audit` (optional) gets one row per decided pending action.
+def approval_node(state: LeoState, tools: dict[str, Tool], now: datetime,
+                  audit: Callable[[dict], None] | None = None) -> dict:
+    pending, text = state.get("pending_action"), latest_user_text(state)
+    go_on = {"pending_action": None, "approval_answered": False}
+    if not pending:
+        return go_on
+    answer, templates = answer_of(text), load_prompt("replies").extra(pending["language"])
+
+    # One audit row for this pending action.
+    def record(outcome: str) -> None:
+        if audit is not None:
+            audit({"kind": pending["kind"], "outcome": outcome, "calls": calls_of(pending),
+                   "answer": text})
+
+    if answer == "no":
+        record("rejected")
+        return answered(templates["offer_rejected" if pending["kind"] == "offer"
+                                  else "approval_rejected"])
+    if pending["kind"] == "choose":
+        if answer == "yes":
+            record("dropped")
+            return answered(templates["choose_unanswered"])
+        chosen = pick(pending["candidates"], text, now)
+        if chosen is None:
+            record("dropped")
+            return go_on
+        calls = [{"tool": pending["tool"], "args": {"event_id": chosen["id"]}}]
+        entry = {"kind": "approve", "calls": calls, "language": pending["language"],
+                 "items": [item_name(calls[0], {chosen["id"]: chosen}, {})]}
+        return answered(approval_text(entry, "approve", templates), pending=entry)
+    if answer is None:
+        record("dropped")
+        return go_on
+    record("approved")
+    return run_yes(pending, tools, templates)

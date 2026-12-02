@@ -60,7 +60,7 @@ def test_done_when_phrase_creates_the_right_event_with_code_filled_times():
 
 # No date fields anywhere in the schema the model fills in, for any calendar message.
 def test_model_schema_has_no_date_fields():
-    for text in (DONE_WHEN, "3 baje wali meeting 5 baje kar do", "Saturday ka gym cancel kar do",
+    for text in (DONE_WHEN, "3 baje wali meeting 5 baje kar do", "Saturday ko cancel kar do",
                  "Thursday dopahar free hoon?", "What is on my calendar?"):
         _, tools = fresh()
         chat = FakeChat(None)  # invalid reply: stops after step 1
@@ -167,7 +167,7 @@ def test_same_refused_cancel_is_not_retried():
     _, tools = fresh()
     chat = FakeChat({"get_events": DAY}, {"cancel_event": {"event_id": "mock-evt-gym"}},
                     {"cancel_event": {"event_id": "mock-evt-gym"}})
-    out = run("Saturday ka gym cancel kar do", chat, tools)
+    out = run("Saturday ko cancel kar do", chat, tools)  # names no event: the model's path
     assert out["stopped"] == "repeated_call" and len(out["steps"]) == 2
 
 
@@ -183,7 +183,7 @@ def test_add_message_never_offers_cancel_or_move():
 def test_cancel_message_offers_cancel_and_two_times_offer_move():
     _, tools = fresh()
     chat = FakeChat(None)
-    run("Saturday ka gym cancel kar do", chat, tools)
+    run("Saturday ko cancel kar do", chat, tools)  # M2.5: a named event is looked up by code
     assert "cancel_event" in offered(chat) and "move_event" not in offered(chat)
     chat = FakeChat(None)
     run("3 baje wali meeting 5 baje kar do", chat, tools)

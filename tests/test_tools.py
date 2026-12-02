@@ -26,7 +26,7 @@ def fresh():
 
 def test_every_tool_is_complete_and_names_unique():
     _, tools = fresh()
-    assert len(tools) == 15  # 5 calendar + 7 productivity + 3 research
+    assert len(tools) == 16  # 5 calendar + 8 productivity (delete_task, M2.5) + 3 research
     for name, tool in tools.items():
         assert tool.name == name
         assert tool.description

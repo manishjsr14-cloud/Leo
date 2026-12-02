@@ -43,14 +43,13 @@ def test_s2_asks_only_for_title():
     assert result["schema_name"] == "AgentFirstStep" and result["valid"]
 
 
-# S3: the first call with the later-step schema, where the model gives an event id.
-def test_s3_is_the_first_later_step():
+# S3 names its event ("doctor appointment"): since M2.5 code looks it up and
+# proposes the cancel, so the model is never asked and S3 is not reached.
+def test_s3_cancel_is_done_by_code_since_m2_5():
     calls, run = setup()
-    chat = PlannedChat('{"get_events": {"range": "day"}}',
-                       '{"cancel_event": {"event_id": "smoke-evt-doctor"}}',
-                       '{"done": {"summary": "needs approval"}}')  # cancel is a red tool
+    chat = PlannedChat('{"get_events": {"range": "day"}}')
     result = smoke2.calendar_result(calls["S3"], run, chat)
-    assert result["schema_name"] == "AgentStep" and "smoke-evt-doctor" in result["text"]
+    assert result["error"] == "not_reached" and chat.schemas == []
 
 
 # A run that never makes a later step gives S3 the error "not_reached".

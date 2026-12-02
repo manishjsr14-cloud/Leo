@@ -21,6 +21,9 @@ adds STATEMENT_NOTE: nothing was added; the reply may offer, never claim.
 A statement that names a coming event gets a code-written offer or the time
 parser's question instead (leo/graph/offer_reply.py, M2.3c fix round a);
 `now` is the graph's current time (evals pass a fixed one).
+M2.5: the code-written replies are tried in leo/graph/code_reply.py; a 🔴 call
+waiting for the user's yes gets the approval question, and the reply leaves
+the pending action for the next message (leo/graph/pending.py).
 """
 
 import json
@@ -28,14 +31,12 @@ import re
 from collections.abc import Callable
 from datetime import date, datetime
 
-from langchain_core.messages import AIMessage, convert_to_openai_messages
+from langchain_core.messages import convert_to_openai_messages
 
 from leo.agents.calendar_condition import hold_words
-from leo.graph.calendar_reply import calendar_reply
-from leo.graph.lookup_reply import lookup_reply
+from leo.graph.code_reply import code_reply, reply_message
 from leo.graph.memory_hints import memory_hints
-from leo.graph.offer_reply import offer_reply
-from leo.graph.quick_reply import quick_reply
+from leo.graph.pending import pending_from
 from leo.graph.result_words import refused_words, result_in_words, still_on_calendar
 from leo.graph.state import LeoState, latest_user_text, summary_message
 from leo.graph.summary_check import actions_run
@@ -122,32 +123,22 @@ def responder_messages(state: LeoState) -> list[dict]:
             {"role": "system", "content": f"Reply in {language}."}]
 
 
-# The reply as an AIMessage, with provider, model, timings and the tool calls
-# that ran this turn ("actions", read by the rolling summary) in response_metadata.
-def reply_message(text: str, result=None, actions: list[str] | None = None) -> AIMessage:
-    metadata = {"provider": "code", "model": None, "total_s": 0.0, "first_token_s": None,
-                "fallback_reason": None}
-    if result is not None:
-        metadata = {"provider": result.provider, "model": result.model,
-                    "total_s": result.total_s, "first_token_s": result.first_token_s,
-                    "fallback_reason": result.fallback_reason}
-    return AIMessage(content=text, response_metadata={**metadata, "actions": actions or []})
-
-
-# The reply: code-written for a single successful write, else from the LLM,
-# asked once more in Roman letters if it came back in Devanagari for Roman text.
+# The reply: code-written when code can write it (code_reply.py), else from the
+# LLM, asked once more in Roman letters if it came back in Devanagari for Roman
+# text. M2.5: the update also sets the pending action for the next message
+# (pending.py; None clears it), with `minutes` as an offered event's length.
 def responder_node(state: LeoState, chat: Callable, force_cloud: bool = False,
-                   now: datetime | None = None) -> dict:
-    text = (offer_reply(state, now or current_time())  # M2.3c fix round a
-            or lookup_reply(state)  # M2.3c follow-up: a move looked up by name
-            or quick_reply(state) or calendar_reply(state))
+                   now: datetime | None = None, minutes: int = 60) -> dict:
+    now = now or current_time()
+    pending = {"pending_action": pending_from(state, now, minutes)}
+    text = code_reply(state, now)
     actions = actions_run(state.get("agent_results") or {})
     if text is not None:
-        return {"messages": [reply_message(text, actions=actions)]}
+        return {"messages": [reply_message(text, actions=actions)], **pending}
     messages = responder_messages(state)
     result = chat(messages, None, force_cloud)
     if state.get("language") in ("en", "hinglish") and DEVANAGARI.search(result.text):
         retry = [*messages, {"role": "assistant", "content": result.text},
                  {"role": "system", "content": RETRY_NOTE}]
         result = chat(retry, None, force_cloud)
-    return {"messages": [reply_message(result.text, result, actions)]}
+    return {"messages": [reply_message(result.text, result, actions)], **pending}

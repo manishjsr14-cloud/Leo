@@ -7,6 +7,9 @@ English or Hinglish, with no LLM call:
   - several matches: each with its date and time, and "which one?";
   - no match: no such event on that day, or in the next calendar.lookup_days
     days; nothing was changed.
+For a cancel ("lookup" has "action": "cancel", M2.5): several matches get
+"which one should I cancel?"; one match is left to the approval question
+(leo/graph/pending.py); none gets the not-found reply.
 For a question about a named event ("lookup" has "question": True) the reply
 says only where the event is, never whether it was moved or changed:
   - one match: its day and time; several: each with its day and time;
@@ -73,6 +76,11 @@ def lookup_reply(state: LeoState) -> str | None:
     templates, lookup = load_prompt("replies").extra(language), outcome["lookup"]
     if lookup.get("question"):
         return question_reply(outcome, templates)
+    if lookup.get("action") == "cancel" and lookup["ids"]:  # M2.5
+        if len(lookup["ids"]) == 1:
+            return None  # the approval question answers (leo/graph/pending.py)
+        return templates["lookup_several_cancel"].format(
+            events=matched_events(outcome, templates["and"]))
     if len(lookup["ids"]) == 1:
         return moved_reply(outcome, templates)
     if lookup["ids"]:

@@ -17,6 +17,7 @@ from leo.tools.productivity_args import (
     AddTaskArgs,
     CalculateArgs,
     CompleteTaskArgs,
+    DeleteTaskArgs,
     ListNotesArgs,
     ListTasksArgs,
     StartTimerArgs,
@@ -34,7 +35,7 @@ def _task(row: sqlite3.Row) -> dict:
     return {"id": row["id"], "title": row["title"], "done": bool(row["done"])}
 
 
-# Build the 7 tools on `conn`. schedule(seconds, label) is called by start_timer
+# Build the 8 tools on `conn`. schedule(seconds, label) is called by start_timer
 # so the caller can ring the timer; `now` can be swapped in tests.
 def real_productivity_tools(
     conn: sqlite3.Connection,
@@ -101,8 +102,19 @@ def real_productivity_tools(
         except CalculatorError as error:
             raise ToolError(str(error)) from error
 
+    # Delete one task by id and return it (🔴: call_tool runs this only when approved).
+    def delete_task(args: DeleteTaskArgs) -> dict:
+        row = conn.execute("SELECT id, title, done FROM tasks WHERE id = ?",
+                           (args.task_id,)).fetchone()
+        if row is None:
+            raise ToolError(f"no task with id {args.task_id}")
+        conn.execute("DELETE FROM tasks WHERE id = ?", (args.task_id,))
+        conn.commit()
+        return {"deleted": args.task_id, "title": row["title"]}
+
     return make_tools({
         "add_task": add_task, "list_tasks": list_tasks, "complete_task": complete_task,
+        "delete_task": delete_task,
         "add_note": add_note, "list_notes": list_notes, "start_timer": start_timer,
         "calculate": calculate_tool,
     })

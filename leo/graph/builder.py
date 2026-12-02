@@ -18,6 +18,10 @@ With a checkpointer (M2.4) the state is saved per thread_id after every step
 (config={"configurable": {"thread_id": ...}}); with a conversation config the
 graph ends with the rolling summary (leo/graph/summary.py):
   ... -> responder [-> memory_write] -> summarize -> END
+M2.5: with tools, the graph starts with the approval node, which answers the
+pending action the last reply left (leo/graph/approval.py); when it answered,
+the turn ends there (summarize or END), otherwise the graph goes on as before:
+  START -> approval -> (memory_recall ->) supervisor -> ...
 """
 
 from collections.abc import Callable
@@ -29,6 +33,7 @@ from leo.config import ConversationConfig, LeoConfig, load_config
 from leo.graph import responder as responder_module
 from leo.graph import supervisor as supervisor_module
 from leo.graph.node_wiring import (
+    add_approval_node,
     add_memory_nodes,
     add_summary_node,
     cloud_requested,
@@ -45,7 +50,9 @@ from leo.memory.memories import MemoryBank
 # agents maps an agent name to its node function; memory (M2.3) adds the
 # memory_recall and memory_write nodes, and without it the graph is as before;
 # now (M2.3c) gives the responder the current time (default: the real clock);
-# checkpointer (M2.4) saves the state per thread; conversation (M2.4) adds the summary.
+# checkpointer (M2.4) saves the state per thread; conversation (M2.4) adds the summary;
+# tools (M2.5) adds the approval node, which runs approved calls on them, and
+# audit (M2.5) gets one row per decided pending action.
 def build_graph(
     chat: Callable | None = None,
     agents: dict[str, Callable] | None = None,
@@ -54,10 +61,13 @@ def build_graph(
     now: Callable | None = None,
     checkpointer=None,
     conversation: ConversationConfig | None = None,
+    tools: dict | None = None,
+    audit: Callable | None = None,
 ):
     chat = chat or gateway.chat
     agents = agents or {}
-    max_hops = (config or load_config()).graph.max_hops
+    config = config or load_config()
+    max_hops, minutes = config.graph.max_hops, config.calendar.default_event_minutes
 
     # Supervisor node with the LLM, agent names and hop limit filled in.
     def supervisor(state: LeoState, config: RunnableConfig) -> dict:
@@ -65,7 +75,8 @@ def build_graph(
 
     # Responder node with the LLM filled in.
     def responder(state: LeoState, config: RunnableConfig) -> dict:
-        return responder_node(state, chat, cloud_requested(config), now() if now else None)
+        return responder_node(state, chat, cloud_requested(config), now() if now else None,
+                              minutes)
 
     # The next planned agent, or the responder when the plan is used up or
     # max_hops agents have run.
@@ -95,11 +106,16 @@ def build_graph(
     if conversation is not None:
         add_summary_node(graph, chat, conversation)
         last = "summarize"
+    entry = "supervisor"
     if memory is None:
-        graph.add_edge(START, "supervisor")
         graph.add_edge("responder", last)
     else:
         add_memory_nodes(graph, memory, chat, last)
-    # One step per agent plus supervisor and responder; leave room so max_hops,
+        entry = "memory_recall"
+    if tools is None:
+        graph.add_edge(START, entry)
+    else:
+        add_approval_node(graph, tools, now, audit, entry, last)
+    # One step per agent plus approval, supervisor and responder; leave room so max_hops,
     # not LangGraph's recursion limit, is what stops a run.
     return graph.compile(checkpointer=checkpointer).with_config(recursion_limit=2 * max_hops + 5)

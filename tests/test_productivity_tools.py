@@ -13,7 +13,7 @@ from leo.tools.registry import by_name, call_tool
 
 NOW = datetime.fromisoformat("2026-11-13T18:00:00+05:30")
 NAMES = {"add_task", "list_tasks", "complete_task", "add_note", "list_notes",
-         "start_timer", "calculate"}
+         "start_timer", "calculate", "delete_task"}
 
 
 # Real tools on a fresh temporary database; `rings` collects timer schedules.
@@ -27,11 +27,13 @@ def real(tmp_path):
     conn.close()
 
 
-def test_seven_safe_tools_in_real_and_mock(real):
+def test_eight_tools_in_real_and_mock_only_delete_is_red(real):
     tools, _, _ = real
     mocks = by_name(mock_productivity_tools([]))
     assert set(tools) == set(mocks) == NAMES
-    assert all(t.tier is Tier.SAFE for t in [*tools.values(), *mocks.values()])
+    for table in (tools, mocks):
+        assert {n for n, t in table.items() if t.tier is not Tier.SAFE} == {"delete_task"}
+        assert table["delete_task"].tier is Tier.CONFIRM
 
 
 def test_add_then_list_tasks(real):

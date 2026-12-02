@@ -22,9 +22,12 @@ ADDED_NOTE_ID = 2  # the id every mock add_note returns
 MOCK_NOW = datetime.fromisoformat("2026-11-14T08:00:00+05:30")  # fixed "now" for timers
 
 
-# Build the 7 mock productivity tools. Every call is appended to `log`;
-# a call that raises ToolError is logged with the error as its result.
-def mock_productivity_tools(log: list[ToolCall]) -> list[Tool]:
+# Build the 8 mock productivity tools on `tasks` (FIXED_TASKS unless given,
+# M2.5). Every call is appended to `log`; a call that raises ToolError is
+# logged with the error as its result. Nothing is stored.
+def mock_productivity_tools(log: list[ToolCall], tasks: list[dict] | None = None) -> list[Tool]:
+    tasks = copy.deepcopy(FIXED_TASKS if tasks is None else tasks)
+
     # Run `fn`, log the call and its result (or error), and return the result.
     def logged(name: str, fn):
         def run(args: ToolArgs):
@@ -42,11 +45,18 @@ def mock_productivity_tools(log: list[ToolCall]) -> list[Tool]:
     # Nothing is stored, so the fixed tasks are always open.
     def complete_task(args) -> dict:
         if args.title is not None:
-            return {**pick_task_by_title(FIXED_TASKS, args.title), "done": True}
-        for task in FIXED_TASKS:
+            return {**pick_task_by_title(tasks, args.title), "done": True}
+        for task in tasks:
             if task["id"] == args.task_id:
                 return {**task, "done": True}
         raise ToolError(f"no task with id {args.task_id}; use list_tasks for ids")
+
+    # Pretend to delete a known task and say which one (🔴: only after approval).
+    def delete_task(args) -> dict:
+        for task in tasks:
+            if task["id"] == args.task_id:
+                return {"deleted": task["id"], "title": task["title"]}
+        raise ToolError(f"no task with id {args.task_id}")
 
     # Let sympy work out the expression, as the real tool does.
     def calculate_tool(args) -> dict:
@@ -57,8 +67,9 @@ def mock_productivity_tools(log: list[ToolCall]) -> list[Tool]:
 
     functions = {
         "add_task": lambda a: {"id": ADDED_TASK_ID, "title": a.title, "done": False},
-        "list_tasks": lambda a: copy.deepcopy(FIXED_TASKS),
+        "list_tasks": lambda a: [t for t in copy.deepcopy(tasks) if a.include_done or not t["done"]],
         "complete_task": complete_task,
+        "delete_task": delete_task,
         "add_note": lambda a: {"id": ADDED_NOTE_ID, "text": a.text},
         "list_notes": lambda a: copy.deepcopy(FIXED_NOTES[: a.limit]),
         "start_timer": lambda a: {

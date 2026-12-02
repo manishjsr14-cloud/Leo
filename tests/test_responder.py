@@ -6,6 +6,7 @@ from langchain_core.messages import HumanMessage
 from leo.graph.responder import (
     NO_ACTION_NOTE,
     PROMPT,
+    fact_lines,
     responder_messages,
     responder_node,
 )
@@ -105,11 +106,7 @@ def test_refused_cancel_is_named_and_the_rest_is_still_on_the_calendar():
     steps = [{"tool": "get_events", "args": {}, "result": [GYM, CALL]},
              {"tool": "cancel_event", "args": {"event_id": "g"},
               "result": {"error": "needs approval", "needs_approval": True}}]
-    chat = FakeChat("Gym and Call are still on; nothing was cancelled.")
-    state = {"messages": [HumanMessage("Saturday subah clear kar do")],
-             "agent_results": {"calendar": {"steps": steps, "stopped": "done"}}}
-    responder_node(state, chat)
-    text = sent(chat)
+    text = " ".join(fact_lines({"calendar": {"steps": steps, "stopped": "done"}}, True))
     assert "cancel event 'Gym', Sat 21 Nov, 8:00-9:00 am: NOT done" in text
     assert "Still on the calendar: 'Gym', Sat 21 Nov, 8:00-9:00 am; 'Call'" in text
 

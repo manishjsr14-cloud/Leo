@@ -2,7 +2,8 @@
 
 cloud_requested reads the per-request Groq flag; traced wraps a node in a
 tracing span; add_memory_nodes and add_summary_node add the optional memory
-(M2.3) and rolling-summary (M2.4) nodes.
+(M2.3) and rolling-summary (M2.4) nodes; add_approval_node the approval node
+(M2.5), first in the graph.
 """
 
 import inspect
@@ -14,9 +15,11 @@ from langgraph.graph import END, START, StateGraph
 from leo.config import ConversationConfig
 from leo.graph import memory_nodes as memory_module
 from leo.graph import summary as summary_module
+from leo.graph.approval import approval_node
 from leo.graph.memory_nodes import memory_recall_node, memory_write_node
 from leo.graph.state import LeoState
 from leo.graph.summary import summarize_node
+from leo.language.time_parser import current_time
 from leo.memory.memories import MemoryBank
 from leo.ops import tracing
 
@@ -57,7 +60,6 @@ def add_memory_nodes(graph: StateGraph, bank: MemoryBank, chat: Callable, last: 
     graph.add_node("memory_recall", traced("memory_recall", "chain", recall))
     graph.add_node("memory_write", traced("memory_write", "chain", write, {
         "prompt_version": memory_module.PROMPT.tag}))
-    graph.add_edge(START, "memory_recall")
     graph.add_edge("memory_recall", "supervisor")
     graph.add_edge("responder", "memory_write")
     graph.add_edge("memory_write", last)
@@ -74,3 +76,20 @@ def add_summary_node(graph: StateGraph, chat: Callable, conversation: Conversati
     graph.add_node("summarize", traced("summarize", "chain", summarize, {
         "prompt_version": summary_module.PROMPT.tag}))
     graph.add_edge("summarize", END)
+
+
+# Add the approval node first (M2.5): it answers the pending action, and the
+# turn ends at `last` when it did; otherwise the graph goes on to `entry`.
+def add_approval_node(graph: StateGraph, tools: dict, now: Callable | None,
+                      audit: Callable | None, entry: str, last: str) -> None:
+    # The approval node with the tools, the clock and the audit log filled in.
+    def approval(state: LeoState) -> dict:
+        return approval_node(state, tools, (now or current_time)(), audit)
+
+    # Where the turn goes after the approval node.
+    def after(state: LeoState) -> str:
+        return last if state.get("approval_answered") else entry
+
+    graph.add_node("approval", traced("approval", "chain", approval))
+    graph.add_edge(START, "approval")
+    graph.add_conditional_edges("approval", after, [entry, last])

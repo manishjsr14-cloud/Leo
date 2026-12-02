@@ -35,6 +35,12 @@ class CompleteTaskArgs(ToolArgs):
         return self
 
 
+class DeleteTaskArgs(ToolArgs):
+    """Arguments for delete_task (M2.5, 🔴): the id of the task to delete."""
+
+    task_id: int = Field(ge=1)
+
+
 class AddNoteArgs(ToolArgs):
     """Arguments for add_note: the note's text."""
 

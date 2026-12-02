@@ -37,14 +37,15 @@ def test_event_time_none():
     assert event_time("Meeting at 9 am", NOW.replace(hour=23)) is not None  # next day, ok
 
 
-# The offer shows the date and time, or part of the day, in the user's language.
+# The offer names the event (M2.5) and shows the date and time, or part of
+# the day, in the user's language.
 def test_offer_text():
     assert offer_reply(said("Team dinner on Saturday at 8 pm"), NOW) == (
-        "Sat 21 Nov, 8:00 pm: should I add this to your calendar?")
+        "'Dinner', Sat 21 Nov, 8:00 pm: should I add this to your calendar?")
     assert offer_reply(said("Shukravaar ko lunch hai", "hinglish"), NOW) == (
-        "Fri 20 Nov — kya main ise calendar mein daal doon?")
+        "'Lunch', Fri 20 Nov — kya main ise calendar mein daal doon?")
     assert offer_reply(said("Friday shaam ko party hai", "hinglish"), NOW) == (
-        "Fri 20 Nov, shaam — kya main ise calendar mein daal doon?")
+        "'Party', Fri 20 Nov, shaam — kya main ise calendar mein daal doon?")
 
 
 # The parser's question when it asks; nothing for a question or a request turn.
@@ -58,9 +59,10 @@ def test_ask_and_other_kinds():
 def test_responder_and_graph_use_the_offer():
     chat = FakeChat()
     out = responder_node(said("Team dinner on Saturday"), chat, now=NOW)
-    assert out["messages"][0].content == "Sat 21 Nov: should I add this to your calendar?"
+    assert out["messages"][0].content == (
+        "'Dinner', Sat 21 Nov: should I add this to your calendar?")
     assert chat.calls == []
     graph = build_graph(FakeChat(), agents={"x": lambda s: {}}, now=lambda: NOW)
     reply = graph.invoke({"messages": [HumanMessage("Team dinner on Saturday")],
                           "language": "en", "hops": 0, "plan": []})["messages"][-1]
-    assert reply.content.startswith("Sat 21 Nov:")
+    assert reply.content.startswith("'Dinner', Sat 21 Nov:")

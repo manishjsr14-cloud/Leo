@@ -32,6 +32,9 @@ from leo.ops.trace_tags import request_tags
 from leo.ops.tracing_setup import setup_tracing
 
 CLOUD_PREFIX = "use cloud"
+# The nodes that write the reply: the responder, or the approval node when it
+# answered the pending action itself (M2.5).
+REPLY_NODES = ("responder", "approval")
 EXIT_WORDS = {"exit", "quit"}
 # Fields that belong to one request: every turn starts them empty, so a saved
 # thread never hands the last turn's plan or results to the next one (M2.4).
@@ -69,10 +72,13 @@ def run_turn(
                                         stream_mode=["updates", "values"]):
             if mode == "values":
                 values = chunk
-            elif "responder" in chunk:
-                reply = chunk["responder"]["messages"][-1]
-                if on_reply:
-                    on_reply(reply)
+            else:
+                node = next((n for n in REPLY_NODES if (chunk.get(n) or {}).get("messages")),
+                            None)
+                if node is not None:
+                    reply = chunk[node]["messages"][-1]
+                    if on_reply:
+                        on_reply(reply)
     return reply or values["messages"][-1], values["messages"]
 
 

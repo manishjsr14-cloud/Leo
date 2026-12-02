@@ -9,6 +9,8 @@ M1 exit check (K05): an "X% of Y" question with nothing else asked is
 calculated by code (leo/agents/percent.py builds the expression), with no
 LLM call; the code reply then answers.
 M2.3c: on a question only the read-only tools are offered.
+M2.5: "Clear my tasks." is done by code (leo/agents/task_clear.py); every
+delete waits for the user's yes. delete_task is never offered to the model.
 """
 
 from collections.abc import Callable
@@ -24,9 +26,11 @@ from leo.agents.loop import (
     step_model,
 )
 from leo.agents.percent import percent_expression
+from leo.agents.task_clear import clear_tasks
 from leo.graph.result_words import result_in_words
 from leo.graph.state import LeoState, latest_user_text
 from leo.language.normalize import has_joiner
+from leo.language.task_words import asks_to_clear_tasks
 from leo.llm.prompts import load_prompt
 from leo.tools.base import Tool
 from leo.tools.registry import tools_for_turn
@@ -45,6 +49,9 @@ def run_agent(state: LeoState, chat: Callable, tools: dict[str, Tool],
               max_steps: int, force_cloud: bool = False) -> dict:
     task, text = (state.get("plan") or [""])[-1], latest_user_text(state)
     tools = tools_for_turn(tools, state.get("turn_kind"))  # a question: reads only (M2.3c)
+    if "delete_task" in tools and asks_to_clear_tasks(text):  # M2.5: code, then approval
+        return clear_tasks(tools)
+    tools = {name: tool for name, tool in tools.items() if name != "delete_task"}
     tools = guard_calculate(tools, text)  # numbers must come from the message (M1.8)
     expression = percent_expression(text)
     if expression is not None and "calculate" in tools and not has_joiner(text):

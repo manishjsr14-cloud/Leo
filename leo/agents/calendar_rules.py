@@ -5,10 +5,12 @@ offered_tools (cancel_event only when the message asks to cancel, move_event
 only when it asks to move or holds two times, no create_event with two
 times), ends_run and asked_writes (after a clear), asks_change, and by_name
 (when code finds the event to move by its name, calendar_lookup.py).
+M2.5: cancels_by_name (when code finds the event to cancel, calendar_cancel.py).
 """
 
 from leo.language.calendar_words import (
     asks_to_cancel,
+    asks_to_clear,
     asks_to_create,
     asks_to_move,
 )
@@ -56,3 +58,11 @@ def asks_change(text: str, times: CalendarTimes) -> bool:
 def by_name(offered: dict[str, Tool], text: str, times: CalendarTimes) -> bool:
     return ("move_event" in offered and times.move_from is None and bool(event_words(text))
             and not (asks_to_create(text) or asks_to_cancel(text) or has_joiner(text)))
+
+
+# True when code finds the event to cancel by its name (calendar_cancel.py,
+# M2.5): a cancel with name words, and no clear, add, move or second request.
+def cancels_by_name(offered: dict[str, Tool], text: str) -> bool:
+    return ("cancel_event" in offered and bool(event_words(text))
+            and not (asks_to_clear(text) or asks_to_create(text) or asks_to_move(text)
+                     or has_joiner(text)))
