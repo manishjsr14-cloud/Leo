@@ -367,6 +367,14 @@ Phase 12 is part of self-learning (L7, §14.9): check which pieces of Phase 9 it
 
 **Note for Phase 5 (from M1.8):** speech-to-text may produce Devanagari even with the Hinglish prompt hint. M1.8 tags Devanagari input `hi` and leaves it as it is (no transliteration dependency), so transliteration (§15.2, e.g. `indic-transliteration`) may be needed then; adding it is a new pinned dependency and needs approval.
 
+**Note for Phase 5b (Obsidian vault, 2026-12-02):** an Obsidian vault is an extra next to Leo's memory, not a replacement for it.
+- The SQLite file with sqlite-vec stays the only source of truth for memory. The vault is one-way (Leo → vault): edits made in Obsidian never change Leo's memory, and a wrong fact is fixed by telling Leo.
+- The vault is the first folder Leo indexes in 5b; answers link back to the note they came from.
+- Optional: the notes tool (`add_note`, M1.4) also writes each note as a `.md` file in the vault, with tags and backlinks.
+- Optional: a nightly export of stored facts to `Leo Memory.md`, so I can browse what Leo knows and spot wrong facts. `Leo Memory.md` (and any other Leo-written export) is excluded from 5b indexing, so Leo never reads its own memory back as user notes.
+- The vault lives outside the repo (e.g. `D:\Notes`), because the repo is public. It is never indexed or committed from inside `D:\Projects\Leo`.
+- Phone access to the vault needs a sync service (Obsidian Sync is paid, so it breaks the ₹0 rule). Decide this at Phase 15, since the phone companion app may make it unnecessary.
+
 ---
 
 ## Things to decide before you start
