@@ -12,6 +12,10 @@ The model never decides a date or time. Before a calendar tool runs:
   - cancel_event: the id must be one get_events returned in this run. This
     check runs before the approval check, so an invented id is refused as
     such; a real id is then still refused for approval until M2.5.
+  - M2.6: a move or cancel of a repeating event (an occurrence get_events
+    listed with "recurring": True), or a move of an all-day event, is
+    refused with NotSupported, which ends the run; the reply is written by
+    code (leo/graph/calendar_notice.py). Leo makes no write to it.
 The checks are set as each tool's `check`, which call_tool runs first, so a
 refused call never reaches the calendar and nothing is logged. With no date
 or time to check against, the tool asks the user instead (AskUser).
@@ -21,7 +25,7 @@ from collections.abc import Callable
 from datetime import datetime, timedelta
 
 from leo.language.time_spans import CalendarTimes
-from leo.tools.base import AskUser, Tool, ToolError
+from leo.tools.base import AskUser, NotSupported, Tool, ToolError
 
 # Questions asked back (Hinglish; the responder rewrites them in the user's language).
 ASK_TIME = "Kis time pe?"
@@ -39,6 +43,14 @@ def guard_calendar_tools(tools: dict[str, Tool], times: CalendarTimes, event_min
     length = timedelta(minutes=event_minutes)
     # Event id -> current start, from get_events; shared with the move fill when given.
     seen = {} if seen is None else seen
+    kinds: dict[str, str] = {}  # listed event id -> "repeating" or "all_day" (M2.6)
+
+    # Refuse a change Leo does not make yet: any change of a repeating event,
+    # a move of an all-day event (M2.6).
+    def check_supported(event_id: str, moving: bool) -> None:
+        kind = kinds.get(event_id)
+        if kind == "repeating" or (moving and kind == "all_day"):
+            raise NotSupported(kind, event_id)
 
     # A check that refuses a range not in `named` (find_free_slots: the ranges
     # cut to waking hours, M1.8).
@@ -66,6 +78,7 @@ def guard_calendar_tools(tools: dict[str, Tool], times: CalendarTimes, event_min
 
     # Refuse a move unless the event was listed and starts at the first time.
     def check_move(args) -> None:
+        check_supported(args.event_id, moving=True)
         if times.move_from is None:
             raise AskUser(ASK_MOVE)
         check_start(args)
@@ -80,11 +93,14 @@ def guard_calendar_tools(tools: dict[str, Tool], times: CalendarTimes, event_min
     def check_cancel(args) -> None:
         if args.event_id not in seen:
             raise ToolError("call get_events first and use an event id from its result")
+        check_supported(args.event_id, moving=False)
 
     # get_events also remembers each listed event's start for check_move.
     def remember(result: list[dict]) -> None:
         for event in result:
             seen[event["id"]] = datetime.fromisoformat(event["start"])
+            if event.get("recurring") or event.get("all_day"):
+                kinds[event["id"]] = "repeating" if event.get("recurring") else "all_day"
 
     checks: dict[str, tuple[Callable, Callable | None]] = {
         "get_events": (range_check(ranges), remember),

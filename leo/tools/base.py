@@ -34,6 +34,43 @@ class AskUser(ToolError):
     """
 
 
+class StopRun(ToolError):
+    """A refusal that ends the agent's run at once; the reply is written by code (M2.6).
+
+    The agent loop records it as {"error": ..., <key>: True, "stop": True} and
+    asks the model nothing more.
+    """
+
+    key = "stop"
+
+
+class Unreachable(StopRun):
+    """The calendar server could not be reached (refused, timeout, auth, ...).
+
+    `reason` is the real cause, for the log and the report; the user's reply
+    is the same whatever the reason (the user's M2.6 rule).
+    """
+
+    key = "unreachable"
+
+    def __init__(self, reason: str, detail: str = "") -> None:
+        super().__init__(f"the calendar can't be reached ({reason})")
+        self.reason, self.detail = reason, detail
+
+
+class NotSupported(StopRun):
+    """A change Leo does not make yet (M2.6): `what` is "repeating" (move or
+    cancel of a repeating event or one of its occurrences) or "all_day" (a
+    move of an all-day event)."""
+
+    key = "not_supported"
+
+    def __init__(self, what: str, event_id: str = "") -> None:
+        kind = "an all-day" if what == "all_day" else "a repeating"
+        super().__init__(f"not supported yet: change of {kind} event")
+        self.what, self.event_id = what, event_id
+
+
 class ToolArgs(BaseModel):
     """Base for every tool's argument schema.
 

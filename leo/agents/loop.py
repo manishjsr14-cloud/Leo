@@ -13,7 +13,14 @@ the full arguments that were sent to the tool. Tool errors are shown to the
 model so it can try again; they never crash the graph. 🔴 tools are always
 refused here (call_tool without approved=True) and the step is marked
 needs_approval; approval arrives in M2.5. A tool that raises AskUser ends the
-run ("ask"), with the code's question as the summary.
+run ("ask"), with the code's question as the summary. A tool that raises a
+StopRun error (M2.6: the calendar can't be reached, or a change Leo does not
+make yet) ends the run at once ("done"); the reply is written by code
+(leo/graph/calendar_notice.py). A result holding events read from the
+calendar server ("untrusted": True) reaches the model only inside the
+untrusted-data markers (leo/guardrails/context_guard.py).
+Running one tool (run_tool, code_step, the result message) is in
+leo/agents/tool_steps.py (split out in M2.6 to keep this file short).
 Each agent passes in its own system prompt and prompt version.
 An agent may also pass a finish rule (leo/agents/finish.py, M1.8): when it
 says so after a step that succeeded or was refused for approval, the run ends
@@ -22,19 +29,17 @@ says so after a step that succeeded or was refused for approval, the run ends
 
 import json
 from collections.abc import Callable
-from typing import Any
 
 from langchain_core.runnables import RunnableConfig
-from pydantic import ValidationError
 
 from leo.agents.finish import Finish
 from leo.agents.step_schema import loose_call, read_action, step_model
+from leo.agents.tool_steps import full_args, result_message, run_tool
 from leo.graph.node_wiring import cloud_requested
 from leo.graph.result_words import result_in_words
 from leo.graph.state import LeoState, chat_messages
 from leo.ops import tracing
-from leo.tools.base import AskUser, Tool, ToolError, plain
-from leo.tools.registry import ApprovalRequiredError, UnknownToolError, call_tool
+from leo.tools.base import Tool, plain
 
 
 # One line per tool for the prompt: name, description and its arguments.
@@ -45,44 +50,6 @@ def describe_tools(tools: dict[str, Tool]) -> str:
         args = ", ".join(f"{k}: {v.get('type', 'any')}" for k, v in props.items())
         lines.append(f"- {tool.name}({args}): {tool.description}")
     return "\n".join(lines)
-
-
-# Run one tool; on a bad call return {"error": ...} for the model instead of raising.
-# A refused 🔴 call also carries needs_approval; an AskUser carries the question.
-def run_tool(tools: dict[str, Tool], name: str, args: dict) -> Any:
-    try:
-        return call_tool(tools, name, args)
-    except AskUser as error:
-        return {"error": "the user must answer first", "ask": str(error)}
-    except ApprovalRequiredError as error:
-        return {"error": str(error), "needs_approval": True}
-    except ValidationError as error:
-        problems = "; ".join(f"{'.'.join(map(str, e['loc']))}: {e['msg']}"
-                             for e in error.errors())
-        return {"error": f"bad arguments: {problems}"}
-    except (ToolError, UnknownToolError) as error:
-        return {"error": str(error)}
-
-
-# The full arguments for a call: the model's own, or the tool's fill of them.
-# Returns (args, None), or (the model's args, an error output) when filling refuses.
-def full_args(tools: dict[str, Tool], name: str, args: dict) -> tuple[dict, dict | None]:
-    tool = tools.get(name)
-    if tool is None or tool.fill is None:
-        return args, None
-    try:
-        return tool.fill(args), None
-    except AskUser as error:
-        return args, {"error": "the user must answer first", "ask": str(error)}
-    except ToolError as error:
-        return args, {"error": str(error)}
-
-
-# One step run by code, not the model (M1 exit check): the tool runs with
-# code-filled arguments and is recorded like a model step.
-def code_step(tools: dict[str, Tool], name: str, args: dict) -> dict:
-    full, refused = full_args(tools, name, args)
-    return {"tool": name, "args": full, "result": refused or run_tool(tools, name, full)}
 
 
 # One string per call, the same for the same tool and arguments in any key order.
@@ -133,13 +100,15 @@ def run_steps(prompt: str, version: str, state: LeoState, chat: Callable,
         steps.append({"tool": name, "args": args, "result": output})
         if isinstance(output, dict) and "ask" in output:
             return {"steps": steps, "summary": output["ask"], "stopped": "ask"}
+        if isinstance(output, dict) and output.get("stop") is True:  # M2.6
+            return {"steps": steps, "summary": "", "stopped": "done"}
         ok = not failed or output.get("needs_approval") is True
         if ok and finish is not None and finish(name):  # done in code, no LLM call
             return {"steps": steps, "summary": result_in_words(name, output) or "",
                     "stopped": "done"}
         messages += [
             {"role": "assistant", "content": result.text},
-            {"role": "user", "content": f"Result of {name}: {json.dumps(output)}"},
+            {"role": "user", "content": result_message(name, output)},
         ]
     return {"steps": steps, "summary": "", "stopped": "max_steps"}
 

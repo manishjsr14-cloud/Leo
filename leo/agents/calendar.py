@@ -1,7 +1,7 @@
 """The calendar agent: see events, find free time, create, move, cancel (section 4.2).
 
-Runs the shared step loop (leo/agents/loop.py) on mock calendar tools until
-Radicale arrives in M2.6. Dates and times come from code, not the model:
+Runs the shared step loop (leo/agents/loop.py) on the calendar tools it is given
+(Radicale or the mock, M2.6). Dates and times come from code, not the model:
 read_calendar_times reads the user's latest message, calendar_fill adds the
 exact times to every call (the model gives only a title, an event id or a
 range name), and calendar_guard checks each filled call again.

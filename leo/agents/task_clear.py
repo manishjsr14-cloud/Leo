@@ -7,7 +7,7 @@ refused calls become one pending action (leo/graph/pending.py), approved or
 rejected as a whole (leo/graph/approval.py). No LLM call.
 """
 
-from leo.agents.loop import code_step
+from leo.agents.tool_steps import code_step
 from leo.tools.base import Tool
 
 

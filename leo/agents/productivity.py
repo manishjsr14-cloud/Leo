@@ -17,16 +17,10 @@ from collections.abc import Callable
 
 from leo.agents.calculate_guard import guard_calculate
 from leo.agents.finish import finish_rule
-from leo.agents.loop import (
-    agent_node,
-    code_step,
-    describe_tools,
-    run_steps,
-    run_tool,
-    step_model,
-)
+from leo.agents.loop import agent_node, describe_tools, run_steps, step_model
 from leo.agents.percent import percent_expression
 from leo.agents.task_clear import clear_tasks
+from leo.agents.tool_steps import code_step, run_tool
 from leo.graph.result_words import result_in_words
 from leo.graph.state import LeoState, latest_user_text
 from leo.language.normalize import has_joiner

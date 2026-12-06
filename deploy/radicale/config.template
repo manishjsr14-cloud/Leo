@@ -1,0 +1,34 @@
+# Radicale settings for Leo's calendar (M2.6). Filled in by
+# deploy/radicale/start_radicale.py (and by the throwaway server in the tests
+# and checks, evals/radicale_server.py); the filled copy lives in the data
+# folder, outside the repository. No passwords here: the users file holds
+# only sha512 hashes, made from RADICALE_USER / RADICALE_PASSWORD in .env.
+
+[server]
+# Localhost only. The Tailscale interface comes in M3.3, not before.
+hosts = 127.0.0.1:{port}
+
+[auth]
+type = htpasswd
+htpasswd_filename = {users}
+htpasswd_encryption = sha512
+# Checking the sha512 hash takes about a second (by design), on every request;
+# a successful login is kept in memory for 60 s so each request does not pay it.
+# Failed logins are not cached and still get Radicale's delay.
+cache_logins = true
+cache_successful_logins_expiry = 60
+cache_failed_logins_expiry = 0
+
+[rights]
+# Each user sees only their own calendars.
+type = owner_only
+
+[storage]
+filesystem_folder = {collections}
+
+[web]
+# No web admin page.
+type = none
+
+[logging]
+level = {log_level}

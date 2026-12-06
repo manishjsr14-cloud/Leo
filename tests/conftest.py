@@ -40,3 +40,29 @@ def no_background_load():
     yield
     background_load.wait(5)
     background_load._state["thread"] = None
+
+
+# One throwaway Radicale server (temporary folder, free port on 127.0.0.1) for
+# the tests that need a real CalDAV server (M2.6, the user's rule 6). Each test
+# empties the calendar first with `fresh_calendar`.
+@pytest.fixture(scope="session")
+def radicale(tmp_path_factory):
+    from evals.radicale_server import start_server
+
+    server = start_server(tmp_path_factory.mktemp("radicale"))
+    yield server
+    server.stop()
+
+
+# The throwaway server with an empty calendar, seeded with `events` when asked.
+@pytest.fixture
+def fresh_calendar(radicale):
+    from evals.radicale_seed import seed
+
+    def reset(events: list[dict] | None = None):
+        if radicale.process is None:
+            radicale.start()
+        seed(radicale, events or [])
+        return radicale
+
+    return reset

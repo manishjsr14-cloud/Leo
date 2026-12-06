@@ -11,6 +11,7 @@ The reply says, in this order, only what the tool results show:
   3. the events waiting for approval to be cancelled, by name and time;
   4. why an event was not added: rain, no forecast, or a condition code cannot
      check (the last two end with a question).
+  5. M2.6: the repeating events the clear left alone (no write to them).
 Only for the calendar agent, alone or after the research agent; anything else,
 and Hindi (Devanagari) messages, go to the LLM responder.
 """
@@ -18,6 +19,7 @@ and Hindi (Devanagari) messages, go to the LLM responder.
 from datetime import datetime
 
 from leo.agents.calendar_condition import rain_chance
+from leo.graph.calendar_notice import not_supported_line
 from leo.graph.result_words import listed_events
 from leo.graph.state import LeoState
 from leo.language.say_time import say_clock, say_day, say_iso_span
@@ -71,4 +73,6 @@ def calendar_reply(state: LeoState) -> str | None:
         start = datetime.fromisoformat(hold["start"])
         parts.append(templates[f"held_{hold['why']}"].format(
             day=say_day(start), clock=say_clock(start), pct=hold.get("rain_pct")))
+    if outcome.get("not_supported"):
+        parts.append(not_supported_line(outcome["not_supported"], templates))
     return " ".join(parts)

@@ -20,13 +20,18 @@ leo/language/event_question.py) uses the same range and matching
 (find_by_question): only get_events runs, and the outcome's "lookup" entry
 has "question": True, so the reply says where the event is (lookup_reply.py).
 In a question every day word names the event's day ("Gym kal kab hai?").
+M2.6: a move whose matches include a repeating event, or whose one match is
+an all-day event, makes no write: the outcome's "not_supported" entry
+({"what", "titles"}) tells the reply (leo/graph/calendar_notice.py). The
+same check (calendar_rules.unsupported) serves cancels (calendar_cancel.py).
 """
 
 from datetime import datetime, time, timedelta
 
 from leo.agents.calendar_fill import Range, fill_calendar_tools
 from leo.agents.calendar_guard import ASK_TIME, guard_calendar_tools
-from leo.agents.loop import code_step
+from leo.agents.calendar_rules import unsupported
+from leo.agents.tool_steps import code_step
 from leo.config import CalendarConfig
 from leo.language.event_names import (
     DAY_WORDS,
@@ -120,6 +125,9 @@ def move_by_name(tools: dict[str, Tool], text: str, times: CalendarTimes, now: d
               "days": config.lookup_days, "ids": [e["id"] for e in found]}
     if not isinstance(step["result"], list):  # the read failed: the responder says so
         return {"steps": [step], "summary": "", "stopped": "done"}
+    refused = unsupported(found, moving=True)
+    if refused is not None:  # M2.6: no write to a repeating or all-day event
+        return {"steps": [step], "summary": "", "stopped": "done", "not_supported": refused}
     if len(found) != 1:
         stopped = "ask" if len(found) > 1 else "done"
         return {"steps": [step], "summary": "", "stopped": stopped, "lookup": lookup}

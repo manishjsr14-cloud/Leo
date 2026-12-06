@@ -12,12 +12,16 @@ and the titles that share the most content words with the message.
   - none: no call; the reply says it was not found.
 The calls go through the calendar guard and code fill, as if the model had
 made them.
+M2.6: when any match is a repeating event (or one of its occurrences), no
+call is made at all, not even for one of several: the outcome's
+"not_supported" entry tells the reply (leo/graph/calendar_notice.py).
 """
 
 from datetime import datetime
 
 from leo.agents.calendar_lookup import date_at, find_events, ready_tools, search_span
-from leo.agents.loop import code_step
+from leo.agents.calendar_rules import unsupported
+from leo.agents.tool_steps import code_step
 from leo.config import CalendarConfig
 from leo.language.event_names import DAY_WORDS, event_words, plain_words
 from leo.language.time_spans import CalendarTimes
@@ -37,6 +41,9 @@ def cancel_by_name(tools: dict[str, Tool], text: str, now: datetime,
     step, found = find_events(tools, words, span, minutes, seen)
     if not isinstance(step["result"], list):  # the read failed: the responder says so
         return {"steps": [step], "summary": "", "stopped": "done"}
+    refused = unsupported(found, moving=False)
+    if refused is not None:  # M2.6: no write to a repeating event
+        return {"steps": [step], "summary": "", "stopped": "done", "not_supported": refused}
     lookup = {"name": " ".join(words), "day": event_day and event_day.isoformat(),
               "days": config.lookup_days, "ids": [e["id"] for e in found], "action": "cancel"}
     steps = [step]

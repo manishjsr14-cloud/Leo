@@ -26,7 +26,12 @@ from leo.config_sections import (
     StorageConfig,
     TracingConfig,
 )
-from leo.config_tools import CalendarConfig, LanguageConfig, ResearchConfig
+from leo.config_tools import (
+    CalendarConfig,
+    LanguageConfig,
+    RadicaleConfig,
+    ResearchConfig,
+)
 from leo.paths import PROJECT_ROOT
 
 __all__ = [
@@ -46,6 +51,7 @@ __all__ = [
     "LeoConfig",
     "MemoryConfig",
     "PrimaryLLM",
+    "RadicaleConfig",
     "ResearchConfig",
     "Secrets",
     "ServerConfig",
@@ -89,6 +95,8 @@ class Secrets(BaseSettings):
     langfuse_public_key: SecretStr = SecretStr("")
     langfuse_secret_key: SecretStr = SecretStr("")
     langfuse_host: str = ""
+    radicale_user: str = ""             # the calendar login (M2.6)
+    radicale_password: SecretStr = SecretStr("")
 
 
 # Read config.yaml (or another YAML file) and return the checked settings.

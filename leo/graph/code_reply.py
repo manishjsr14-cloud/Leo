@@ -1,6 +1,7 @@
 """Replies written by code, with no LLM call (split out of responder.py, M2.5).
 
-code_reply tries, in order: the offer after a statement (offer_reply.py), the
+code_reply tries, in order: the calendar notice (M2.6: the calendar can't be
+reached, or a change Leo does not make yet; calendar_notice.py), the offer after a statement (offer_reply.py), the
 reply for an event looked up by name (lookup_reply.py), the reply for a single
 successful step (quick_reply.py), the clear or held-event reply
 (calendar_reply.py), and the approval question for calls that wait for the
@@ -12,6 +13,7 @@ from datetime import datetime
 
 from langchain_core.messages import AIMessage
 
+from leo.graph.calendar_notice import calendar_notice
 from leo.graph.calendar_reply import calendar_reply
 from leo.graph.lookup_reply import lookup_reply
 from leo.graph.offer_reply import offer_reply
@@ -22,7 +24,8 @@ from leo.graph.state import LeoState
 
 # The code-written reply for this turn, or None.
 def code_reply(state: LeoState, now: datetime) -> str | None:
-    return (offer_reply(state, now)  # M2.3c fix round a
+    return (calendar_notice(state)  # M2.6: unreachable, or not supported yet
+            or offer_reply(state, now)  # M2.3c fix round a
             or lookup_reply(state)  # M2.3c follow-up: an event looked up by name
             or quick_reply(state) or calendar_reply(state)
             or approval_reply(state))  # M2.5: deletes wait for the user's yes

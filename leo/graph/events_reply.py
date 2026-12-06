@@ -7,6 +7,9 @@ are listed under that day ("On Sat 21 Nov you have: 'Gym' (8:00-9:00 am) and
 'Call' (10:00-10:30 am)."); events on several days each carry their day. An
 empty result gives the "nothing on" reply for the range asked about.
 Same pattern as the free-slot replies (free_reply in quick_reply.py).
+M2.6: an all-day event ("all_day": True) is said with the all_day words
+("'Mom's birthday' (all day)", or "(Fri 4 Dec, all day)" among several
+days), never with a clock time.
 When the message asked for a change (cancel, move, create or clear words, as
 in leo/language/calendar_words.py), only this get_events ran, so no write
 succeeded: the reply then adds a line saying nothing was changed. Only a
@@ -44,6 +47,14 @@ def events_reply(step: dict, templates: dict, message: str = "") -> str:
     return listed + templates["not_changed"] if asks_for_change(message) else listed
 
 
+# When one event is: its clock span (on one day) or its day and span; an
+# all-day event says the all_day words instead of a clock (M2.6).
+def when(event: dict, start: datetime, end: datetime, one_day: bool, templates: dict) -> str:
+    if event.get("all_day"):
+        return templates["all_day"] if one_day else f"{say_day(start)}, {templates['all_day']}"
+    return say_clock_span(start, end) if one_day else say_iso_span(event["start"], event["end"])
+
+
 # The events (or "nothing on") part of the reply.
 def events_list(step: dict, templates: dict) -> str:
     events = sorted(step["result"], key=lambda e: e["start"])
@@ -53,7 +64,7 @@ def events_list(step: dict, templates: dict) -> str:
     times = [(datetime.fromisoformat(e["start"]), datetime.fromisoformat(e["end"]))
              for e in events]
     one_day = len({start.date() for start, _ in times}) == 1
-    said = [f"'{e['title']}' ({say_clock_span(a, b) if one_day else say_iso_span(e['start'], e['end'])})"
+    said = [f"'{e['title']}' ({when(e, a, b, one_day, templates)})"
             for e, (a, b) in zip(events, times)]
     listed = joined(said, templates["and"])
     if one_day:

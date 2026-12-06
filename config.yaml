@@ -96,7 +96,13 @@ language:                          # Indian time and number parser (section 15.2
   timezone: Asia/Kolkata           # IST; dates and times from the parser are in this zone
   hinglish_min_ratio: 0.2          # share of common Hindi words that tags a message "hinglish" (M1.8)
 
-calendar:                          # calendar agent (section 9.1); mock calendar until M2.6
+calendar:                          # calendar agent (section 9.1)
+  backend: radicale                # the CLI's calendar: radicale (M2.6) or mock; checks build their own
+  radicale:                        # the local CalDAV server (deploy/radicale/); login in .env
+    url: http://127.0.0.1:5232/    # bound to 127.0.0.1 only (Tailscale comes in M3.3)
+    calendar: leo                  # the calendar collection under the Radicale user
+    data_dir: D:/LeoData/radicale  # Radicale's config, users file and events; outside the repository
+    timeout_s: 5                   # per request; past it Leo says the calendar can't be reached
   default_event_minutes: 60        # an event's length when the user gives no end
   day_parts:                       # part-of-day windows as [start hour, end hour], IST
     morning: [6, 12]               # subah

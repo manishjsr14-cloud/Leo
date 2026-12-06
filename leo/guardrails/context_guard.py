@@ -26,3 +26,14 @@ def defuse(text: str) -> str:
 def wrap_untrusted(text: str, source: str) -> str:
     begin = BEGIN.format(source=defuse(source))
     return f"{begin}\n{defuse(text)}\n{END}"
+
+
+# True when a tool result holds data marked "untrusted": True (M2.6: events
+# read from the calendar server, whose titles may come from a phone or an
+# imported .ics file).
+def has_untrusted(value) -> bool:
+    if isinstance(value, dict):
+        return value.get("untrusted") is True or any(map(has_untrusted, value.values()))
+    if isinstance(value, list):
+        return any(map(has_untrusted, value))
+    return False

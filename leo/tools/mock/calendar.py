@@ -3,11 +3,11 @@
 Each tool works on a fixed list of events and appends a ToolCall to the call
 log it was built with, so a test can check exactly which tools ran and with
 what. Nothing is stored: create, move and cancel only return what they would do.
-Tiers follow the section 9 table.
+Tiers follow the section 9 table. The range and free-time helpers are in
+leo/tools/calendar_gaps.py (shared with the Radicale calendar, M2.6).
 """
 
 import copy
-from datetime import datetime
 
 from leo.tools.base import Tier, Tool, ToolArgs, ToolCall, ToolError
 from leo.tools.calendar_args import (
@@ -17,6 +17,7 @@ from leo.tools.calendar_args import (
     GetEventsArgs,
     MoveEventArgs,
 )
+from leo.tools.calendar_gaps import events_between, free_time
 
 # The fixed events, in IST: Monday 16 to Saturday 21 Nov 2026. Saturday's gym
 # 8 am and call 10 am match the section 4.5 example.
@@ -35,26 +36,6 @@ FIXED_EVENTS = [
 CREATED_EVENT_ID = "mock-evt-1"
 
 
-# The events that overlap the range start..end, in start order.
-def events_between(events: list[dict], start: datetime, end: datetime) -> list[dict]:
-    found = [e for e in events if datetime.fromisoformat(e["start"]) < end
-             and datetime.fromisoformat(e["end"]) > start]
-    return sorted(copy.deepcopy(found), key=lambda e: datetime.fromisoformat(e["start"]))
-
-
-# The free gaps inside start..end that no event covers, as {"start", "end"} dicts.
-def free_gaps(events: list[dict], start: datetime, end: datetime) -> list[dict]:
-    gaps, cursor = [], start
-    for event in events_between(events, start, end):
-        event_start = datetime.fromisoformat(event["start"])
-        if event_start > cursor:
-            gaps.append({"start": cursor.isoformat(), "end": event_start.isoformat()})
-        cursor = max(cursor, datetime.fromisoformat(event["end"]))
-    if cursor < end:
-        gaps.append({"start": cursor.isoformat(), "end": end.isoformat()})
-    return gaps
-
-
 # Build the five mock calendar tools on `events` (FIXED_EVENTS unless given).
 # Every call they make is appended to `log`.
 def mock_calendar_tools(log: list[ToolCall], events: list[dict] | None = None) -> list[Tool]:
@@ -71,7 +52,7 @@ def mock_calendar_tools(log: list[ToolCall], events: list[dict] | None = None) -
 
     # The free gaps in the asked range.
     def find_free_slots(args: FindFreeSlotsArgs) -> list[dict]:
-        return record("find_free_slots", args, free_gaps(events, args.start, args.end))
+        return record("find_free_slots", args, free_time(events, args.start, args.end))
 
     # Pretend to create an event and return it with the fixed id.
     def create_event(args: CreateEventArgs) -> dict:

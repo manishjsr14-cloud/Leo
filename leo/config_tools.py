@@ -3,6 +3,7 @@
 Loaded by leo/config.py.
 """
 
+from pathlib import Path
 from typing import Literal
 
 from pydantic import Field, field_validator
@@ -29,8 +30,20 @@ class LanguageConfig(Strict):
     hinglish_min_ratio: float = Field(gt=0, le=1)
 
 
+class RadicaleConfig(Strict):
+    """The Radicale (CalDAV) server Leo's calendar tools use (M2.6). The login is in .env."""
+
+    url: str                          # http://127.0.0.1:<port>/ (bound to localhost only)
+    calendar: str = Field(min_length=1)  # the calendar collection's name under the user
+    data_dir: Path                    # Radicale's own files, outside the repository
+    timeout_s: float = Field(gt=0)    # per request; past it the calendar counts as unreachable
+
+
 class CalendarConfig(Strict):
-    """Calendar agent: default event length and the part-of-day windows."""
+    """Calendar agent: backend, default event length and the part-of-day windows."""
+
+    backend: Literal["mock", "radicale"]  # the CLI's calendar (checks build their own tools)
+    radicale: RadicaleConfig
 
     default_event_minutes: int = Field(ge=1)
     day_parts: dict[Literal["morning", "afternoon", "evening", "night"], tuple[int, int]]

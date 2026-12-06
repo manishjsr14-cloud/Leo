@@ -6,6 +6,7 @@ only when it asks to move or holds two times, no create_event with two
 times), ends_run and asked_writes (after a clear), asks_change, and by_name
 (when code finds the event to move by its name, calendar_lookup.py).
 M2.5: cancels_by_name (when code finds the event to cancel, calendar_cancel.py).
+M2.6: unsupported (no move or cancel of a repeating event, no move of an all-day one).
 """
 
 from leo.language.calendar_words import (
@@ -66,3 +67,14 @@ def cancels_by_name(offered: dict[str, Tool], text: str) -> bool:
     return ("cancel_event" in offered and bool(event_words(text))
             and not (asks_to_clear(text) or asks_to_create(text) or asks_to_move(text)
                      or has_joiner(text)))
+
+
+# The "not_supported" entry for these matches, or None: any repeating event
+# (move or cancel), or one all-day event to move (M2.6).
+def unsupported(found: list[dict], moving: bool) -> dict | None:
+    repeating = list(dict.fromkeys(e["title"] for e in found if e.get("recurring")))
+    if repeating:
+        return {"what": "repeating", "titles": repeating}
+    if moving and len(found) == 1 and found[0].get("all_day"):
+        return {"what": "all_day", "titles": [found[0]["title"]]}
+    return None

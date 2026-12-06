@@ -9,6 +9,8 @@ said "already complete" after a task was completed). When the am/pm of the
 event time was assumed ("4 baje" -> 4 pm), the reply asks about it.
 M1 exit check (K06): a single find_free_slots also gets a code reply that
 lists every free slot ("12:00-1:00 pm and 2:00-4:00 pm"), or says there is none.
+M2.6: all-day events do not block free time; the free-time answer then
+names each all-day event in the range ("All day: 'Mom's birthday'.").
 M1 cleanup item 4: a single successful get_events gets a code reply that lists
 every event with its time, or says nothing is on (leo/graph/events_reply.py).
 Other reads, questions, refusals, Hindi (Devanagari) messages and multi-step
@@ -23,6 +25,7 @@ from leo.graph.events_reply import events_reply
 from leo.graph.state import LeoState
 from leo.language.say_time import say_clock, say_clock_span, say_day, say_iso_span
 from leo.llm.prompts import load_prompt
+from leo.tools.calendar_gaps import split_free
 
 WRITES = {"create_event", "move_event", "add_task", "complete_task", "add_note",
           "start_timer", "calculate"}
@@ -31,8 +34,18 @@ EVENT_WRITES = {"create_event", "move_event"}
 
 # The reply for a find_free_slots result: every slot, on one day or with their days.
 def free_reply(step: dict, templates: dict) -> str:
+    gaps, all_day = split_free(step["result"])
+    text = free_slots_text(step, gaps, templates)
+    if all_day:
+        names = [f"'{e['title']}' ({say_day(datetime.fromisoformat(e['start']))})" for e in all_day]
+        text += templates["all_day_free"].format(events=f" {templates['and']} ".join(names))
+    return text
+
+
+# The free slots part of the free-time answer.
+def free_slots_text(step: dict, gaps: list[dict], templates: dict) -> str:
     slots = [(datetime.fromisoformat(s["start"]), datetime.fromisoformat(s["end"]))
-             for s in step["result"]]
+             for s in gaps]
     if not slots:
         args = step.get("args", {})
         return templates["no_free"].format(span=say_iso_span(args["start"], args["end"]))

@@ -1,9 +1,12 @@
 """The CLI builds its graph with the shared function (leo/graph/assemble.py), tools and audit.
 
 The database is a temporary file; the embedder and the memory bank are
-stubbed, so nothing heavy loads and nothing touches leo_data/."""
+stubbed, so nothing heavy loads and nothing touches leo_data/. M2.6: the
+secrets are a fixed test login (the Radicale tools connect only when used),
+so the test does not depend on the developer's .env."""
 
 from leo import cli_setup
+from leo.config import Secrets
 from leo.memory.storage import open_storage
 
 
@@ -13,6 +16,8 @@ def test_default_graph_uses_leo_graph_with_every_tool_and_the_audit(tmp_path, mo
                         lambda path, *args, **kwargs: open_storage(tmp_path / "leo.db", *args,
                                                                    **kwargs))
     monkeypatch.setattr(cli_setup, "load_embedder", lambda config: None)
+    monkeypatch.setattr(cli_setup, "load_secrets", lambda: Secrets(
+        _env_file=None, radicale_user="test", radicale_password="test"))
 
     # Capture what the CLI passes to the shared function.
     def fake_leo_graph(chat, tools, config, **kwargs):

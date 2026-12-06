@@ -8,17 +8,30 @@ A result with an unexpected shape, and web search or page text, gets no line
 (the responder then passes the raw result).
 Also here: refused 🔴 calls named by event, and the events still on the
 calendar after a cancel or clear request (M1.7 t10 left one out).
+M2.6: an event read from the calendar server ("untrusted": True) has its
+title inside the untrusted-data markers in these lines, since they go into
+the responder's prompt (titles may come from a phone or an imported .ics
+file); code-written replies use the plain title. An all-day event is said
+as a whole day; find_free_slots' all-day entries are listed apart.
 """
 
 import json
 from typing import Any
 
+from leo.guardrails.context_guard import wrap_untrusted
 from leo.language.say_time import say_iso_span
+from leo.tools.calendar_gaps import split_free
+
+
+# An event's title for a prompt line: inside the markers when read from the server.
+def title_words(event: dict) -> str:
+    title = event["title"]
+    return wrap_untrusted(title, "calendar") if event.get("untrusted") else f"'{title}'"
 
 
 # One event as "'Gym', Sat 21 Nov, 8:00-9:00 am".
 def event_words(event: dict) -> str:
-    return f"'{event['title']}', {say_iso_span(event['start'], event['end'])}"
+    return f"{title_words(event)}, {say_iso_span(event['start'], event['end'])}"
 
 
 # The calendar tools.
@@ -26,7 +39,7 @@ def calendar_words(tool: str, result: Any) -> str | None:
     if tool == "create_event":
         return f"Created {event_words(result)}"
     if tool == "move_event":
-        return f"Moved '{result['title']}' to {say_iso_span(result['start'], result['end'])}"
+        return f"Moved {title_words(result)} to {say_iso_span(result['start'], result['end'])}"
     if tool == "cancel_event":
         return f"Cancelled event {result['cancelled']}"
     if tool == "get_events":
@@ -34,9 +47,10 @@ def calendar_words(tool: str, result: Any) -> str | None:
             return "No events in that time"
         return f"{len(result)} event(s): " + "; ".join(event_words(e) for e in result)
     if tool == "find_free_slots":
-        if not result:
-            return "No free time in that range"
-        return "Free: " + "; ".join(say_iso_span(s["start"], s["end"]) for s in result)
+        gaps, all_day = split_free(result)
+        line = ("Free: " + "; ".join(say_iso_span(s["start"], s["end"]) for s in gaps)
+                if gaps else "No free time in that range")
+        return line + "".join(f"; all day (not busy): {event_words(e)}" for e in all_day)
     return None
 
 

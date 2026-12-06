@@ -11,11 +11,14 @@ The refused cancels are kept together in the outcome's "approval" entry, so
 the user is asked about them in one go.
 Both calls go through call_tool with the calendar guard and code fill, as if
 the model had made them.
+M2.6: repeating events in the range get no cancel_event (Leo makes no write
+to them); their titles go in the outcome's "not_supported" entry, and the
+reply says they were not changed (leo/graph/calendar_reply.py).
 """
 
 from leo.agents.calendar_fill import Range
 from leo.agents.calendar_guard import ASK_DAY
-from leo.agents.loop import code_step
+from leo.agents.tool_steps import code_step
 from leo.ops import tracing
 from leo.tools.base import Tool
 
@@ -36,10 +39,13 @@ def clear_range(tools: dict[str, Tool], ranges: dict[str, Range]) -> dict:
     with tracing.span("clear range", "span", metadata={"by": "code", "range": name}):
         steps = [code_step(tools, "get_events", {"range": name})]
         listed = steps[0]["result"]
-        if isinstance(listed, list):
-            for event in sorted(listed, key=lambda e: e["start"]):
-                steps.append(code_step(tools, "cancel_event", {"event_id": event["id"]}))
+        listed = sorted(listed, key=lambda e: e["start"]) if isinstance(listed, list) else []
+        for event in (e for e in listed if not e.get("recurring")):
+            steps.append(code_step(tools, "cancel_event", {"event_id": event["id"]}))
     out = {"steps": steps, "summary": "", "stopped": "done"}
+    repeating = list(dict.fromkeys(e["title"] for e in listed if e.get("recurring")))
+    if repeating:
+        out["not_supported"] = {"what": "repeating", "titles": repeating}
     waiting = [s["args"]["event_id"] for s in steps if needs_approval(s)]
     if waiting:
         out["approval"] = {"tool": "cancel_event", "event_ids": waiting}

@@ -2,7 +2,8 @@
 
 The productivity agent keeps tasks and notes in leo_data/leo.db; the research
 agent uses DuckDuckGo, web pages and Open-Meteo over the internet. The calendar
-agent uses the MOCK calendar (fixed events, nothing saved) until M2.6.
+agent uses the calendar config.yaml calendar.backend picks (M2.6): the local
+Radicale server, or the mock (leo/tools/calendar_backend.py).
 Long-term memory (M2.3), the conversation checkpoints (M2.4) and the audit log
 (M2.5, leo/memory/audit.py) are in the same database. One process writes, one
 connection per part (leo/memory/storage.py): tasks, memory, checkpoints and
@@ -14,12 +15,12 @@ The graph is built by leo/graph/assemble.py, the same function every check uses.
 import threading
 from collections.abc import Callable
 
-from leo.config import load_config
+from leo.config import load_config, load_secrets
 from leo.graph.assemble import leo_graph
 from leo.llm import gateway
 from leo.memory.storage import open_storage
 from leo.ml.embedder import load_embedder
-from leo.tools.mock.calendar import mock_calendar_tools
+from leo.tools.calendar_backend import calendar_tools
 from leo.tools.real.research import real_research_tools
 from leo.tools.registry import by_name
 
@@ -38,13 +39,13 @@ def timer_ringer(output_fn: Callable[[str], None], make_timer=threading.Timer):
 
 # The real graph: the productivity agent with real tools on leo_data/leo.db,
 # the research agent with the real web and weather tools, the calendar agent
-# on the mock calendar (Radicale comes in M2.6), long-term memory, and the
+# on the configured calendar (Radicale or the mock, M2.6), long-term memory, and the
 # checkpointer with the rolling summary on the same database.
 def default_graph(output_fn: Callable[[str], None]):
     config = load_config()
     web = by_name(real_research_tools(config.research))
-    calendar = by_name(mock_calendar_tools([]))
-    output_fn("Note: the calendar is a mock (fixed events, nothing saved) until M2.6.")
+    calendar, which = calendar_tools(config.calendar, load_secrets())
+    output_fn(which)
     output_fn("Loading the embedder for memory...")
     parts = open_storage(config.storage.resolved_db_path(), load_embedder(config.embedder),
                          config.memory, config.embedder.dimension,

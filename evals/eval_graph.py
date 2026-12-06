@@ -7,6 +7,9 @@ checkpoint and summary settings. Every mock tool call that runs goes to
 `log`, and every agent that runs goes to `runs` as (name, outcome). The audit
 log goes to `audit_conn` (the check's own temporary database) when given,
 else to the list `audit_rows` (kept in memory, not reported).
+M2.6: `calendar` replaces the mock calendar with other calendar tools (the
+M2.6 check passes the Radicale tools on its throwaway server); every other
+check leaves it out and stays on the mock.
 """
 
 from collections.abc import Callable
@@ -27,10 +30,11 @@ from leo.tools.registry import by_name
 def mock_graph(chat: Callable, config, now: datetime | Callable[[], datetime], data: dict,
                log: list, runs: list, *,
                memory=None, checkpointer=None, conversation=None, audit_conn=None,
-               audit_rows: list | None = None):
+               audit_rows: list | None = None, calendar: dict | None = None):
     tools = {"productivity": by_name(mock_productivity_tools(log, data.get("mock_tasks"))),
              "research": by_name(mock_research_tools(log, data["mock_weather"])),
-             "calendar": by_name(mock_calendar_tools(log, data["mock_calendar"]))}
+             "calendar": calendar if calendar is not None
+             else by_name(mock_calendar_tools(log, data["mock_calendar"]))}
     rows = [] if audit_rows is None else audit_rows
     clock = now if callable(now) else (lambda: now)
     audit = audit_writer(audit_conn, now=clock) if audit_conn is not None else rows.append

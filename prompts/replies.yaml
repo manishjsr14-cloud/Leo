@@ -31,8 +31,14 @@
 # pending_expired and offer_expired for an answer after the expiry,
 # nothing_pending for a yes or no with nothing pending, and not_done_* (with
 # why_expired) for the line saying what a dropped or expired action did not do.
+# Version 12 (M2.6, Radicale calendar): calendar_unreachable when the calendar
+# server can't be reached (whatever the reason; it names no event),
+# not_supported_repeating / not_supported_all_day when Leo makes no change to a
+# repeating event or does not move an all-day one (leo/graph/calendar_notice.py),
+# all_day for an all-day event in the events reply (never a clock time), and
+# all_day_free for the all-day events a free-time answer mentions.
 name: replies
-version: 11
+version: 12
 en:
   create_event: "Done! Added '{title}' on {when}."
   move_event: "Done! Moved '{title}' to {when}."
@@ -87,6 +93,11 @@ en:
   not_done_offer: "{items} was not added to your calendar{why}."
   not_done_offer_many: "{items} were not added to your calendar{why}."
   why_expired: " because the request expired"
+  calendar_unreachable: "I can't reach your calendar right now, so I can't see or change any events. Please check that the calendar server is running."
+  not_supported_repeating: "{titles}: I can't change repeating events yet, so nothing was changed."
+  not_supported_all_day: "{titles}: I can't move all-day events yet, so nothing was changed."
+  all_day: "all day"
+  all_day_free: " All day: {events}."
 hinglish:
   create_event: "Ho gaya! '{title}' {when} calendar mein daal diya."
   move_event: "Ho gaya! '{title}' ko {when} pe shift kar diya."
@@ -141,3 +152,8 @@ hinglish:
   not_done_offer: "{items} calendar mein nahi daala{why}."
   not_done_offer_many: "{items} calendar mein nahi daale{why}."
   why_expired: ", kyunki request expire ho gayi"
+  calendar_unreachable: "Abhi aapka calendar connect nahi ho raha, isliye main koi event dekh ya badal nahi sakta. Calendar server chal raha hai, check kar lijiye."
+  not_supported_repeating: "{titles}: repeat hone wale events main abhi badal nahi sakta, isliye kuch nahi badla."
+  not_supported_all_day: "{titles}: poore din wale events main abhi move nahi kar sakta, isliye kuch nahi badla."
+  all_day: "poora din"
+  all_day_free: " Poore din: {events}."

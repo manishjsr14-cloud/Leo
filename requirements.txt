@@ -28,6 +28,7 @@ psutil==7.2.2                  # RAM measurement in the M2.2 embedder check
 caldav==3.7.0
 icalendar==7.3.0
 radicale==3.9.1
+libpass==1.9.4                 # passlib: hashes the Radicale password (deploy/radicale, M2.6); Radicale's own dependency
 apscheduler==3.11.3
 
 # Research and news
