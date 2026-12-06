@@ -115,7 +115,8 @@ def build_graph(
     if tools is None:
         graph.add_edge(START, entry)
     else:
-        add_approval_node(graph, tools, now, audit, entry, last)
+        add_approval_node(graph, tools, now, audit, entry, last,
+                          config.approval.expiry_minutes)
     # One step per agent plus approval, supervisor and responder; leave room so max_hops,
     # not LangGraph's recursion limit, is what stops a run.
     return graph.compile(checkpointer=checkpointer).with_config(recursion_limit=2 * max_hops + 5)

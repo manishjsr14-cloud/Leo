@@ -54,6 +54,9 @@ conversation:                      # checkpoints and rolling summary (M2.4, sect
   summary_max_lines: 30            # the summary is append-only; above this the oldest lines drop (the user's choice)
   summary_retry: true              # a summary line with a problem is asked for once more before it is removed
 
+approval:                          # pending actions (M2.5 follow-up: how a pending action ends)
+  expiry_minutes: 10               # an answer more than this many minutes after the question runs nothing
+
 storage:
   db_path: leo_data/leo.db         # relative to the project folder; git-ignored (section 7)
 

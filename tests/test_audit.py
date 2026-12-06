@@ -34,3 +34,11 @@ def test_rows_cannot_be_changed_or_deleted(tmp_path):
     with pytest.raises(sqlite3.IntegrityError):
         audit_writer(conn)({**ROW, "outcome": "maybe"})
     conn.close()
+
+
+# The follow-up's outcome: an expired pending action gets its own row.
+def test_expired_is_an_outcome(tmp_path):
+    conn = open_db(tmp_path / "leo.db")
+    audit_writer(conn, now=lambda: NOW)({**ROW, "outcome": "expired"})
+    assert [r["outcome"] for r in audit_rows(conn)] == ["expired"]
+    conn.close()

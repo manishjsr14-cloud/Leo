@@ -80,11 +80,13 @@ def add_summary_node(graph: StateGraph, chat: Callable, conversation: Conversati
 
 # Add the approval node first (M2.5): it answers the pending action, and the
 # turn ends at `last` when it did; otherwise the graph goes on to `entry`.
+# A pending action older than `expiry_minutes` has expired (follow-up to M2.5).
 def add_approval_node(graph: StateGraph, tools: dict, now: Callable | None,
-                      audit: Callable | None, entry: str, last: str) -> None:
-    # The approval node with the tools, the clock and the audit log filled in.
+                      audit: Callable | None, entry: str, last: str,
+                      expiry_minutes: int) -> None:
+    # The approval node with the tools, the clock, the audit log and the expiry filled in.
     def approval(state: LeoState) -> dict:
-        return approval_node(state, tools, (now or current_time)(), audit)
+        return approval_node(state, tools, (now or current_time)(), audit, expiry_minutes)
 
     # Where the turn goes after the approval node.
     def after(state: LeoState) -> str:

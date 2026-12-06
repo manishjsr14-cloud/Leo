@@ -9,6 +9,9 @@ Code decides it, never the model:
     "'Buy milk'"). Stored only when every item can be named;
   - "choose": a cancel whose event matched several (the candidates, in full);
   - "offer": the event a code-written offer with a clock time would add.
+Every entry also keeps "at", the time of the reply that asked (the graph's
+clock), for its expiry (leo/graph/pending_end.py), and an "approve" entry the
+plain titles of its items ("Dentist"), for the "was not cancelled" line.
 The user's next message answers it (leo/graph/approval.py).
 approval_reply writes the approval question that names every item, in the
 user's language (prompts/replies.yaml), with no LLM call.
@@ -52,6 +55,15 @@ def item_name(call: dict, events: dict, tasks: dict) -> str | None:
     return None
 
 
+# The plain title of what one call would delete ("Dentist"), or None.
+def item_title(call: dict, events: dict, tasks: dict) -> str | None:
+    if call["tool"] == "cancel_event" and call["args"].get("event_id") in events:
+        return events[call["args"]["event_id"]]["title"]
+    if call["tool"] == "delete_task" and call["args"].get("task_id") in tasks:
+        return tasks[call["args"]["task_id"]]["title"]
+    return None
+
+
 # The tasks list_tasks returned this turn, by id.
 def listed_tasks(steps: list[dict]) -> dict[int, dict]:
     return {t["id"]: t for s in steps if s["tool"] == "list_tasks"
@@ -69,6 +81,7 @@ def approve_entry(state: LeoState) -> dict | None:
     if None in items:
         return None
     return {"kind": "approve", "calls": calls, "items": items,
+            "titles": [item_title(c, events, tasks) for c in calls],
             "language": reply_language(state)}
 
 
@@ -83,15 +96,15 @@ def choose_entry(state: LeoState) -> dict | None:
             "candidates": [events[i] for i in lookup["ids"]], "language": reply_language(state)}
 
 
-# The pending action this turn leaves, or None.
+# The pending action this turn leaves, asked at `now`, or None.
 def pending_from(state: LeoState, now: datetime, minutes: int) -> dict | None:
     entry = approve_entry(state) or choose_entry(state)
-    if entry is not None:
-        return entry
-    event = offer_event(state, now, minutes)
-    if event is None:
-        return None
-    return {"kind": "offer", "event": event, "language": reply_language(state)}
+    if entry is None:
+        event = offer_event(state, now, minutes)
+        if event is None:
+            return None
+        entry = {"kind": "offer", "event": event, "language": reply_language(state)}
+    return {**entry, "at": now.isoformat()}
 
 
 # "a", "a and b", "a, b and c" with the template's word for "and".

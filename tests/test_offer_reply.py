@@ -41,7 +41,7 @@ def test_event_time_none():
 # the day, in the user's language.
 def test_offer_text():
     assert offer_reply(said("Team dinner on Saturday at 8 pm"), NOW) == (
-        "'Dinner', Sat 21 Nov, 8:00 pm: should I add this to your calendar?")
+        "'Team dinner', Sat 21 Nov, 8:00 pm: should I add this to your calendar?")
     assert offer_reply(said("Shukravaar ko lunch hai", "hinglish"), NOW) == (
         "'Lunch', Fri 20 Nov — kya main ise calendar mein daal doon?")
     assert offer_reply(said("Friday shaam ko party hai", "hinglish"), NOW) == (
@@ -60,9 +60,23 @@ def test_responder_and_graph_use_the_offer():
     chat = FakeChat()
     out = responder_node(said("Team dinner on Saturday"), chat, now=NOW)
     assert out["messages"][0].content == (
-        "'Dinner', Sat 21 Nov: should I add this to your calendar?")
+        "'Team dinner', Sat 21 Nov: should I add this to your calendar?")
     assert chat.calls == []
     graph = build_graph(FakeChat(), agents={"x": lambda s: {}}, now=lambda: NOW)
     reply = graph.invoke({"messages": [HumanMessage("Team dinner on Saturday")],
                           "language": "en", "hops": 0, "plan": []})["messages"][-1]
-    assert reply.content.startswith("'Dinner', Sat 21 Nov:")
+    assert reply.content.startswith("'Team dinner', Sat 21 Nov:")
+
+
+# Follow-up (the user's rule): the title takes the content word right before
+# the event word; filler, clock words and NOT_NAME words are not taken (T01-T04).
+def test_title_takes_the_content_word_before_the_event_word():
+    from leo.graph.offer_reply import offer_title
+
+    assert offer_title("Kal 5 baje client meeting hai.") == "Client meeting"
+    assert offer_title("I have a team lunch on Friday at 1 pm.") == "Team lunch"
+    assert offer_title("Kal 5 baje meeting hai.") == "Meeting"
+    assert offer_title("Parso shaam 6 baje Neha ke saath dinner hai.") == "Dinner"
+    assert offer_title("Kal ek meeting hai") == "Meeting"
+    assert offer_title("I have a doctor's appointment tomorrow at 11.") == "Doctor appointment"
+    assert offer_title("Meeting kal 5 baje") == "Meeting"

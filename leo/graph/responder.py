@@ -37,6 +37,7 @@ from leo.agents.calendar_condition import hold_words
 from leo.graph.code_reply import code_reply, reply_message
 from leo.graph.memory_hints import memory_hints
 from leo.graph.pending import pending_from
+from leo.graph.pending_end import with_ended_line
 from leo.graph.result_words import refused_words, result_in_words, still_on_calendar
 from leo.graph.state import LeoState, latest_user_text, summary_message
 from leo.graph.summary_check import actions_run
@@ -126,7 +127,8 @@ def responder_messages(state: LeoState) -> list[dict]:
 # The reply: code-written when code can write it (code_reply.py), else from the
 # LLM, asked once more in Roman letters if it came back in Devanagari for Roman
 # text. M2.5: the update also sets the pending action for the next message
-# (pending.py; None clears it), with `minutes` as an offered event's length.
+# (pending.py; None clears it), with `minutes` as an offered event's length;
+# a pending action this message ended unrun adds one line (pending_end.py).
 def responder_node(state: LeoState, chat: Callable, force_cloud: bool = False,
                    now: datetime | None = None, minutes: int = 60) -> dict:
     now = now or current_time()
@@ -134,11 +136,13 @@ def responder_node(state: LeoState, chat: Callable, force_cloud: bool = False,
     text = code_reply(state, now)
     actions = actions_run(state.get("agent_results") or {})
     if text is not None:
-        return {"messages": [reply_message(text, actions=actions)], **pending}
+        return {"messages": [reply_message(with_ended_line(text, state), actions=actions)],
+                **pending}
     messages = responder_messages(state)
     result = chat(messages, None, force_cloud)
     if state.get("language") in ("en", "hinglish") and DEVANAGARI.search(result.text):
         retry = [*messages, {"role": "assistant", "content": result.text},
                  {"role": "system", "content": RETRY_NOTE}]
         result = chat(retry, None, force_cloud)
-    return {"messages": [reply_message(result.text, result, actions)], **pending}
+    return {"messages": [reply_message(with_ended_line(result.text, state), result, actions)],
+            **pending}

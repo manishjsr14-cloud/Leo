@@ -22,16 +22,18 @@ from leo.tools.registry import by_name
 
 
 # The graph on fresh mock tools built from `data` (mock_calendar, mock_weather,
-# and mock_tasks if given), with a fixed `now`.
-def mock_graph(chat: Callable, config, now: datetime, data: dict, log: list, runs: list, *,
+# and mock_tasks if given), with a fixed `now`, or a clock function that a
+# check moves per turn (the pending-action ending set's "at").
+def mock_graph(chat: Callable, config, now: datetime | Callable[[], datetime], data: dict,
+               log: list, runs: list, *,
                memory=None, checkpointer=None, conversation=None, audit_conn=None,
                audit_rows: list | None = None):
     tools = {"productivity": by_name(mock_productivity_tools(log, data.get("mock_tasks"))),
              "research": by_name(mock_research_tools(log, data["mock_weather"])),
              "calendar": by_name(mock_calendar_tools(log, data["mock_calendar"]))}
     rows = [] if audit_rows is None else audit_rows
-    audit = (audit_writer(audit_conn, now=lambda: now) if audit_conn is not None
-             else rows.append)
+    clock = now if callable(now) else (lambda: now)
+    audit = audit_writer(audit_conn, now=clock) if audit_conn is not None else rows.append
     return leo_graph(chat, tools, config, memory=memory, checkpointer=checkpointer,
-                     conversation=conversation, audit=audit, now=lambda: now,
+                     conversation=conversation, audit=audit, now=clock,
                      wrap=lambda name, node: tagged(node, name, runs))

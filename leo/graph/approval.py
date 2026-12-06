@@ -9,10 +9,17 @@ The user's rules, all in code (no model call):
   - "which one?" (choose): a weekday or day word that leaves exactly one
     candidate ("Wednesday wala") makes it an approval question; nothing is
     deleted until the yes. A yes or no names none, so nothing runs;
-  - anything else drops it, and the message is handled as a new one.
-A clear is approved or rejected as a whole. Every approved, rejected or
-dropped pending action gets one audit row (leo/memory/audit.py).
-The node runs first in the graph; when it answered, the turn ends there.
+  - anything else drops it, and the message is handled as a new one; its
+    reply gets one line saying what was not done (leo/graph/pending_end.py).
+How a pending action ends (follow-up, the user's rules): expiry is checked
+first, with the graph's `now`. An expired action runs nothing: an answer to
+it gets the expired reply, any other message is handled as a new one and its
+reply says what was not done "because the request expired". A yes or no
+with nothing pending gets "nothing is waiting for an answer" (no tool call,
+no model call, no audit row).
+A clear is approved or rejected as a whole. Every approved, rejected, dropped
+or expired pending action gets one audit row (leo/memory/audit.py). The node
+runs first in the graph; when it answered, the turn ends there.
 """
 
 from collections.abc import Callable
@@ -22,6 +29,12 @@ from pydantic import ValidationError
 
 from leo.graph.code_reply import reply_message
 from leo.graph.pending import approval_text, item_name
+from leo.graph.pending_end import (
+    expired_text,
+    handled_as_new,
+    is_expired,
+    nothing_pending_text,
+)
 from leo.graph.result_words import result_in_words
 from leo.graph.state import LeoState, latest_user_text
 from leo.language.answer_words import answer_of
@@ -72,7 +85,7 @@ def run_approved(tools: dict[str, Tool], calls: list[dict], names: list[str]):
 # The update for a message the node answered itself.
 def answered(text: str, pending: dict | None = None, actions: list[str] | None = None) -> dict:
     return {"messages": [reply_message(text, actions=actions)], "pending_action": pending,
-            "approval_answered": True}
+            "approval_answered": True, "ended_action": None}
 
 
 # The reply after a yes: run the stored action and say what was done.
@@ -91,14 +104,18 @@ def run_yes(pending: dict, tools: dict[str, Tool], templates: dict) -> dict:
     return answered(text.strip(), actions=ran)
 
 
-# The approval node. `audit` (optional) gets one row per decided pending action.
+# The approval node. `audit` (optional) gets one row per decided pending action;
+# a pending action older than `expiry_minutes` at `now` has expired.
 def approval_node(state: LeoState, tools: dict[str, Tool], now: datetime,
-                  audit: Callable[[dict], None] | None = None) -> dict:
+                  audit: Callable[[dict], None] | None = None,
+                  expiry_minutes: int = 10) -> dict:
     pending, text = state.get("pending_action"), latest_user_text(state)
-    go_on = {"pending_action": None, "approval_answered": False}
+    answer = answer_of(text)
     if not pending:
-        return go_on
-    answer, templates = answer_of(text), load_prompt("replies").extra(pending["language"])
+        if answer is not None:
+            return answered(nothing_pending_text(text))
+        return {"pending_action": None, "approval_answered": False, "ended_action": None}
+    templates = load_prompt("replies").extra(pending["language"])
 
     # One audit row for this pending action.
     def record(outcome: str) -> None:
@@ -106,6 +123,12 @@ def approval_node(state: LeoState, tools: dict[str, Tool], now: datetime,
             audit({"kind": pending["kind"], "outcome": outcome, "calls": calls_of(pending),
                    "answer": text})
 
+    if is_expired(pending, now, expiry_minutes):
+        record("expired")
+        picked = pending["kind"] == "choose" and pick(pending["candidates"], text, now)
+        if answer is not None or picked:
+            return answered(expired_text(pending))
+        return handled_as_new(pending, expired=True)
     if answer == "no":
         record("rejected")
         return answered(templates["offer_rejected" if pending["kind"] == "offer"
@@ -117,13 +140,14 @@ def approval_node(state: LeoState, tools: dict[str, Tool], now: datetime,
         chosen = pick(pending["candidates"], text, now)
         if chosen is None:
             record("dropped")
-            return go_on
+            return handled_as_new(pending)
         calls = [{"tool": pending["tool"], "args": {"event_id": chosen["id"]}}]
         entry = {"kind": "approve", "calls": calls, "language": pending["language"],
-                 "items": [item_name(calls[0], {chosen["id"]: chosen}, {})]}
+                 "items": [item_name(calls[0], {chosen["id"]: chosen}, {})],
+                 "titles": [chosen["title"]], "at": now.isoformat()}
         return answered(approval_text(entry, "approve", templates), pending=entry)
     if answer is None:
         record("dropped")
-        return go_on
+        return handled_as_new(pending)
     record("approved")
     return run_yes(pending, tools, templates)

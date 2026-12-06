@@ -12,7 +12,7 @@ from datetime import datetime
 from leo import cli
 from leo.config import load_config
 from leo.graph.assemble import leo_graph
-from leo.memory.audit import audit_writer
+from leo.memory.audit import audit_rows, audit_writer
 from leo.memory.checkpoints import open_checkpointer
 from leo.memory.store import open_db
 from leo.tools.mock.calendar import mock_calendar_tools
@@ -61,16 +61,31 @@ class ScriptChat:
 # Leo's graph on `path` with fresh mock tools, built the CLI's way
 # (leo/graph/assemble.py); returns (graph, log, the audit log's connection).
 # The checkpointer and the audit log each have their own connection, as in the CLI.
-def approval_graph(path, chat: ScriptChat, log: list | None = None):
+# `clock` (a one-item list) is the graph's now; a test moves it between turns.
+def approval_graph(path, chat: ScriptChat, log: list | None = None,
+                   clock: list[datetime] | None = None):
     log = [] if log is None else log
+    clock = [NOW] if clock is None else clock
     conn = open_db(path)
     tools = {"calendar": by_name(mock_calendar_tools(log, CALENDAR)),
              "productivity": by_name(mock_productivity_tools(log, TASKS)),
              "research": by_name(mock_research_tools(log))}
-    graph = leo_graph(chat, tools, CONFIG, now=lambda: NOW,
+    graph = leo_graph(chat, tools, CONFIG, now=lambda: clock[0],
                       checkpointer=open_checkpointer(open_db(path)),
-                      audit=audit_writer(conn, now=lambda: NOW))
+                      audit=audit_writer(conn, now=lambda: clock[0]))
     return graph, log, conn
+
+
+# Leo's graph with a clock the test moves; returns (graph, log, conn, clock).
+def clocked(tmp_path, chat):
+    clock = [NOW]
+    graph, log, conn = approval_graph(tmp_path / "leo.db", chat, clock=clock)
+    return graph, log, conn, clock
+
+
+# The outcomes of the audit rows, in order.
+def outcomes(conn) -> list[str]:
+    return [r["outcome"] for r in audit_rows(conn)]
 
 
 # Send one message on thread "t"; returns (reply text, tool calls this turn, LLM calls this turn).

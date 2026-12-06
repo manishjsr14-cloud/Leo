@@ -111,3 +111,8 @@ def test_waking_hours_and_hinglish_ratio_load_and_are_checked(tmp_path: Path):
     bad.write_text(text, encoding="utf-8")
     with pytest.raises(ValueError):
         load_config(bad)
+
+
+# How long a pending action waits for its answer (follow-up to M2.5).
+def test_approval_expiry_minutes():
+    assert load_config().approval.expiry_minutes == 10

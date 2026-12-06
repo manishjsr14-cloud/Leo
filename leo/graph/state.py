@@ -29,6 +29,7 @@ class LeoState(TypedDict, total=False):
     summary: str  # older turns of this thread, folded in by leo/graph/summary.py (M2.4)
     pending_action: dict | None  # what the next message may answer (M2.5, leo/graph/pending.py)
     approval_answered: bool  # the approval node answered this message itself (M2.5)
+    ended_action: dict | None  # a pending action this message ended unrun (pending_end.py)
 
 
 # The text of the user's latest message ("" when there is none).

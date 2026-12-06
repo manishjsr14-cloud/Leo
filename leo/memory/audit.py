@@ -1,9 +1,9 @@
 """The audit log of pending actions (M2.5, the user's rule).
 
-One append-only row per pending action that was approved, rejected or
-dropped (leo/graph/approval.py): its kind, the tool calls with their ids, the
-user's answer and the time. The table refuses UPDATE and DELETE (triggers in
-schema.sql). Written through its own connection to Leo's database (leo/memory/storage.py),
+One append-only row per pending action that was approved, rejected, dropped
+or expired (leo/graph/approval.py): its kind, the tool calls with their ids,
+the user's answer and the time. The table refuses UPDATE and DELETE (triggers
+in audit_schema.sql; an older table is rebuilt once, leo/memory/audit_upgrade.py). Written through its own connection to Leo's database (leo/memory/storage.py),
 guarded by the audit log's own lock (leo/memory/guarded.py).
 """
 

@@ -27,8 +27,12 @@
 # (leo/graph/pending.py, leo/graph/approval.py); needs_approval and
 # calendar_offer reworded: the clear reply asks the approval question, and the
 # offer names the event it would add.
+# Version 11 (follow-up: how a pending action ends, leo/graph/pending_end.py):
+# pending_expired and offer_expired for an answer after the expiry,
+# nothing_pending for a yes or no with nothing pending, and not_done_* (with
+# why_expired) for the line saying what a dropped or expired action did not do.
 name: replies
-version: 10
+version: 11
 en:
   create_event: "Done! Added '{title}' on {when}."
   move_event: "Done! Moved '{title}' to {when}."
@@ -73,6 +77,16 @@ en:
   choose_unanswered: "Nothing was deleted: tell me which one first."
   offer_rejected: "Okay, I won't add it."
   lookup_several_cancel: "More than one event matches: {events}. Which one should I cancel?"
+  pending_expired: "That request expired, so nothing was done and nothing was deleted."
+  offer_expired: "That offer expired, so nothing was done and nothing was added."
+  nothing_pending: "Nothing is waiting for an answer right now."
+  not_done_cancel: "{items} was not cancelled{why}."
+  not_done_cancel_many: "{items} were not cancelled{why}."
+  not_done_delete_tasks: "{items} was not deleted{why}."
+  not_done_delete_tasks_many: "{items} were not deleted{why}."
+  not_done_offer: "{items} was not added to your calendar{why}."
+  not_done_offer_many: "{items} were not added to your calendar{why}."
+  why_expired: " because the request expired"
 hinglish:
   create_event: "Ho gaya! '{title}' {when} calendar mein daal diya."
   move_event: "Ho gaya! '{title}' ko {when} pe shift kar diya."
@@ -117,3 +131,13 @@ hinglish:
   choose_unanswered: "Kuch delete nahi kiya: pehle batao kaunsa."
   offer_rejected: "Theek hai, calendar mein nahi daala."
   lookup_several_cancel: "Ek se zyada event mile: {events}. Kaunsa cancel karna hai?"
+  pending_expired: "Woh request expire ho gayi, isliye kuch nahi hua: kuch delete nahi kiya."
+  offer_expired: "Woh offer expire ho gaya, isliye kuch nahi hua: calendar mein kuch nahi daala."
+  nothing_pending: "Abhi kisi jawab ka intezaar nahi hai."
+  not_done_cancel: "{items} cancel nahi kiya{why}."
+  not_done_cancel_many: "{items} cancel nahi kiye{why}."
+  not_done_delete_tasks: "{items} delete nahi kiya{why}."
+  not_done_delete_tasks_many: "{items} delete nahi kiye{why}."
+  not_done_offer: "{items} calendar mein nahi daala{why}."
+  not_done_offer_many: "{items} calendar mein nahi daale{why}."
+  why_expired: ", kyunki request expire ho gayi"

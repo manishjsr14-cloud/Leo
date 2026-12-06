@@ -1,7 +1,8 @@
 """Open Leo's SQLite database and define the VectorStore interface (section 7).
 
 open_db opens one connection: WAL mode, a 5 s busy timeout, sqlite-vec loaded
-and all tables from schema.sql. One process writes, one connection per part
+and all tables from schema.sql and audit_schema.sql (an older audit_log is
+first copied to a backup and rebuilt, leo/memory/audit_upgrade.py). One process writes, one connection per part
 (leo/memory/storage.py): the checkpointer, the audit log, memory and the task
 tools each call open_db, and SQLite's file lock queues their writes. Nothing
 here enforces that, it is a rule (section 7).
@@ -21,6 +22,8 @@ from typing import Protocol, runtime_checkable
 
 import sqlite_vec
 
+from leo.memory.audit_upgrade import AUDIT_SCHEMA_PATH, upgrade_audit_log
+
 SCHEMA_PATH = Path(__file__).with_name("schema.sql")
 
 
@@ -37,6 +40,8 @@ def open_db(path: Path) -> sqlite3.Connection:
     conn.execute("PRAGMA busy_timeout=5000")
     _load_sqlite_vec(conn)
     conn.executescript(SCHEMA_PATH.read_text(encoding="utf-8"))
+    upgrade_audit_log(conn, path)  # an older audit_log: backup copy, then rebuild
+    conn.executescript(AUDIT_SCHEMA_PATH.read_text(encoding="utf-8"))
     return conn
 
 

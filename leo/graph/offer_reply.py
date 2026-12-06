@@ -12,17 +12,27 @@ Otherwise None, and the responder's model answers as before.
 M2.5: an offer with a clock time is also kept as the pending action
 (offer_event, leo/graph/pending.py); the user's yes adds exactly that event:
 the title is the event word ("meeting" -> "Meeting"), it starts at the shown
-time and lasts calendar.default_event_minutes. An offer with no clock time
+time and lasts calendar.default_event_minutes. Follow-up (the user's rule): the
+title also takes the content word right before the event word ("client
+meeting" -> "Client meeting"); a content word is one that can name an event
+(leo/language/event_names.py: not filler, a day, clock or "do" word) and is
+not in NOT_NAME ("Neha ke saath dinner" -> "Dinner", "ek shaadi" -> "Shaadi"). An offer with no clock time
 ("Mon 30 Nov, morning") is not kept (known limit).
 """
 
 from datetime import datetime, timedelta
 
 from leo.graph.state import LeoState, latest_user_text
+from leo.language.event_names import is_name_word
 from leo.language.event_offer import EVENT_WORDS, event_time, part_of_day
 from leo.language.memory_words import words_of
 from leo.language.say_time import say_clock, say_day
 from leo.llm.prompts import load_prompt
+
+# Words that pass is_name_word but never name an event (found in the scenario
+# messages: "saath meeting", "ek shaadi", "hai flight", "I'm meeting", ...).
+NOT_NAME = {"saath", "sath", "ek", "hai", "hain", "tum", "aap", "i'm", "i'll", "which", "koi",
+            "bhi", "aur", "and"}
 
 
 # "Sun 29 Nov", "Sun 29 Nov, 4:00 pm" or "Mon 30 Nov, morning" (part named in `templates`).
@@ -34,10 +44,15 @@ def offer_when(text: str, parsed, templates: dict) -> str:
     return f"{when}, {templates['part_' + part]}" if part else when
 
 
-# The event's title: the first event word of the message, capitalized ("Meeting").
+# The event's title: the first event word of the message, with the content
+# word right before it if there is one, capitalized ("Client meeting", "Meeting").
 def offer_title(text: str) -> str:
     words = [word.removesuffix("'s") for word in words_of(text)]
-    return next(word for word in words if word in EVENT_WORDS).capitalize()
+    i = next(i for i, word in enumerate(words) if word in EVENT_WORDS)
+    before = words[i - 1] if i > 0 else ""
+    if before and is_name_word(before) and before not in NOT_NAME:
+        return f"{before} {words[i]}".capitalize()
+    return words[i].capitalize()
 
 
 # The parser's reading of a statement that names a coming event, or None.

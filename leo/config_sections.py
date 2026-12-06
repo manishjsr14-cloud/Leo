@@ -1,4 +1,4 @@
-"""Config sections for the server, graph, conversation, storage, embedder, agents and tracing.
+"""Config sections for the server, graph, conversation, approval, storage, embedder, agents and tracing.
 
 Loaded by leo/config.py; relative paths start at the project folder.
 """
@@ -41,6 +41,12 @@ class ConversationConfig(Strict):
         if self.keep_messages >= self.summarize_after:
             raise ValueError("keep_messages must be smaller than summarize_after")
         return self
+
+
+class ApprovalConfig(Strict):
+    """How long a pending action waits for its answer (follow-up to M2.5)."""
+
+    expiry_minutes: int = Field(ge=1)  # an answer after this runs nothing
 
 
 class StorageConfig(Strict):

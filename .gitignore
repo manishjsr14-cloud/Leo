@@ -13,6 +13,8 @@ leo_data/
 *.db
 *.db-wal
 *.db-shm
+# audit table upgrade backups (leo/memory/audit_upgrade.py), wherever db_path points
+*.db.bak-*
 
 # ML data and model weights (model cards in models/ are still tracked)
 datasets/

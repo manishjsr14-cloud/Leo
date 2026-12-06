@@ -17,6 +17,7 @@ from leo.config_base import Strict
 from leo.config_llm import DesktopLLM, FallbackLLM, LLMConfig, PrimaryLLM
 from leo.config_sections import (
     AgentConfig,
+    ApprovalConfig,
     ConversationConfig,
     EmbedderConfig,
     GraphConfig,
@@ -33,6 +34,7 @@ __all__ = [
     "ENV_PATH",
     "PROJECT_ROOT",
     "AgentConfig",
+    "ApprovalConfig",
     "CalendarConfig",
     "ConversationConfig",
     "DesktopLLM",
@@ -66,6 +68,7 @@ class LeoConfig(Strict):
     server: ServerConfig
     graph: GraphConfig
     conversation: ConversationConfig
+    approval: ApprovalConfig
     storage: StorageConfig
     embedder: EmbedderConfig
     memory: MemoryConfig
