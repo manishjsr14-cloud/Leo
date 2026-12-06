@@ -5,7 +5,8 @@ The graph is the CLI's graph (evals/eval_graph.py) with the Radicale
 calendar tools on the throwaway server and every other tool a mock; the
 checkpoints and the audit log are in the check's temporary database; memory
 is on. Before and after each turn the server is read by the check's own
-CalDAV client (evals/radicale_seed.py), never through Leo's code.
+CalDAV client (evals/radicale_seed.py), never through Leo's code, and its
+.ics files are read straight from the data folder for the report's cross-check.
 """
 
 from datetime import datetime
@@ -13,7 +14,7 @@ from pathlib import Path
 
 from evals.eval_graph import mock_graph
 from evals.m2_3b_check_turns import mock_data
-from evals.radicale_seed import stored
+from evals.radicale_seed import stored, stored_files
 from evals.radicale_server import TEST_PASSWORD, TEST_USER, Server, answers
 from leo import cli
 from leo.llm.gateway import LLMUnavailable
@@ -41,6 +42,7 @@ def server_state(server: Server) -> dict | None:
 # Run one message on the thread and record what happened.
 def run_text(graph, chat, log: list, runs: list, server: Server, thread: str, text: str) -> dict:
     before_state, before = server_state(server), (len(log), len(runs), len(chat.calls))
+    files_before = stored_files(server)
     try:
         reply = str(cli.run_turn(graph, [], text, False, thread_id=thread)[0].content)
     except LLMUnavailable as error:
@@ -49,6 +51,7 @@ def run_text(graph, chat, log: list, runs: list, server: Server, thread: str, te
               "tool_log": [c.model_dump(mode="json") for c in log[before[0]:]],
               "agents": [name for name, _ in runs[before[1]:]],
               "llm_calls": len(chat.calls) - before[2],
-              "before": before_state, "after": server_state(server)}
+              "before": before_state, "after": server_state(server),
+              "files_before": files_before, "files_after": stored_files(server)}
     print(f"{thread}: {text!r} -> {[c['tool'] for c in record['tool_log']]}", flush=True)
     return record

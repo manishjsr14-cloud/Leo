@@ -5,6 +5,9 @@ Leo: this file uses caldav and icalendar directly and none of Leo's
 calendar code. seed() empties the calendar and writes the set's events
 (a weekly RRULE and an all-day DATE where the set says so); stored() reads
 every object as it is stored (no expansion) as {uid: iCalendar text}.
+stored_files() reads the same calendar straight from the .ics files in the
+throwaway server's data folder (no HTTP at all), for the report's
+cross-check of every "server shows" result (the user's request).
 """
 
 from contextlib import contextmanager
@@ -79,3 +82,14 @@ def event_fields(text: str) -> tuple[str, object, object, bool]:
     event = next(iter(Calendar.from_ical(text).walk("VEVENT")))
     return (str(event.get("summary")), event.decoded("dtstart"), event.decoded("dtend"),
             event.get("rrule") is not None)
+
+
+# The calendar's .ics files in the server's data folder, as {uid: iCalendar text}.
+def stored_files(server: Server) -> dict[str, str]:
+    folder = server.folder / "collections" / "collection-root" / TEST_USER / "leo"
+    out = {}
+    for path in sorted(folder.glob("*.ics")):
+        text = path.read_text(encoding="utf-8")
+        uid = str(next(iter(Calendar.from_ical(text).walk("VEVENT"))).get("uid"))
+        out[uid] = text
+    return out

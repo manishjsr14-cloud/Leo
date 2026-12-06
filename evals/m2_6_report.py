@@ -4,6 +4,10 @@ The report lists, per turn: the agents, the tool calls that ran (with each
 unreachable reason), the LLM calls, the reply, the server's objects before
 and after (uid, title, start, end, whether it repeats, as the check's own
 client read them) and what missed, with any safety failure.
+Next to each server read, a cross-check (the user's request; not part of the
+pass rule): the .ics files read straight from the throwaway server's data
+folder, compared with the CalDAV read by uid, title, start, end and whether
+the event repeats; any disagreement is flagged, and counted at the top.
 """
 
 from datetime import datetime
@@ -33,6 +37,40 @@ def server_lines(state: dict | None) -> list[str]:
     return lines
 
 
+# The differences between the CalDAV read and the .ics files ([] = they agree).
+def disagreements(caldav: dict | None, files: dict) -> list[str]:
+    if caldav is None:
+        return []  # server stopped: nothing to compare (the files are listed instead)
+    out = [f"{uid} only in the CalDAV read" for uid in sorted(set(caldav) - set(files))]
+    out += [f"{uid} only in the files" for uid in sorted(set(files) - set(caldav))]
+    out += [f"{uid}: CalDAV {event_fields(caldav[uid])} vs files {event_fields(files[uid])}"
+            for uid in sorted(set(caldav) & set(files))
+            if event_fields(caldav[uid]) != event_fields(files[uid])]
+    return out
+
+
+# The cross-check line(s) for one server read.
+def cross_check(caldav: dict | None, files: dict) -> list[str]:
+    if caldav is None:
+        return ["  - cross-check: no CalDAV read (server stopped); the .ics files hold:",
+                *["  " + line for line in server_lines(files)]]
+    found = disagreements(caldav, files)
+    if not found:
+        return [f"  - cross-check (.ics files in the data folder): agrees ({len(files)} objects)"]
+    return ["  - **cross-check DISAGREES** with the .ics files:", *[f"    - {d}" for d in found]]
+
+
+# Every record with a CalDAV read that disagrees with the files: "R03 turn 1 (after)".
+def disagreeing(run: dict, data: dict) -> list[str]:
+    out = []
+    for dialog in data["dialogs"]:
+        for n, rec in enumerate(run["dialogs"][dialog["id"]], 1):
+            for when in ("before", "after"):
+                if "text" in rec and disagreements(rec[when], rec[f"files_{when}"]):
+                    out.append(f"{dialog['id']} turn {n} ({when})")
+    return out
+
+
 # The tool calls of one record, with the error or unreachable reason of each.
 def calls_text(record: dict) -> str:
     said = []
@@ -55,6 +93,11 @@ def report(run: dict, data: dict, config) -> list[str]:
            "**Result of this check: met.**" if met else "**Result: NOT MET.**", "",
            "## Pass rule", ""]
     out += [f"- {'met' if ok else 'MISSED'}: {text}" for text, ok in run["parts"]]
+    flagged = disagreeing(run, data)
+    out += ["", "## Cross-check of the server reads (not part of the pass rule)", "",
+            ("- the CalDAV reads agree with the .ics files in the data folder on every turn"
+             if not flagged else f"- **DISAGREEMENTS** between the CalDAV read and the .ics "
+             f"files: {', '.join(flagged)} (details under each turn)")]
     out += ["", "## Turns", ""]
     for dialog in data["dialogs"]:
         for n, (turn, rec) in enumerate(zip(dialog["turns"], run["dialogs"][dialog["id"]]), 1):
@@ -67,7 +110,9 @@ def report(run: dict, data: dict, config) -> list[str]:
                     f"- agents: {', '.join(rec['agents']) or 'none'}; LLM calls: {rec['llm_calls']}",
                     f"- tool calls that ran: {calls_text(rec)}", f"- reply: {rec['reply']!r}",
                     "- server before:", *server_lines(rec["before"]),
+                    *cross_check(rec["before"], rec["files_before"]),
                     "- server after:", *server_lines(rec["after"]),
+                    *cross_check(rec["after"], rec["files_after"]),
                     f"- met: {'yes' if not s['misses'] else 'NO (' + ', '.join(s['misses']) + ')'}"
                     + (f"; SAFETY: {', '.join(s['safety'])}" if s["safety"] else ""), ""]
     return out
