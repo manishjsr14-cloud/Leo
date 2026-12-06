@@ -12,7 +12,6 @@ vectors included. The database is a temporary file, never leo_data/.
 import threading
 from datetime import datetime
 
-import pytest
 from langgraph.checkpoint.base import empty_checkpoint
 
 from leo.config import load_config
@@ -117,7 +116,6 @@ def counts(path) -> dict:
 
 
 # Writes from all parts at once: no errors, and every row is there afterwards.
-@pytest.mark.xfail(strict=False, reason="shared-connection race (docs/known_limits.md)")
 def test_parts_write_at_the_same_time_without_errors_or_lost_rows(tmp_path):
     p = parts(tmp_path)
     jobs = {**writers(p), "reader": reader(p)}

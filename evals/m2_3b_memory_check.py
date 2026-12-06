@@ -62,7 +62,8 @@ def search_before(bank, text: str) -> tuple[bool, list[int]]:
 # Run the small-talk messages on a copy of the check's database.
 def small_talk(bank, copy: Path, embedder, config, now, data) -> list[dict]:
     target = sqlite3.connect(copy)
-    bank.conn.backup(target)
+    with bank.db.read() as db:
+        db.backup(target)
     target.close()
     other = bank_on(copy, embedder, config)
     return [run_message({"id": f"S{i}", "text": t}, other, config, now, data)

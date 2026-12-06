@@ -117,7 +117,8 @@ def test_cue_replaces_the_picked_memory(tmp_path):
     assert "1. I eat non-veg food." in chat.calls[2]["messages"][0]["content"]
     assert [r["text"] for r in all_memories(bank)] == [
         "My car is red.", "I don't eat non-veg anymore."]
-    old = bank.conn.execute("SELECT active, replaced_by FROM memories WHERE id = 1").fetchone()
+    with bank.db.read() as db:
+        old = db.execute("SELECT active, replaced_by FROM memories WHERE id = 1").fetchone()
     assert (old["active"], old["replaced_by"]) == (0, 3)
 
 

@@ -20,7 +20,9 @@ def test_each_part_has_its_own_connection_with_wal_busy_timeout_and_sqlite_vec(
     config = load_config()
     parts = storage.open_storage(tmp_path / "leo.db", None, config.memory, 4)
     assert len(opened) == 4 and len({id(c) for c in opened}) == 4
-    assert parts["checkpointer"].conn in opened and parts["bank"].conn in opened
+    assert parts["checkpointer"].conn in opened
+    with parts["bank"].db.read() as bank_conn:
+        assert bank_conn in opened
     for conn in opened:
         assert conn.execute("PRAGMA database_list").fetchone()[2] == str(tmp_path / "leo.db")
         assert conn.execute("PRAGMA journal_mode").fetchone()[0] == "wal"

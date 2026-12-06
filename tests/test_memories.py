@@ -22,7 +22,8 @@ STOPPED = "I don't eat non-veg anymore."
 
 # The vec_memories row count.
 def vector_count(bank) -> int:
-    return bank.conn.execute("SELECT count(*) FROM vec_memories").fetchone()[0]
+    with bank.db.read() as db:
+        return db.execute("SELECT count(*) FROM vec_memories").fetchone()[0]
 
 
 # M2.3b: a fact on the same subject is ADDED unless the caller names what it
@@ -46,7 +47,8 @@ def test_replaces_makes_the_old_fact_history(tmp_path):
     first_id, _ = save_memory(bank, "diet", EATS, "en", NOW)
     second_id, replaced = save_memory(bank, "diet", STOPPED, "en", NOW, replaces=[first_id])
     assert replaced == [first_id]
-    old = bank.conn.execute("SELECT * FROM memories WHERE id = ?", (first_id,)).fetchone()
+    with bank.db.read() as db:
+        old = db.execute("SELECT * FROM memories WHERE id = ?", (first_id,)).fetchone()
     assert (old["text"], old["active"], old["replaced_by"]) == (EATS, 0, second_id)
     assert [(r["subject"], r["text"]) for r in all_memories(bank)] == [("diet", STOPPED)]
     assert vector_count(bank) == 1
@@ -106,9 +108,9 @@ def test_bad_subject_or_empty_text_is_refused(tmp_path):
 # Only the user's own statements are memories: the table refuses any other source.
 def test_table_accepts_only_user_source(tmp_path):
     bank = make_bank(tmp_path)
-    with pytest.raises(sqlite3.IntegrityError):
-        bank.conn.execute("INSERT INTO memories (subject, text, language, source, created_at,"
-                          " updated_at) VALUES ('diet', 'x', 'en', 'web', 'a', 'a')")
+    with pytest.raises(sqlite3.IntegrityError), bank.db.write() as db:
+        db.execute("INSERT INTO memories (subject, text, language, source, created_at,"
+                   " updated_at) VALUES ('diet', 'x', 'en', 'web', 'a', 'a')")
 
 
 # An empty memory table gives no results.
@@ -125,3 +127,12 @@ def test_top_hints_takes_the_nearest_without_threshold(tmp_path):
     assert [m.id for m in top_hints(found, cfg)] == [0, 1, 2]
     assert [m.id for m in top_hints([Memory(9, "s", "t", 0.1)], cfg)] == [9]
     assert top_hints([], cfg) == []
+
+
+# A memory and its vector are saved in one transaction: when the vector cannot
+# be stored (wrong size here), the memory row is not kept either.
+def test_memory_without_its_vector_is_not_kept(tmp_path):
+    bank = make_bank(tmp_path, {"diet: I eat no meat.": [1.0, 0.0, 0.0]})
+    with pytest.raises(ValueError):
+        save_memory(bank, "diet", "I eat no meat.", "en", NOW)
+    assert all_memories(bank) == [] and vector_count(bank) == 0

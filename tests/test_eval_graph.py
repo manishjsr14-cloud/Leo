@@ -12,6 +12,7 @@ from evals.m2_3b_check_turns import memory_graph, mock_data
 from evals.m2_4_child import restart_graph
 from evals.m2_5_approval_check import dialog_graph
 from leo.config import load_config
+from leo.memory.guarded import guarded
 from leo.memory.store import open_db
 
 NOW = datetime.fromisoformat("2026-11-30T09:00:00+05:30")
@@ -31,7 +32,7 @@ def test_mock_graph_has_the_approval_node():
 
 def test_each_check_builds_through_mock_graph(tmp_path, monkeypatch):
     conn = open_db(tmp_path / "check.db")
-    bank = SimpleNamespace(conn=conn)
+    bank = SimpleNamespace(db=guarded(conn))
     graph, _ = memory_graph(bank, CONFIG, NOW, lambda *a, **k: None, mock_data(), [])
     assert "approval" in nodes(graph)
     graph = restart_graph(tmp_path / "restart.db", "summary", CONFIG, NOW,

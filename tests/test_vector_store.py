@@ -81,7 +81,7 @@ def test_vectors_survive_reopen(tmp_path):
     stored = _vectors(10, rng)
     store = _store(tmp_path)
     store.add(list(range(1, 11)), stored)
-    store.conn.close()
+    store.db.close()
     again = _store(tmp_path)
     assert again.search(stored[3], 1)[0][0] == 4
 
@@ -94,7 +94,8 @@ def test_wrong_dimension_is_refused(tmp_path):
         store.add([1, 2], [[0.1] * DIM, [0.1] * (DIM - 1)])
     with pytest.raises(ValueError):
         store.search([0.1] * (DIM + 1), 1)
-    assert store.conn.execute("SELECT count(*) FROM vec_test").fetchone()[0] == 0
+    with store.db.read() as db:
+        assert db.execute("SELECT count(*) FROM vec_test").fetchone()[0] == 0
 
 
 # Table names that are not plain vec_ names are refused before any SQL runs.

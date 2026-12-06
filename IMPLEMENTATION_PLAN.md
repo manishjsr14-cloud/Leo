@@ -307,7 +307,7 @@ Results (laptop, plugged in, 0f94ac7):
 
 **Note for M2.7 (from the M2.3c follow-up, the user's):** the M2.7 reminders check set must include "Check-in ka reminder 1 baje set karo": with no reminder tool it started a 30-minute timer (`docs/known_limits.md`).
 
-**Note for M2.7 and M3 (from M2.1, changed in the shared-connection follow-up):** one process writes, one connection per part, WAL plus busy timeout. The reminder scheduler (M2.7) gets its own connection too, from `open_db`, and so does any part the API (M3) adds; no part shares a connection with another, and no shared writer lock.
+**Note for M2.7 and M3 (from M2.1, changed in the shared-connection follow-up):** one process writes, one connection per part, WAL plus busy timeout. The reminder scheduler (M2.7) gets its own connection too, from `open_db`, guarded by its own lock (`leo/memory/guarded.py`), and so does any part the API (M3) adds; no part shares a connection or a lock with another.
 
 **M2 exit check:** the Hinglish example in §15.4 works end to end with the real calendar, and the reminder is delivered on the laptop and the phone.
 

@@ -30,6 +30,7 @@ def test_rows_cannot_be_changed_or_deleted(tmp_path):
     for sql in ("UPDATE audit_log SET outcome = 'rejected'", "DELETE FROM audit_log"):
         with pytest.raises(sqlite3.DatabaseError, match="append-only"):
             conn.execute(sql)
+    conn.rollback()  # end the raw attempts' open transaction before the writer's own
     with pytest.raises(sqlite3.IntegrityError):
         audit_writer(conn)({**ROW, "outcome": "maybe"})
     conn.close()

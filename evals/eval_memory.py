@@ -37,4 +37,5 @@ def memory_copy(source: str, stem: Path, config):
 def memory_count(bank) -> int | None:
     if bank is None:
         return None
-    return bank.conn.execute("SELECT count(*) FROM memories").fetchone()[0]
+    with bank.db.read() as db:
+        return db.execute("SELECT count(*) FROM memories").fetchone()[0]

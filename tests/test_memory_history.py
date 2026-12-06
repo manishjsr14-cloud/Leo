@@ -38,7 +38,8 @@ def test_sister_case_name_is_recoverable(tmp_path):
     assert restored == name_id
     assert sorted(active(bank)) == [("sister_birthday", BIRTHDAY), ("sister_name", NAME)]
     assert found_texts(bank) == {NAME, BIRTHDAY}
-    assert bank.conn.execute("SELECT count(*) FROM vec_memories").fetchone()[0] == 2
+    with bank.db.read() as db:
+        assert db.execute("SELECT count(*) FROM vec_memories").fetchone()[0] == 2
 
 
 # Undo without a new subject: the old fact is back, the replacing one is inactive

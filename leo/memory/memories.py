@@ -16,6 +16,9 @@ M2.3 fix round: the passage embedded is "<subject in words>: <fact>", e.g.
 "brother birthday: My brother's birthday is on 5 June.", so a question in
 Hinglish or with another word also meets the subject's English words. The
 stored text stays the user's own words.
+Shared-connection follow-up: the bank reaches its connection only through its
+own lock (leo/memory/guarded.py), and a memory and its vector are saved in one
+transaction, so a memory is never left without its vector.
 """
 
 import re
@@ -25,6 +28,7 @@ from dataclasses import dataclass
 from datetime import datetime
 
 from leo.config import MemoryConfig
+from leo.memory.guarded import Guarded, guarded
 from leo.memory.sqlite_vec import SqliteVecStore
 from leo.memory.store import VectorStore
 
@@ -34,9 +38,9 @@ SUBJECT = re.compile(r"^[a-z][a-z0-9_]{1,40}$")
 
 @dataclass
 class MemoryBank:
-    """Everything memory code needs: the database, its vectors, the embedder, settings."""
+    """Everything memory code needs: the guarded database, its vectors, the embedder, settings."""
 
-    conn: sqlite3.Connection
+    db: Guarded
     vectors: VectorStore
     embedder: object  # leo.ml.embedder.Embedder, or a fake in tests
     cfg: MemoryConfig
@@ -52,9 +56,12 @@ class Memory:
     similarity: float
 
 
-# Open the memory bank on a connection from open_db (creates vec_memories if needed).
-def open_bank(conn: sqlite3.Connection, embedder, cfg: MemoryConfig, dim: int) -> MemoryBank:
-    return MemoryBank(conn, SqliteVecStore(conn, TABLE, dim), embedder, cfg)
+# Open the memory bank on its own connection from open_db, guarded by the bank's
+# own lock (creates vec_memories if needed).
+def open_bank(conn: sqlite3.Connection | Guarded, embedder, cfg: MemoryConfig,
+              dim: int) -> MemoryBank:
+    db = guarded(conn)
+    return MemoryBank(db, SqliteVecStore(db, TABLE, dim), embedder, cfg)
 
 
 # A subject key in plain form: lower case, spaces and dashes as "_".
@@ -69,48 +76,49 @@ def passage_text(subject: str, text: str) -> str:
     return f"{subject.replace('_', ' ')}: {text.strip()}"
 
 
-# Embed a memory's passage text and store its vector under its id.
-def add_vector(bank: MemoryBank, memory_id: int, subject: str, text: str) -> None:
-    vector = bank.embedder.embed_passages([passage_text(subject, text)])[0]
-    bank.vectors.add([memory_id], [vector])
+# Embed a memory's passage text (outside any lock: it is the slow part).
+def memory_vector(bank: MemoryBank, subject: str, text: str) -> list[float]:
+    return bank.embedder.embed_passages([passage_text(subject, text)])[0]
 
 
 # Save one fact under its subject and set the active memories in `replaces`
-# inactive, pointing at the new one (only their vectors are removed). Returns
-# (new memory id, ids actually replaced).
+# inactive, pointing at the new one (only their vectors are removed), all in
+# one transaction with the new vector. Returns (new memory id, ids actually replaced).
 def save_memory(bank: MemoryBank, subject: str, text: str, language: str,
                 now: datetime, replaces: Sequence[int] = ()) -> tuple[int, list[int]]:
     key = clean_subject(subject)
     if key is None or not text.strip():
         raise ValueError(f"bad memory: subject={subject!r}")
     stamp = now.isoformat(timespec="seconds")
-    old = [int(r["id"]) for r in bank.conn.execute(
-        f"SELECT id FROM memories WHERE active = 1 AND id IN ({','.join('?' * len(replaces))})",
-        list(replaces)).fetchall()] if replaces else []
-    with bank.conn:
-        cur = bank.conn.execute(
+    vector = memory_vector(bank, key, text)
+    with bank.db.write() as db:
+        old = [int(r["id"]) for r in db.execute(
+            f"SELECT id FROM memories WHERE active = 1 AND id IN ({','.join('?' * len(replaces))})",
+            list(replaces)).fetchall()] if replaces else []
+        cur = db.execute(
             "INSERT INTO memories (subject, text, language, source, created_at, updated_at)"
             " VALUES (?, ?, ?, 'user', ?, ?)", (key, text.strip(), language, stamp, stamp))
         memory_id = int(cur.lastrowid)
         for old_id in old:
-            bank.conn.execute("UPDATE memories SET active = 0, replaced_by = ?, updated_at = ?"
-                              " WHERE id = ?", (memory_id, stamp, old_id))
-    if old:
-        bank.vectors.delete(old)
-    add_vector(bank, memory_id, key, text)
+            db.execute("UPDATE memories SET active = 0, replaced_by = ?, updated_at = ?"
+                       " WHERE id = ?", (memory_id, stamp, old_id))
+        if old:
+            bank.vectors.delete(old)
+        bank.vectors.add([memory_id], [vector])
     return memory_id, old
 
 
 # The k memories nearest to a message vector, nearest first, with similarity.
 def search_memories(bank: MemoryBank, vector: Sequence[float], k: int) -> list[Memory]:
-    if bank.conn.execute("SELECT 1 FROM memories WHERE active = 1 LIMIT 1").fetchone() is None:
-        return []
     found = []
-    for memory_id, distance in bank.vectors.search(vector, k):
-        row = bank.conn.execute("SELECT subject, text FROM memories WHERE id = ? AND active = 1",
-                                (memory_id,)).fetchone()
-        if row is not None:
-            found.append(Memory(memory_id, row["subject"], row["text"], 1.0 - distance))
+    with bank.db.read() as db:
+        if db.execute("SELECT 1 FROM memories WHERE active = 1 LIMIT 1").fetchone() is None:
+            return []
+        for memory_id, distance in bank.vectors.search(vector, k):
+            row = db.execute("SELECT subject, text FROM memories WHERE id = ? AND active = 1",
+                             (memory_id,)).fetchone()
+            if row is not None:
+                found.append(Memory(memory_id, row["subject"], row["text"], 1.0 - distance))
     return found
 
 
@@ -121,4 +129,5 @@ def top_hints(found: list[Memory], cfg: MemoryConfig) -> list[Memory]:
 
 # All active memories, oldest first (for checks and, later, "what do you know about me?").
 def all_memories(bank: MemoryBank) -> list[sqlite3.Row]:
-    return bank.conn.execute("SELECT * FROM memories WHERE active = 1 ORDER BY id").fetchall()
+    with bank.db.read() as db:
+        return db.execute("SELECT * FROM memories WHERE active = 1 ORDER BY id").fetchall()

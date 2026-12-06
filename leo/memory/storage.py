@@ -2,12 +2,14 @@
 
 open_storage gives the checkpointer, the audit writer, the memory bank and the
 real task and note tools, all on the one SQLite file at `path`. One process
-writes, one connection per part: each part opens its own connection with
-open_db (WAL mode, 5 s busy timeout, sqlite-vec loaded), so each has its own
-transactions and SQLite's file lock queues the writers. No Leo lock is needed.
+writes, one connection per part, each guarded by its own lock: each part opens
+its own connection with open_db (WAL mode, 5 s busy timeout, sqlite-vec
+loaded), so each has its own transactions and SQLite's file lock queues the
+writers; inside a part, its own lock (leo/memory/guarded.py; for the
+checkpointer the SqliteSaver's lock) keeps its connection to one thread at a
+time for a whole transaction. No part borrows another part's lock.
 The checkpointer is written from LangGraph's background threads while the next
-node writes on the main thread; the SqliteSaver's own lock keeps its
-connection to one thread at a time.
+node writes on the main thread.
 tests/test_storage_concurrency.py writes through these parts at the same time.
 """
 

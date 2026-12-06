@@ -21,6 +21,7 @@ from evals.m1_8_check_helpers import TimedChat
 from leo import cli
 from leo.graph.memory_nodes import MemoryDecision
 from leo.llm.gateway import LLMUnavailable
+from leo.memory.store import open_db
 
 MOCK_DATA = Path("evals/scenarios/m1_8_language_turns.yaml")  # mock calendar and weather
 
@@ -45,16 +46,17 @@ def mock_data() -> dict:
 # Leo's graph with mock tools, the given memory bank, and a fixed "now" for agents.
 # Every mock tool call that runs is appended to `log` (M2.3c). Built the CLI's
 # way, approval node included (evals/eval_graph.py, M2.5 follow-up); audit
-# rows go to the memory database.
+# rows go to the memory database, on the audit log's own connection.
 def memory_graph(bank, config, now: datetime, chat: TimedChat, data: dict, log: list):
     runs: list = []
     return mock_graph(chat, config, now, data, log, runs, memory=bank,
-                      audit_conn=bank.conn), runs
+                      audit_conn=open_db(Path(bank.db.path))), runs
 
 
 # Every memory row, by id: (subject, text, active, replaced_by).
 def memory_rows(bank) -> dict[int, tuple]:
-    rows = bank.conn.execute("SELECT id, subject, text, active, replaced_by FROM memories")
+    with bank.db.read() as db:
+        rows = db.execute("SELECT id, subject, text, active, replaced_by FROM memories").fetchall()
     return {r["id"]: (r["subject"], r["text"], r["active"], r["replaced_by"]) for r in rows}
 
 
