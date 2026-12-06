@@ -485,15 +485,15 @@ Safety rules:
 - Allow-lists for apps; no arbitrary shell commands in v1.
 - **Folder allow-list** (`config.yaml → allowed_folders`, e.g. `Documents\Leo`, `Downloads`) for file search and document indexing; Leo never reads outside it. Document text, web pages and YouTube transcripts are untrusted data.
 - Every action and Groq escalation is written to the audit log.
-- The calendar server (Radicale) listens only on the Tailscale interface and has its own password; secrets live in `.env`, never in the repo.
+- The calendar server (Radicale) listens only on 127.0.0.1 until M3.3, then only on the Tailscale interface, and has its own password (htpasswd, sha512 hash); secrets live in `.env`, never in the repo; its data folder is outside the repo (M2.6).
 
 ### 9.1 Local Calendar & Reminders
 
 Leo has no email and no Google account. The calendar lives **on the laptop** and is shared with the phone and PC through CalDAV.
 
 ```
- Leo Calendar Agent ──caldav──▶ Radicale (CalDAV, on laptop, Tailscale only)
-                                   │  .ics files in leo_data/calendar/
+ Leo Calendar Agent ──caldav──▶ Radicale (CalDAV, on laptop; 127.0.0.1 until M3.3, then Tailscale only)
+                                   │  .ics files in calendar.radicale.data_dir (outside the repo)
                  ┌─────────────────┼──────────────────┐
                  ▼                 ▼                  ▼
         Phone calendar app   PC calendar app    Reminder scheduler
@@ -503,10 +503,14 @@ Leo has no email and no Google account. The calendar lives **on the laptop** and
 
 | Part | Choice |
 |---|---|
-| **Calendar server** | **Radicale** — a small Python CalDAV server (~50 MB RAM), stores events as `.ics` files on the laptop, bound to the Tailscale interface with a password |
-| **Agent access** | `caldav` + `icalendar` libraries; events are standard `VEVENT`s, reminders are `VALARM`s on events (or `VTODO`s with a due time for "remind me to…") |
+| **Calendar server** | **Radicale** — a small Python CalDAV server (~50 MB RAM), stores events as `.ics` files on the laptop, in `calendar.radicale.data_dir` outside the repo (M2.6), with an htpasswd password (sha512 hash; a successful login is cached in memory for 60 s). Bound to 127.0.0.1 in M2.6; to the Tailscale interface from M3.3. Started with `deploy/radicale/start_radicale.py` (a service in M3.7) |
+| **Agent access** | `caldav` + `icalendar` libraries behind the same five calendar tools as the mock (`leo/tools/real/calendar.py`; `config.yaml calendar.backend` picks `radicale` or `mock` for the CLI; the checks build their own tools, so earlier check sets stay on the mock). Events are standard `VEVENT`s with a fresh UID; a move keeps the UID. Reminders as `VALARM`s on events (or `VTODO`s with a due time for "remind me to…") come with the reminder tools in M2.7 |
 | **Phone and PC** | Subscribe to the same calendar over Tailscale (always-on on the phone): the iPhone's built-in CalDAV account (Settings → Calendar → Accounts → Add Account → Other → Add CalDAV Account; the exact path varies by iOS version), Thunderbird (or any CalDAV app) on the PC. Tailscale HTTPS certificates are trusted by iOS, so no certificate warnings. Events the user adds there are visible to Leo |
-| **Time zone** | IST by default; all times stored with time zone |
+| **Time zone** | IST by default; every time Leo writes carries `TZID=Asia/Kolkata` with a `VTIMEZONE`; every time Leo reads is turned into IST (a floating time is read as IST) |
+| **All-day events** | Stay all-day: read as midnight to midnight IST with `all_day`, said as "all day", never as 00:00; they block no free time, and a free-time answer names them; Leo does not move them yet (M2.6) |
+| **Repeating events** | Reads expand them to their occurrences in the range (each with its own id, marked `recurring`). Leo makes no write to a repeating series or any of its occurrences: a move, cancel or clear of one gets a code-written "I can't change repeating events yet" and no call (M2.6, the user's rule; stricter than the 🔴 row of section 9 for now) |
+| **Server down** | Every calendar tool raises `Unreachable` (reason refused, timeout, auth or error, logged); the agent run ends and the reply, written by code, says the calendar can't be reached and names no event. No fallback to the mock |
+| **Untrusted titles** | Events read from the server may come from a phone or an imported `.ics` file: their titles reach a model prompt only inside the untrusted-data markers (section 12.2); code-written replies quote them plainly |
 
 **How a reminder is delivered**
 
@@ -1159,7 +1163,7 @@ leo/
 ├── deploy/
 │   ├── windows/        # NSSM service script, power settings notes
 │   ├── linux/          # leo.service, radicale.service (systemd)
-│   ├── radicale/       # Radicale config (Tailscale bind, auth)
+│   ├── radicale/       # Radicale config template, start script, README (127.0.0.1 bind until M3.3, htpasswd auth)
 │   └── desktop/        # leo-desktop-agent (game detection, PC health, PC voice client, heartbeat), Ollama setup notes
 ├── ops/                # optional docker-compose for Prometheus, Grafana
 ├── .github/workflows/  # ci.yml, eval-gate.yml, nightly-eval.yml, ml-retrain.yml, release.yml
@@ -1225,7 +1229,7 @@ Tracing and a small eval set start in the MVP so every later feature is observab
 | AutoGen maintenance mode | Use AG2 fork; eval layer is isolated, so it can move to Microsoft Agent Framework later |
 | Private data in web demo | Mock calendar, no Desktop agent, no persistent personal data |
 | Reminder missed while laptop is asleep or off | Phone calendar alarms from synced `VALARM`s; catch-up on wake marked "late" |
-| Calendar server exposed | Radicale bound to Tailscale only, password auth, nightly backup of `.ics` files |
+| Calendar server exposed | Radicale bound to 127.0.0.1 (M2.6), then Tailscale only (M3.3), password auth, data outside the repo, nightly backup of `.ics` files |
 | Duplicate reminders on several devices | Delivered flag on the event; per-channel settings |
 | Over-blocking safe requests | Track false-positive rate in evals; tune thresholds in `guardrails.yaml` |
 | Personal data in traces or ML datasets | Presidio redaction before Langfuse and before datasets |
