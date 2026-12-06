@@ -3,7 +3,7 @@
 One append-only row per pending action that was approved, rejected or
 dropped (leo/graph/approval.py): its kind, the tool calls with their ids, the
 user's answer and the time. The table refuses UPDATE and DELETE (triggers in
-schema.sql). Written through Leo's one database connection.
+schema.sql). Written through its own connection to Leo's database (leo/memory/storage.py).
 """
 
 import json

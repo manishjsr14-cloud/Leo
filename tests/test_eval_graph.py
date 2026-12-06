@@ -38,7 +38,7 @@ def test_each_check_builds_through_mock_graph(tmp_path, monkeypatch):
                           lambda *a, **k: None, [], [])
     assert "approval" in nodes(graph) and "summarize" in nodes(graph)
     data = {**mock_data(), "mock_tasks": [{"id": 1, "title": "Buy milk", "done": False}]}
-    graph, _, _ = dialog_graph(conn, bank, CONFIG, data, NOW, lambda *a, **k: None)
+    graph, _, _ = dialog_graph(tmp_path / "check.db", conn, bank, CONFIG, data, NOW, lambda *a, **k: None)
     assert "approval" in nodes(graph)
     conn.close()
 

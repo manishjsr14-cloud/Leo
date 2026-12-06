@@ -1,8 +1,9 @@
 """LangGraph checkpoints in Leo's one database (M2.4, architecture sections 4.6 and 7).
 
-The SqliteSaver writes through the same connection open_db returns, so the
-checkpoint tables (`checkpoints`, `writes`) sit in the one SQLite file next to
-`memories` and there is still one writer. Each conversation is one thread_id;
+The SqliteSaver writes through its own connection from open_db
+(leo/memory/storage.py), so the checkpoint tables (`checkpoints`, `writes`) sit
+in the one SQLite file next to `memories`; one process writes, one connection
+per part. Each conversation is one thread_id;
 the graph saves its state after every step, so a conversation continues after
 the CLI is killed and started again.
 
@@ -24,8 +25,8 @@ import sqlite3
 from langgraph.checkpoint.sqlite import SqliteSaver
 
 
-# A checkpointer on `conn` (a connection from leo.memory.store.open_db); creates
-# its tables on first use.
+# A checkpointer on `conn` (its own connection from leo.memory.store.open_db);
+# creates its tables on first use.
 def open_checkpointer(conn: sqlite3.Connection) -> SqliteSaver:
     saver = SqliteSaver(conn)
     saver.setup()

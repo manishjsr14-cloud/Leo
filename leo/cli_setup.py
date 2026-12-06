@@ -3,10 +3,11 @@
 The productivity agent keeps tasks and notes in leo_data/leo.db; the research
 agent uses DuckDuckGo, web pages and Open-Meteo over the internet. The calendar
 agent uses the MOCK calendar (fixed events, nothing saved) until M2.6.
-Long-term memory (M2.3) and the conversation checkpoints (M2.4) are in the
-same database, written through its one connection.
-M2.5: the approval node runs approved deletes and accepted offers on the same
-tools, and writes the audit log (leo/memory/audit.py) in the same database.
+Long-term memory (M2.3), the conversation checkpoints (M2.4) and the audit log
+(M2.5, leo/memory/audit.py) are in the same database. One process writes, one
+connection per part (leo/memory/storage.py): tasks, memory, checkpoints and
+the audit log never share a connection.
+M2.5: the approval node runs approved deletes and accepted offers on the same tools.
 The graph is built by leo/graph/assemble.py, the same function every check uses.
 """
 
@@ -16,13 +17,9 @@ from collections.abc import Callable
 from leo.config import load_config
 from leo.graph.assemble import leo_graph
 from leo.llm import gateway
-from leo.memory.audit import audit_writer
-from leo.memory.checkpoints import open_checkpointer
-from leo.memory.memories import open_bank
-from leo.memory.store import open_db
+from leo.memory.storage import open_storage
 from leo.ml.embedder import load_embedder
 from leo.tools.mock.calendar import mock_calendar_tools
-from leo.tools.real.productivity import real_productivity_tools
 from leo.tools.real.research import real_research_tools
 from leo.tools.registry import by_name
 
@@ -45,14 +42,14 @@ def timer_ringer(output_fn: Callable[[str], None], make_timer=threading.Timer):
 # checkpointer with the rolling summary on the same database.
 def default_graph(output_fn: Callable[[str], None]):
     config = load_config()
-    conn = open_db(config.storage.resolved_db_path())
-    tasks = by_name(real_productivity_tools(conn, schedule=timer_ringer(output_fn)))
     web = by_name(real_research_tools(config.research))
     calendar = by_name(mock_calendar_tools([]))
     output_fn("Note: the calendar is a mock (fixed events, nothing saved) until M2.6.")
     output_fn("Loading the embedder for memory...")
-    bank = open_bank(conn, load_embedder(config.embedder), config.memory,
-                     config.embedder.dimension)
-    return leo_graph(gateway.chat, {"productivity": tasks, "research": web, "calendar": calendar},
-                     config, memory=bank, checkpointer=open_checkpointer(conn),
-                     conversation=config.conversation, audit=audit_writer(conn))
+    parts = open_storage(config.storage.resolved_db_path(), load_embedder(config.embedder),
+                         config.memory, config.embedder.dimension,
+                         schedule=timer_ringer(output_fn))
+    tools = {"productivity": parts["tasks"], "research": web, "calendar": calendar}
+    return leo_graph(gateway.chat, tools, config, memory=parts["bank"],
+                     checkpointer=parts["checkpointer"], conversation=config.conversation,
+                     audit=parts["audit"])

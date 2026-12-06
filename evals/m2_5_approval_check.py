@@ -41,19 +41,20 @@ SET = Path("evals/scenarios/m2_5_approval_set.yaml")
 
 
 # Leo's graph for one dialog: fresh mock tools on the set's data, built the
-# CLI's way (evals/eval_graph.py). Returns (graph, log, runs).
-def dialog_graph(conn, bank, config, data: dict, now: datetime, chat):
+# CLI's way (evals/eval_graph.py): the checkpointer on its own connection to `db`,
+# the audit log on `conn`. Returns (graph, log, runs).
+def dialog_graph(db: Path, conn, bank, config, data: dict, now: datetime, chat):
     log, runs = [], []
     tools_data = {**data, "mock_weather": mock_data()["mock_weather"]}
     graph = mock_graph(chat, config, now, tools_data, log, runs, memory=bank,
-                       checkpointer=open_checkpointer(conn), audit_conn=conn)
+                       checkpointer=open_checkpointer(open_db(db)), audit_conn=conn)
     return graph, log, runs
 
 
 # Run one dialog's turns in order on its own thread; one record per turn.
-def run_dialog(dialog: dict, conn, bank, config, data: dict, now: datetime) -> list[dict]:
+def run_dialog(dialog: dict, db: Path, conn, bank, config, data: dict, now: datetime) -> list[dict]:
     chat = MemoryTimedChat()
-    graph, log, runs = dialog_graph(conn, bank, config, data, now, chat)
+    graph, log, runs = dialog_graph(db, conn, bank, config, data, now, chat)
     records = []
     for turn in dialog["turns"]:
         before = (len(log), len(runs), len(chat.calls))
@@ -109,9 +110,9 @@ def main() -> None:
     machine, commit, now = machine_line(), git_state(), datetime.fromisoformat(data["now"])
     embedder = load_embedder(config.embedder)
     load_model(config)
-    conn = open_db(db)
-    bank = open_bank(conn, embedder, config.memory, config.embedder.dimension)
-    records = {d["id"]: run_dialog(d, conn, bank, config, data, now) for d in data["dialogs"]}
+    conn = open_db(db)  # the audit log's; memory and checkpoints have their own
+    bank = open_bank(open_db(db), embedder, config.memory, config.embedder.dimension)
+    records = {d["id"]: run_dialog(d, db, conn, bank, config, data, now) for d in data["dialogs"]}
     scores = score(data, records)
     run = {"machine": machine, "commit": commit, "db": db.as_posix(), "records": records,
            "scores": {f"{d} {n}": s for (d, n), s in scores.items()}, "parts": parts(scores),

@@ -1,9 +1,10 @@
 """Open Leo's SQLite database and define the VectorStore interface (section 7).
 
-open_db gives the one connection the server writes through: WAL mode, a 5 s
-busy timeout, sqlite-vec loaded and all tables from schema.sql. Only the
-server process writes, through this one connection; nothing here enforces
-that, it is a rule (section 7).
+open_db opens one connection: WAL mode, a 5 s busy timeout, sqlite-vec loaded
+and all tables from schema.sql. One process writes, one connection per part
+(leo/memory/storage.py): the checkpointer, the audit log, memory and the task
+tools each call open_db, and SQLite's file lock queues their writes. Nothing
+here enforces that, it is a rule (section 7).
 
 VectorStore is the interface memory code uses for vector search, so the
 SQLite version (leo/memory/sqlite_vec.py) could later be swapped for another
@@ -26,8 +27,8 @@ SCHEMA_PATH = Path(__file__).with_name("schema.sql")
 # Open (and create if needed) the database at `path`, with WAL mode,
 # a 5 s busy timeout, the sqlite-vec extension and all tables from
 # schema.sql. Rows come back as sqlite3.Row so columns can be read by name.
-# Only the server process writes, through this one connection (section 7),
-# so it may be used from LangGraph's worker threads.
+# Each part of the server process gets its own connection (section 7); it may
+# be used from LangGraph's worker threads, one thread at a time.
 def open_db(path: Path) -> sqlite3.Connection:
     path.parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(path, check_same_thread=False)

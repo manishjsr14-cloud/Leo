@@ -75,9 +75,9 @@ def restart_graph(db: Path, variant: str, config, now: datetime, chat, log: list
     conversation = None if variant == "no_summary" else config.conversation
     if retry is not None:
         conversation = conversation.model_copy(update={"summary_retry": retry})
-    conn = open_db(db)
+    conn = open_db(db)  # the audit log's; the checkpointer has its own
     return mock_graph(chat, config, now, mock_data(), log, runs,
-                      checkpointer=open_checkpointer(conn), conversation=conversation,
+                      checkpointer=open_checkpointer(open_db(db)), conversation=conversation,
                       audit_conn=conn)
 
 

@@ -1,8 +1,6 @@
 """Tests for leo/graph/assemble.py: one way to build Leo's graph, approval node included."""
 
-import threading
-
-from leo.graph.assemble import leo_graph, locked
+from leo.graph.assemble import leo_graph
 from tests.approval_fakes import CONFIG, ScriptChat, approval_graph, say
 
 
@@ -35,14 +33,3 @@ def test_wrap_records_agents_and_yes_runs_without_the_model(tmp_path):
     _, calls, llm = say(graph, log, chat, "haan")
     assert calls == [("cancel_event", {"event_id": "dentist"})] and llm == 0
     conn.close()
-
-
-# Audit rows are written under the checkpointer's lock.
-def test_audit_runs_under_the_lock():
-    lock, seen = threading.Lock(), []
-    write = locked(lambda row: seen.append(lock.locked()), lock)
-    write({"kind": "approve"})
-    assert seen == [True]
-    assert locked(None, lock) is None
-    plain = seen.append
-    assert locked(plain, None) is plain

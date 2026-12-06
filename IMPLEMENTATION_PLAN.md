@@ -157,7 +157,7 @@ Read: §4.6, §7, §9.1, §9.2, §9.3, §9.9.
 
 | Task | What to build | Main files | Done when |
 |---|---|---|---|
-| M2.1 | **Storage base.** One SQLite file in `leo_data/`, WAL mode, `busy_timeout`, one write connection, sqlite-vec loaded. `VectorStore` interface. | `leo/memory/store.py`, `sqlite_vec.py` | Insert and search 1,000 vectors in a test |
+| M2.1 | **Storage base.** One SQLite file in `leo_data/`, WAL mode, `busy_timeout`, sqlite-vec loaded; one process writes, one connection per part, WAL plus busy timeout (changed in the shared-connection follow-up; was one write connection). `VectorStore` interface. | `leo/memory/store.py`, `sqlite_vec.py` | Insert and search 1,000 vectors in a test |
 | M2.2 | **Embedder.** `multilingual-e5-small` on CPU, each message embedded once. | `leo/ml/embedder.py` | Hinglish and English versions of the same sentence score as near neighbours |
 | M2.3 | **Long-term memory.** `memory_recall` and `memory_write` nodes; facts and preferences in `memories` + `vec_memories`. | `leo/graph/builder.py`, `leo/memory/` | Commit 20 memory questions first; Recall@5 measured and reported (target ≥ 90 %) |
 | M2.3b | **Memory redesign** (design points below, to be confirmed when the task starts). | `leo/memory/`, `leo/graph/memory_nodes.py`, `leo/language/memory_words.py` | Fresh check sets committed before the code, judged end to end through the real write path |
@@ -305,7 +305,7 @@ Results (laptop, plugged in, 0f94ac7):
 
 **Note for M2.7 (from the M2.3c follow-up, the user's):** the M2.7 reminders check set must include "Check-in ka reminder 1 baje set karo": with no reminder tool it started a 30-minute timer (`docs/known_limits.md`).
 
-**Note for M2.7 and M3 (from M2.1):** when the reminder scheduler (M2.7) and the API (M3) start writing from other threads, all writes go through one shared writer with a lock.
+**Note for M2.7 and M3 (from M2.1, changed in the shared-connection follow-up):** one process writes, one connection per part, WAL plus busy timeout. The reminder scheduler (M2.7) gets its own connection too, from `open_db`, and so does any part the API (M3) adds; no part shares a connection with another, and no shared writer lock.
 
 **M2 exit check:** the Hinglish example in §15.4 works end to end with the real calendar, and the reminder is delivered on the laptop and the phone.
 

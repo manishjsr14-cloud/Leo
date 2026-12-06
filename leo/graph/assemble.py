@@ -8,10 +8,8 @@ passes the real tools (leo/cli_setup.py); the checks pass mock tools
 memory, the checkpointer, the rolling summary (conversation), the audit log,
 a fixed clock (`now` for the calendar and the responder, `today` for the
 research agent) and `wrap`, which a check uses to record which agents ran.
-The checkpointer saves state from another thread through the same database
-connection, holding its own lock; audit rows are written under that same lock,
-so the two never use the connection at once (a test run saw "no more rows
-available" without it).
+The checkpointer, the audit log, memory and the task tools each come with
+their own database connection (leo/memory/storage.py), so no lock is taken here.
 """
 
 from collections.abc import Callable
@@ -32,18 +30,6 @@ def unwrapped(name: str, node: Callable) -> Callable:
     return node
 
 
-# The audit writer, run under `lock` (the checkpointer's) when there is one.
-def locked(audit: Callable[[dict], None] | None, lock) -> Callable[[dict], None] | None:
-    if audit is None or lock is None:
-        return audit
-
-    # Write one row while holding the lock.
-    def write(row: dict) -> None:
-        with lock:
-            audit(row)
-    return write
-
-
 # The compiled graph. `tools` maps "productivity", "research" and "calendar"
 # to each agent's tools by name; all of them are also the approval node's tools.
 def leo_graph(chat: Callable, tools: dict[str, dict[str, Tool]], config: LeoConfig, *,
@@ -62,4 +48,4 @@ def leo_graph(chat: Callable, tools: dict[str, dict[str, Tool]], config: LeoConf
     every_tool = {**tools["productivity"], **tools["research"], **tools["calendar"]}
     return build_graph(chat, agents=agents, config=config, memory=memory, now=now,
                        checkpointer=checkpointer, conversation=conversation,
-                       tools=every_tool, audit=locked(audit, getattr(checkpointer, "lock", None)))
+                       tools=every_tool, audit=audit)

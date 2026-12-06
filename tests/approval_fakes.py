@@ -59,14 +59,16 @@ class ScriptChat:
 
 
 # Leo's graph on `path` with fresh mock tools, built the CLI's way
-# (leo/graph/assemble.py); returns (graph, log, connection).
+# (leo/graph/assemble.py); returns (graph, log, the audit log's connection).
+# The checkpointer and the audit log each have their own connection, as in the CLI.
 def approval_graph(path, chat: ScriptChat, log: list | None = None):
     log = [] if log is None else log
     conn = open_db(path)
     tools = {"calendar": by_name(mock_calendar_tools(log, CALENDAR)),
              "productivity": by_name(mock_productivity_tools(log, TASKS)),
              "research": by_name(mock_research_tools(log))}
-    graph = leo_graph(chat, tools, CONFIG, now=lambda: NOW, checkpointer=open_checkpointer(conn),
+    graph = leo_graph(chat, tools, CONFIG, now=lambda: NOW,
+                      checkpointer=open_checkpointer(open_db(path)),
                       audit=audit_writer(conn, now=lambda: NOW))
     return graph, log, conn
 
