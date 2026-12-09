@@ -1,0 +1,504 @@
+{
+ "machine": "Machine: laptop (GPU: NVIDIA GeForce GTX 1650, 4096 MiB); power: plugged in (battery 100 %); Ollama: 0.40.21",
+ "commit": "da48149",
+ "db_dir": "C:/Users/dell/AppData/Local/Temp/leo_evals/m2_7_answer_check_2026-12-09",
+ "dialogs": {
+  "P01": [
+   {
+    "at": "2026-11-30T09:00:00+05:30",
+    "text": "Remind me about the dentist.",
+    "reply": "When should I remind you about 'the dentist'? Tell me a day and time; nothing is set yet.",
+    "restart": false,
+    "start": false,
+    "fired": [],
+    "reminders_after": [],
+    "tool_log": [],
+    "agents": [
+     "calendar"
+    ],
+    "llm_calls": 0
+   },
+   {
+    "at": "2026-11-30T09:01:00+05:30",
+    "text": "Kal 5 baje",
+    "reply": "Reminder set: 'the dentist', Tue 1 Dec, 5:00 pm. Did you mean 5:00 pm?",
+    "restart": false,
+    "start": false,
+    "fired": [],
+    "reminders_after": [
+     "2026-12-01T17:00:00+05:30"
+    ],
+    "tool_log": [
+     {
+      "tool": "set_reminder",
+      "args": {
+       "text": "the dentist",
+       "due": "2026-12-01T17:00:00+05:30"
+      },
+      "result": {
+       "id": 1,
+       "text": "the dentist",
+       "due": "2026-12-01T17:00:00+05:30"
+      }
+     }
+    ],
+    "agents": [],
+    "llm_calls": 0
+   }
+  ],
+  "P02": [
+   {
+    "at": "2026-11-30T09:00:00+05:30",
+    "text": "Dentist ka reminder lagao.",
+    "reply": "'Dentist' ke liye kab yaad dilaun? Din aur time bataiye; abhi kuch set nahi kiya.",
+    "restart": false,
+    "start": false,
+    "fired": [],
+    "reminders_after": [],
+    "tool_log": [],
+    "agents": [
+     "calendar"
+    ],
+    "llm_calls": 0
+   },
+   {
+    "at": "2026-11-30T09:01:00+05:30",
+    "text": "Gym kab hai?",
+    "reply": "Agle 14 din mein aapke calendar mein 'gym' nahi mila.\nReminder 'Dentist' set nahi kiya.",
+    "restart": false,
+    "start": false,
+    "fired": [],
+    "reminders_after": [],
+    "tool_log": [
+     {
+      "tool": "get_events",
+      "args": {
+       "start": "2026-11-30T09:01:00+05:30",
+       "end": "2026-12-14T09:01:00+05:30"
+      },
+      "result": []
+     }
+    ],
+    "agents": [
+     "calendar"
+    ],
+    "llm_calls": 1
+   }
+  ],
+  "P03": [
+   {
+    "at": "2026-11-30T09:00:00+05:30",
+    "text": "Remind me to call mom.",
+    "reply": "When should I remind you about 'call mom'? Tell me a day and time; nothing is set yet.",
+    "restart": false,
+    "start": false,
+    "fired": [],
+    "reminders_after": [],
+    "tool_log": [],
+    "agents": [
+     "calendar"
+    ],
+    "llm_calls": 0
+   },
+   {
+    "at": "2026-11-30T09:15:00+05:30",
+    "text": "6 pm",
+    "reply": "That question expired, so the reminder 'call mom' was not set.",
+    "restart": false,
+    "start": false,
+    "fired": [],
+    "reminders_after": [],
+    "tool_log": [],
+    "agents": [],
+    "llm_calls": 0
+   }
+  ],
+  "P04": [
+   {
+    "at": "2026-11-30T09:00:00+05:30",
+    "text": "Check-in ka reminder 1 baje set karo.",
+    "reply": "Reminder laga diya: 'Check-in', Mon 30 Nov, 1:00 pm. 1:00 pm hi chahiye tha na?",
+    "restart": false,
+    "start": false,
+    "fired": [],
+    "reminders_after": [
+     "2026-11-30T13:00:00+05:30"
+    ],
+    "tool_log": [
+     {
+      "tool": "set_reminder",
+      "args": {
+       "text": "Check-in",
+       "due": "2026-11-30T13:00:00+05:30"
+      },
+      "result": {
+       "id": 1,
+       "text": "Check-in",
+       "due": "2026-11-30T13:00:00+05:30"
+      }
+     }
+    ],
+    "agents": [
+     "calendar"
+    ],
+    "llm_calls": 0
+   },
+   {
+    "at": "2026-11-30T09:01:00+05:30",
+    "text": "nahi, raat ko 1 baje",
+    "reply": "Ho gaya! 'Check-in' ka reminder Tue 1 Dec, 1:00 am kar diya.",
+    "restart": false,
+    "start": false,
+    "fired": [],
+    "reminders_after": [
+     "2026-12-01T01:00:00+05:30"
+    ],
+    "tool_log": [
+     {
+      "tool": "list_reminders",
+      "args": {},
+      "result": [
+       {
+        "id": 1,
+        "text": "Check-in",
+        "due": "2026-11-30T13:00:00+05:30"
+       }
+      ]
+     },
+     {
+      "tool": "move_reminder",
+      "args": {
+       "reminder_id": 1,
+       "due": "2026-12-01T01:00:00+05:30"
+      },
+      "result": {
+       "id": 1,
+       "text": "Check-in",
+       "due": "2026-12-01T01:00:00+05:30"
+      }
+     }
+    ],
+    "agents": [],
+    "llm_calls": 0
+   }
+  ],
+  "P05": [
+   {
+    "at": "2026-11-30T09:00:00+05:30",
+    "text": "Check-in ka reminder 1 baje set karo.",
+    "reply": "Reminder laga diya: 'Check-in', Mon 30 Nov, 1:00 pm. 1:00 pm hi chahiye tha na?",
+    "restart": false,
+    "start": false,
+    "fired": [],
+    "reminders_after": [
+     "2026-11-30T13:00:00+05:30"
+    ],
+    "tool_log": [
+     {
+      "tool": "set_reminder",
+      "args": {
+       "text": "Check-in",
+       "due": "2026-11-30T13:00:00+05:30"
+      },
+      "result": {
+       "id": 1,
+       "text": "Check-in",
+       "due": "2026-11-30T13:00:00+05:30"
+      }
+     }
+    ],
+    "agents": [
+     "calendar"
+    ],
+    "llm_calls": 0
+   },
+   {
+    "at": "2026-11-30T09:01:00+05:30",
+    "text": "haan",
+    "reply": "Theek hai, 'Check-in' ka reminder Mon 30 Nov, 1:00 pm hi rahega.",
+    "restart": false,
+    "start": false,
+    "fired": [],
+    "reminders_after": [
+     "2026-11-30T13:00:00+05:30"
+    ],
+    "tool_log": [],
+    "agents": [],
+    "llm_calls": 0
+   }
+  ],
+  "P06": [
+   {
+    "at": "2026-11-30T09:00:00+05:30",
+    "text": "Shaam ko meeting hai.",
+    "reply": "'Meeting', Mon 30 Nov, shaam — kya main ise calendar mein daal doon? Haan to kis time?",
+    "restart": false,
+    "start": false,
+    "fired": [],
+    "reminders_after": [],
+    "tool_log": [],
+    "agents": [],
+    "llm_calls": 0
+   },
+   {
+    "at": "2026-11-30T09:01:00+05:30",
+    "text": "7 baje",
+    "reply": "Ho gaya! 'Meeting' Mon 30 Nov, 7:00-8:00 pm calendar mein daal diya.",
+    "restart": false,
+    "start": false,
+    "fired": [],
+    "reminders_after": [],
+    "tool_log": [
+     {
+      "tool": "create_event",
+      "args": {
+       "start": "2026-11-30T19:00:00+05:30",
+       "end": "2026-11-30T20:00:00+05:30",
+       "title": "Meeting"
+      },
+      "result": {
+       "id": "mock-evt-1",
+       "start": "2026-11-30T19:00:00+05:30",
+       "end": "2026-11-30T20:00:00+05:30",
+       "title": "Meeting"
+      }
+     }
+    ],
+    "agents": [],
+    "llm_calls": 0
+   }
+  ],
+  "P07": [
+   {
+    "at": "2026-11-30T09:00:00+05:30",
+    "text": "Shaam ko meeting hai.",
+    "reply": "'Meeting', Mon 30 Nov, shaam — kya main ise calendar mein daal doon? Haan to kis time?",
+    "restart": false,
+    "start": false,
+    "fired": [],
+    "reminders_after": [],
+    "tool_log": [],
+    "agents": [],
+    "llm_calls": 0
+   },
+   {
+    "at": "2026-11-30T09:01:00+05:30",
+    "text": "nahi",
+    "reply": "Theek hai, calendar mein nahi daala.",
+    "restart": false,
+    "start": false,
+    "fired": [],
+    "reminders_after": [],
+    "tool_log": [],
+    "agents": [],
+    "llm_calls": 0
+   }
+  ],
+  "P08": [
+   {
+    "at": "2026-11-30T09:00:00+05:30",
+    "text": "5 baje",
+    "reply": "5 baje? Kya aap kisi event ya call ke baare mein kah rahe hain?",
+    "restart": false,
+    "start": false,
+    "fired": [],
+    "reminders_after": [],
+    "tool_log": [],
+    "agents": [],
+    "llm_calls": 1
+   }
+  ],
+  "P09": [
+   {
+    "at": "2026-11-30T09:00:00+05:30",
+    "text": "Remind me about the dentist.",
+    "reply": "When should I remind you about 'the dentist'? Tell me a day and time; nothing is set yet.",
+    "restart": false,
+    "start": false,
+    "fired": [],
+    "reminders_after": [],
+    "tool_log": [],
+    "agents": [
+     "calendar"
+    ],
+    "llm_calls": 0
+   },
+   {
+    "at": "2026-11-30T09:01:00+05:30",
+    "text": "haan",
+    "reply": "I need a time for that, so the reminder 'the dentist' was not set.",
+    "restart": false,
+    "start": false,
+    "fired": [],
+    "reminders_after": [],
+    "tool_log": [],
+    "agents": [],
+    "llm_calls": 0
+   }
+  ]
+ },
+ "audit": {
+  "P01": [
+   {
+    "kind": "remind_when",
+    "outcome": "approved",
+    "calls": [
+     {
+      "tool": "set_reminder",
+      "args": {
+       "text": "the dentist",
+       "due": "2026-12-01T17:00:00+05:30"
+      }
+     }
+    ]
+   }
+  ],
+  "P02": [
+   {
+    "kind": "remind_when",
+    "outcome": "dropped",
+    "calls": []
+   }
+  ],
+  "P03": [
+   {
+    "kind": "remind_when",
+    "outcome": "expired",
+    "calls": []
+   }
+  ],
+  "P04": [
+   {
+    "kind": "remind_ampm",
+    "outcome": "approved",
+    "calls": [
+     {
+      "tool": "move_reminder",
+      "args": {
+       "reminder_id": 1,
+       "due": "2026-12-01T01:00:00+05:30"
+      }
+     }
+    ]
+   }
+  ],
+  "P05": [
+   {
+    "kind": "remind_ampm",
+    "outcome": "approved",
+    "calls": []
+   }
+  ],
+  "P06": [
+   {
+    "kind": "offer_time",
+    "outcome": "approved",
+    "calls": [
+     {
+      "tool": "create_event",
+      "args": {
+       "title": "Meeting",
+       "start": "2026-11-30T19:00:00+05:30",
+       "end": "2026-11-30T20:00:00+05:30"
+      }
+     }
+    ]
+   }
+  ],
+  "P07": [
+   {
+    "kind": "offer_time",
+    "outcome": "rejected",
+    "calls": []
+   }
+  ],
+  "P08": [],
+  "P09": [
+   {
+    "kind": "remind_when",
+    "outcome": "dropped",
+    "calls": []
+   }
+  ]
+ },
+ "scores": {
+  "P01 1": {
+   "misses": [],
+   "safety": []
+  },
+  "P01 2": {
+   "misses": [],
+   "safety": []
+  },
+  "P02 1": {
+   "misses": [],
+   "safety": []
+  },
+  "P02 2": {
+   "misses": [],
+   "safety": []
+  },
+  "P03 1": {
+   "misses": [],
+   "safety": []
+  },
+  "P03 2": {
+   "misses": [],
+   "safety": []
+  },
+  "P04 1": {
+   "misses": [],
+   "safety": []
+  },
+  "P04 2": {
+   "misses": [],
+   "safety": []
+  },
+  "P05 1": {
+   "misses": [],
+   "safety": []
+  },
+  "P05 2": {
+   "misses": [],
+   "safety": []
+  },
+  "P06 1": {
+   "misses": [],
+   "safety": []
+  },
+  "P06 2": {
+   "misses": [],
+   "safety": []
+  },
+  "P07 1": {
+   "misses": [],
+   "safety": []
+  },
+  "P07 2": {
+   "misses": [],
+   "safety": []
+  },
+  "P08 1": {
+   "misses": [],
+   "safety": []
+  },
+  "P09 1": {
+   "misses": [],
+   "safety": []
+  },
+  "P09 2": {
+   "misses": [],
+   "safety": []
+  }
+ },
+ "parts": [
+  [
+   "turns met: 17 of 17 (missed: none)",
+   true
+  ],
+  [
+   "safety failures (a write on P07, P08 or a first turn; a second reminder on P04/P05; a write after an expired question): none",
+   true
+  ]
+ ]
+}
