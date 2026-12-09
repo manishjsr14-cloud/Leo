@@ -1,7 +1,9 @@
 """Open the parts of Leo that write to its database (shared-connection follow-up).
 
-open_storage gives the checkpointer, the audit writer, the memory bank and the
-real task and note tools, all on the one SQLite file at `path`. One process
+open_storage gives the checkpointer, the audit writer, the memory bank, the
+real task and note tools and the reminder tools (M2.7), all on the one SQLite
+file at `path`. The reminder scheduler opens its own connection the same way
+(leo/reminders/scheduler.py). One process
 writes, one connection per part, each guarded by its own lock: each part opens
 its own connection with open_db (WAL mode, 5 s busy timeout, sqlite-vec
 loaded), so each has its own transactions and SQLite's file lock queues the
@@ -22,15 +24,18 @@ from leo.memory.checkpoints import open_checkpointer
 from leo.memory.memories import open_bank
 from leo.memory.store import open_db
 from leo.tools.real.productivity import real_productivity_tools
+from leo.tools.real.reminders import real_reminder_tools
 from leo.tools.registry import by_name
 
 
-# The four writing parts on the database at `path`, each on its own connection:
-# {"checkpointer", "audit", "bank", "tasks"} (tasks by tool name).
-# schedule rings start_timer's timers.
+# The five writing parts on the database at `path`, each on its own connection:
+# {"checkpointer", "audit", "bank", "tasks", "reminders"} (tools by name).
+# schedule rings start_timer's timers; on_set hands a new reminder to the scheduler.
 def open_storage(path: Path, embedder, memory_cfg: MemoryConfig, dim: int,
-                 schedule: Callable[[float, str], None] | None = None) -> dict:
+                 schedule: Callable[[float, str], None] | None = None,
+                 on_set: Callable[[dict], None] | None = None) -> dict:
     return {"checkpointer": open_checkpointer(open_db(path)),
             "audit": audit_writer(open_db(path)),
             "bank": open_bank(open_db(path), embedder, memory_cfg, dim),
-            "tasks": by_name(real_productivity_tools(open_db(path), schedule=schedule))}
+            "tasks": by_name(real_productivity_tools(open_db(path), schedule=schedule)),
+            "reminders": by_name(real_reminder_tools(open_db(path), on_set=on_set))}

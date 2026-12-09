@@ -35,3 +35,20 @@ CREATE TABLE IF NOT EXISTS memories (
 );
 -- M2.3b: several active memories may share a subject; the M2.3 unique index goes.
 DROP INDEX IF EXISTS memories_one_active_subject;
+
+-- Reminders (M2.7, the user's choice: a table here, not Radicale). due_at is IST
+-- ISO text. The scheduler (leo/reminders/scheduler.py) claims a due reminder by
+-- setting claimed_at in one UPDATE ... WHERE claimed_at IS NULL, so it fires at
+-- most once, then sets notified_at when the notifier has returned. A row that is
+-- claimed but never notified was lost (a crash in between; a known limit).
+-- late = 1 when it fired more than reminders.late_after_seconds after due_at.
+-- A cancelled reminder (approved delete_reminder) is deleted; the audit log keeps it.
+CREATE TABLE IF NOT EXISTS reminders (
+    id          INTEGER PRIMARY KEY,
+    text        TEXT    NOT NULL CHECK (length(text) > 0),
+    due_at      TEXT    NOT NULL,
+    created_at  TEXT    NOT NULL,
+    claimed_at  TEXT,
+    notified_at TEXT,
+    late        INTEGER NOT NULL DEFAULT 0 CHECK (late IN (0, 1))
+);

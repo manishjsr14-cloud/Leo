@@ -5,7 +5,7 @@ from leo.memory import storage
 from leo.memory.store import open_db
 
 
-# The four parts get four different connections to the same file, each in WAL
+# The five parts (M2.7: the reminder tools) get five different connections to the same file, each in WAL
 # mode with a 5 s busy timeout and sqlite-vec loaded (memory needs it).
 def test_each_part_has_its_own_connection_with_wal_busy_timeout_and_sqlite_vec(
         tmp_path, monkeypatch):
@@ -19,7 +19,7 @@ def test_each_part_has_its_own_connection_with_wal_busy_timeout_and_sqlite_vec(
     monkeypatch.setattr(storage, "open_db", recording_open_db)
     config = load_config()
     parts = storage.open_storage(tmp_path / "leo.db", None, config.memory, 4)
-    assert len(opened) == 4 and len({id(c) for c in opened}) == 4
+    assert len(opened) == 5 and len({id(c) for c in opened}) == 5
     assert parts["checkpointer"].conn in opened
     with parts["bank"].db.read() as bank_conn:
         assert bank_conn in opened
