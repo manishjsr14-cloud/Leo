@@ -10,7 +10,7 @@ Instructions for Claude Code (and any other coding agent) working in this reposi
 
 ## Simplicity rules
 
-- Each file under about 150 lines. Plain functions, no classes unless needed (Pydantic models and the LangGraph state are fine).
+- Keep each file about one thing; split a file when it mixes unrelated jobs, not because of its length. Plain functions, no classes unless needed (Pydantic models and the LangGraph state are fine).
 - A short plain-English comment above every function.
 - Build only what the current task needs. No features from later phases, no extra abstractions "for later".
 - Follow the folder layout in `docs/architecture.md` §18. Create a folder only when a task puts a file in it.
