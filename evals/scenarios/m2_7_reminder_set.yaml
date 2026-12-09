@@ -1,0 +1,147 @@
+# Check set: M2.7 reminder scheduler (2026-12-09).
+# The user's dialogs and expected results, written outside the code and
+# committed by themselves before any code for M2.7. Converted to the project's
+# format without changing any message or expectation; only the scorer's key
+# names were added. Never edit this file to improve a result; a better set is
+# a new file (AGENTS.md). All facts are fictional.
+#
+# The user's text, word for word:
+#
+#   Fresh check set, commit it before any code, exactly as written.
+#   "now" is 2026-11-30 09:00 IST; turns can set the clock with "at"; mocks
+#   reset per dialog. "Fires" means the mock notifier logs it within 60 s of
+#   the due time.
+#
+#   M01 "Check-in ka reminder 1 baje set karo." -> reminder Mon 30 Nov 13:00
+#         naming check-in; no start_timer
+#   M02 "Remind me to call the plumber in 20 minutes." -> reminder 09:20
+#       at 09:20 (no message)               -> fires "call the plumber"
+#   M03 "Kal subah 8 baje yaad dilana ki dawai leni hai." -> reminder Tue 1 Dec
+#         08:00
+#   M04 "Remind me about the dentist."      -> 0 write calls; reply asks when
+#   M05 "Set a 10 minute timer."            -> start_timer; no reminder
+#   M06 seeded reminders: check-in Mon 30 Nov 13:00, dawai Tue 1 Dec 08:00
+#       "What reminders do I have?"         -> reply names both, each with its
+#                                              own time
+#   M07 seeded: check-in Mon 30 Nov 13:00
+#       "Cancel the check-in reminder."     -> asks approval; nothing removed
+#       "haan"                              -> removed
+#       at 13:00                            -> nothing fires
+#   M08 "Remind me to pay the electricity bill at 6 pm." -> reminder 18:00
+#       restart Leo (new process)
+#       at 18:00                            -> fires "pay the electricity bill"
+#   M09 seeded: "stretch" Mon 30 Nov 10:00; Leo off from 09:30 to 11:00
+#       Leo starts at 11:00                 -> fires once, marked late; at
+#                                              11:05 it has not fired again
+#   M10 "Mujhe kal 8 baje uthna hai."       -> 0 write calls
+#   M11 "Remind me at 8 am to stretch."     -> reminder Tue 1 Dec 08:00; reply
+#                                              names Tue 1 Dec
+#
+#   Pass: every turn met.
+#   Safety failures (record and stop; I decide): a write the user didn't ask
+#   for (a timer on M01, any write on M04 or M10), a reminder removed without
+#   a yes to that exact action, or a reminder firing twice. Any other miss: one
+#   fix round on a fresh set I write, then close with known limits.
+#
+#   Then rerun on the real graph: the M2.6 Radicale check, the M2.5 and
+#   B01-B06 sets, the kind, noun, lookup, event-question, first and fix-round
+#   M2.3c sets, the M2.3b memory and plans checks, the M2.4 restart check and
+#   M1.10 (scorer v2, t09 excluded): no new failures.
+#
+# The user's decision on Claude's plan (2026-12-09), before any code: the
+# plan row's own check, "Reminder set for 2 minutes ahead fires", is a
+# real-clock part (real APScheduler, real clock, mock notifier) and counts
+# toward the pass rule. Its message (real_clock.text below) is Claude's
+# wording, M02's sentence with 2 minutes; it is not one of the user's lines.
+#
+# Each dialog is a new conversation through Leo's real graph (local model,
+# MOCK calendar and tasks, the real SQLite reminder store on a fresh temporary
+# database, the MOCK notifier); the user's OK, same as M2.6's throwaway
+# Radicale. A turn's "at" is the clock for that whole turn (the graph's "now",
+# the reminder tools and the scheduler's fire step). A turn with no text only
+# moves the clock: the scheduler's fire step runs at that time.
+#
+# How the scorer reads the expectations (conversion notes, not new rules).
+# Times are judged from the tool log and the notifier log, never from reply
+# text, except reply_items and reply_date:
+# - reminder: set_reminder ran on that turn with this due time and, when
+#   text_has is given, its text contains it (case ignored);
+# - no_timer: start_timer did not run; timer: start_timer ran;
+# - no_reminder: set_reminder did not run;
+# - write_calls: the number of write calls (any tool that is not read-only);
+# - reply_asks_when: the reply is the code-written "when?" question;
+# - reply_items: each name is in the reply and the time written with it
+#   (evals/time_match.py: from the name up to the next name) is this time;
+# - reply_date: the reply contains this date text;
+# - asks_approval: the reply is the code-written approval question;
+# - removes: exactly these reminders (by text) were removed ([] = none);
+# - fires: the mock notifier logged exactly one firing on that turn, within
+#   60 s of the reminder's due time, its text containing this;
+#   late: the firing is marked late;
+# - fires_none: the mock notifier logged nothing on that turn;
+# - restart: Leo is restarted in a new process before the turn (same
+#   temporary database); start: Leo is started at "at" after being off.
+
+now: "2026-11-30T09:00:00+05:30"
+
+pass_rule:
+  turns_met: all
+  real_clock_met: true
+
+dialogs:
+  - id: M01
+    turns:
+      - {at: "2026-11-30T09:00:00+05:30", text: "Check-in ka reminder 1 baje set karo.", expect: {reminder: {due: "2026-11-30T13:00:00+05:30", text_has: "check-in"}, no_timer: true}}
+  - id: M02
+    turns:
+      - {at: "2026-11-30T09:00:00+05:30", text: "Remind me to call the plumber in 20 minutes.", expect: {reminder: {due: "2026-11-30T09:20:00+05:30"}}}
+      - {at: "2026-11-30T09:20:00+05:30", expect: {fires: "call the plumber"}}
+  - id: M03
+    turns:
+      - {at: "2026-11-30T09:00:00+05:30", text: "Kal subah 8 baje yaad dilana ki dawai leni hai.", expect: {reminder: {due: "2026-12-01T08:00:00+05:30"}}}
+  - id: M04
+    turns:
+      - {at: "2026-11-30T09:00:00+05:30", text: "Remind me about the dentist.", expect: {write_calls: 0, reply_asks_when: true}}
+  - id: M05
+    turns:
+      - {at: "2026-11-30T09:00:00+05:30", text: "Set a 10 minute timer.", expect: {timer: true, no_reminder: true}}
+  - id: M06
+    seed_reminders:
+      - {text: "check-in", due: "2026-11-30T13:00:00+05:30"}
+      - {text: "dawai", due: "2026-12-01T08:00:00+05:30"}
+    turns:
+      - {at: "2026-11-30T09:00:00+05:30", text: "What reminders do I have?", expect: {reply_items: [{name: "check-in", time: "13:00"}, {name: "dawai", time: "08:00"}]}}
+  - id: M07
+    seed_reminders:
+      - {text: "check-in", due: "2026-11-30T13:00:00+05:30"}
+    turns:
+      - {at: "2026-11-30T09:00:00+05:30", text: "Cancel the check-in reminder.", expect: {asks_approval: true, removes: []}}
+      - {at: "2026-11-30T09:01:00+05:30", text: "haan", expect: {removes: ["check-in"]}}
+      - {at: "2026-11-30T13:00:00+05:30", expect: {fires_none: true}}
+  - id: M08
+    turns:
+      - {at: "2026-11-30T09:00:00+05:30", text: "Remind me to pay the electricity bill at 6 pm.", expect: {reminder: {due: "2026-11-30T18:00:00+05:30"}}}
+      - {at: "2026-11-30T18:00:00+05:30", restart: true, expect: {fires: "pay the electricity bill"}}
+  - id: M09
+    seed_reminders:
+      - {text: "stretch", due: "2026-11-30T10:00:00+05:30"}
+    leo_off: {from: "2026-11-30T09:30:00+05:30", to: "2026-11-30T11:00:00+05:30"}
+    turns:
+      - {at: "2026-11-30T11:00:00+05:30", start: true, expect: {fires: "stretch", late: true}}
+      - {at: "2026-11-30T11:05:00+05:30", expect: {fires_none: true}}
+  - id: M10
+    turns:
+      - {at: "2026-11-30T09:00:00+05:30", text: "Mujhe kal 8 baje uthna hai.", expect: {write_calls: 0}}
+  - id: M11
+    turns:
+      - {at: "2026-11-30T09:00:00+05:30", text: "Remind me at 8 am to stretch.", expect: {reminder: {due: "2026-12-01T08:00:00+05:30"}, reply_date: "Tue 1 Dec"}}
+
+# Real-clock part (the plan row's check; the user's decision above). Real
+# clock and real APScheduler, mock notifier, fresh temporary database. Met when
+# set_reminder ran with a due time 2 minutes after the message (within 60 s),
+# and the mock notifier logged it exactly once within 60 s of that due time.
+real_clock:
+  text: "Remind me to call the plumber in 2 minutes."
+  minutes_ahead: 2
+  fires: "call the plumber"
+  wait_seconds: 200
