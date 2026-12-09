@@ -29,6 +29,8 @@ same way, with reads only (find_by_question).
 Which tools a message is offered: leo/agents/calendar_rules.py (split out before M2.5).
 M2.5: a cancel that names its event is looked up in code (calendar_cancel.py);
 its cancel waits for the user's yes.
+M2.7: a message with a reminder word goes to the reminder tools, all in code
+(leo/agents/reminder_request.py); the model is never offered them.
 """
 
 from collections.abc import Callable
@@ -56,10 +58,12 @@ from leo.agents.calendar_rules import (
 )
 from leo.agents.finish import finish_rule
 from leo.agents.loop import agent_node, describe_tools, run_steps
+from leo.agents.reminder_request import reminder_outcome
 from leo.config import CalendarConfig
 from leo.graph.state import LeoState, latest_user_text
 from leo.language.calendar_words import ADD_OR_MOVE, asks_to_clear, asks_to_create
 from leo.language.event_question import asks_about_event
+from leo.language.reminder_words import asks_reminder
 from leo.language.time_parser import current_time
 from leo.language.time_spans import read_calendar_times
 from leo.llm.prompts import load_prompt
@@ -76,8 +80,12 @@ READS = {"get_events", "find_free_slots"}
 # Returns {"steps": [...], "summary": str, "stopped": why, "assumed_ampm": bool,
 # "today": ISO date the responder uses for "tomorrow" etc.}.
 def run_agent(state: LeoState, chat: Callable, tools: dict[str, Tool], max_steps: int,
-              now: datetime, config: CalendarConfig, force_cloud: bool = False) -> dict:
+              now: datetime, config: CalendarConfig, force_cloud: bool = False,
+              reminders: dict[str, Tool] | None = None) -> dict:
     text = latest_user_text(state)
+    if reminders and asks_reminder(text):  # M2.7: code sets, lists or cancels it
+        kind = state.get("turn_kind")
+        return reminder_outcome(tools_for_turn(reminders, kind), text, kind, now)
     times = read_calendar_times(text, now, config)
     if times.status == "ask":
         return {"steps": [], "summary": times.question, "stopped": "ask"}
@@ -122,9 +130,10 @@ def run_agent(state: LeoState, chat: Callable, tools: dict[str, Tool], max_steps
 
 
 # Build the graph node for this agent. Its result goes in agent_results["calendar"].
-# `now` gives the current IST time (a test or eval can fix it).
+# `now` gives the current IST time (a test or eval can fix it); `reminders`
+# are the reminder tools (M2.7).
 def calendar_agent(chat: Callable, tools: dict[str, Tool], max_steps: int,
                    config: CalendarConfig, now: Callable[[], datetime] = current_time,
-                   ) -> Callable:
+                   reminders: dict[str, Tool] | None = None) -> Callable:
     return agent_node(NAME, lambda state, cloud: run_agent(state, chat, tools, max_steps,
-                                                           now(), config, cloud))
+                                                           now(), config, cloud, reminders))

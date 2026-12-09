@@ -15,6 +15,10 @@ no agent and makes no LLM call, so no tool can run; a question's agents are
 offered only read tools (leo/tools/registry.tools_for_turn).
 M2.5: a request to clear the task list ("Clear my tasks.") is planned to the
 productivity agent by code (leo/language/task_words.py), with no LLM call.
+M2.7 (the user's rule): a message with a reminder word is planned to the
+calendar agent by code (it sets, lists or cancels the reminder in code), and
+a timer message with no reminder word to the productivity agent, with no LLM
+call; a reminder never becomes a timer (leo/language/reminder_words.py).
 """
 
 import logging
@@ -25,6 +29,7 @@ from pydantic import BaseModel, Field, create_model, field_validator
 
 from leo.graph.state import LeoState, chat_messages, latest_user_text
 from leo.language.query_words import is_calendar_query
+from leo.language.reminder_words import asks_reminder, asks_timer
 from leo.language.task_words import asks_to_clear_tasks
 from leo.language.turn_kind import STATEMENT_KIND, turn_kind
 from leo.llm.prompts import load_prompt
@@ -34,6 +39,8 @@ log = logging.getLogger("leo.graph")
 MAX_PLANNED_AGENTS = 2
 CALENDAR_QUERY_TASK = "List the user's calendar events for the time in the message."
 CLEAR_TASKS_TASK = "Delete every open task, after the user's yes."
+REMINDER_TASK = "Handle the user's reminder request."
+TIMER_TASK = "Start the timer the user asks for."
 PROMPT = load_prompt("supervisor")  # prompts/supervisor.yaml: text, agents and examples
 
 
@@ -70,6 +77,15 @@ def plan_model(agents: list[str]) -> type[SupervisorPlan]:
                         agents=(list[names], Field(max_length=MAX_PLANNED_AGENTS)))
 
 
+# (agent, task) planned by code for a reminder or timer message, or None (M2.7).
+def code_planned(text: str, agents: list[str]) -> tuple[str, str] | None:
+    if "calendar" in agents and asks_reminder(text):
+        return "calendar", REMINDER_TASK
+    if "productivity" in agents and asks_timer(text):
+        return "productivity", TIMER_TASK
+    return None
+
+
 # Plan the request. Returns the state update: agent_queue (the agents to run,
 # in order), the task added to plan, hops reset to 0 and turn_kind (M2.3c).
 # With no agents registered, a plain statement, or a reply that fails the
@@ -88,6 +104,11 @@ def supervisor_node(
         log.info("supervisor: task clear planned by code")
         return {"agent_queue": ["productivity"], "hops": 0, "turn_kind": kind,
                 "plan": [*state.get("plan", []), CLEAR_TASKS_TASK]}
+    code_plan = code_planned(text, agents)  # M2.7: reminders and timers
+    if code_plan is not None:
+        log.info("supervisor: %s planned by code", code_plan[0])
+        return {"agent_queue": [code_plan[0]], "hops": 0, "turn_kind": kind,
+                "plan": [*state.get("plan", []), code_plan[1]]}
     if "calendar" in agents and is_calendar_query(text):
         log.info("supervisor: calendar query planned by code")
         return {"agent_queue": ["calendar"], "hops": 0, "turn_kind": kind,

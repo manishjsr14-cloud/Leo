@@ -4,7 +4,7 @@ The responder stores at most one pending action in the state field
 `pending_action` (saved in the thread's checkpoint, so it survives a restart).
 Code decides it, never the model:
   - "approve": the 🔴 calls refused for lack of approval in this turn
-    (cancel_event, delete_task), with their exact arguments and ids, and the
+    (cancel_event, delete_task, delete_reminder from M2.7), with their exact arguments and ids, and the
     names of what they would delete ("'Dentist' (Tue 1 Dec, 4:00-5:00 pm)",
     "'Buy milk'"). Stored only when every item can be named;
   - "choose": a cancel whose event matched several (the candidates, in full);
@@ -20,13 +20,15 @@ user's language (prompts/replies.yaml), with no LLM call.
 from datetime import datetime
 
 from leo.graph.offer_reply import offer_event
+from leo.graph.reminder_reply import say_due
 from leo.graph.result_words import listed_events
 from leo.graph.state import LeoState
 from leo.language.say_time import say_iso_span
 from leo.llm.prompts import load_prompt
 
 # Which template group each 🔴 tool's question uses.
-GROUPS = {"cancel_event": "cancel", "delete_task": "delete_tasks"}
+GROUPS = {"cancel_event": "cancel", "delete_task": "delete_tasks",
+          "delete_reminder": "delete_reminders"}
 
 
 # The reply language for code-written approval texts ("hi" uses Hinglish).
@@ -46,7 +48,11 @@ def refused_calls(results: dict) -> list[dict]:
 
 
 # The name of what one call would delete, or None when it is not known.
+# tasks holds the listed tasks and, under ("reminder", id), the listed reminders.
 def item_name(call: dict, events: dict, tasks: dict) -> str | None:
+    reminder = tasks.get(("reminder", call["args"].get("reminder_id")))
+    if call["tool"] == "delete_reminder" and reminder is not None:
+        return f"'{reminder['text']}' ({say_due(reminder['due'])})"
     if call["tool"] == "cancel_event" and call["args"].get("event_id") in events:
         event = events[call["args"]["event_id"]]
         return f"'{event['title']}' ({say_iso_span(event['start'], event['end'])})"
@@ -57,6 +63,9 @@ def item_name(call: dict, events: dict, tasks: dict) -> str | None:
 
 # The plain title of what one call would delete ("Dentist"), or None.
 def item_title(call: dict, events: dict, tasks: dict) -> str | None:
+    reminder = tasks.get(("reminder", call["args"].get("reminder_id")))
+    if call["tool"] == "delete_reminder" and reminder is not None:
+        return reminder["text"]
     if call["tool"] == "cancel_event" and call["args"].get("event_id") in events:
         return events[call["args"]["event_id"]]["title"]
     if call["tool"] == "delete_task" and call["args"].get("task_id") in tasks:
@@ -64,9 +73,11 @@ def item_title(call: dict, events: dict, tasks: dict) -> str | None:
     return None
 
 
-# The tasks list_tasks returned this turn, by id.
-def listed_tasks(steps: list[dict]) -> dict[int, dict]:
-    return {t["id"]: t for s in steps if s["tool"] == "list_tasks"
+# The tasks list_tasks returned this turn, by id, and the reminders
+# list_reminders returned, by ("reminder", id) (M2.7).
+def listed_tasks(steps: list[dict]) -> dict:
+    lists = {"list_tasks": lambda t: t["id"], "list_reminders": lambda r: ("reminder", r["id"])}
+    return {lists[s["tool"]](t): t for s in steps if s["tool"] in lists
             and isinstance(s.get("result"), list) for t in s["result"]}
 
 

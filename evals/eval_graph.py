@@ -10,6 +10,9 @@ else to the list `audit_rows` (kept in memory, not reported).
 M2.6: `calendar` replaces the mock calendar with other calendar tools (the
 M2.6 check passes the Radicale tools on its throwaway server); every other
 check leaves it out and stays on the mock.
+M2.7: `reminders` replaces the mock reminder tools (the M2.7 check passes the
+real SQLite ones on its temporary database); every other check gets the mock
+reminders, none unless its data has mock_reminders.
 """
 
 from collections.abc import Callable
@@ -20,6 +23,7 @@ from leo.graph.assemble import leo_graph
 from leo.memory.audit import audit_writer
 from leo.tools.mock.calendar import mock_calendar_tools
 from leo.tools.mock.productivity import mock_productivity_tools
+from leo.tools.mock.reminders import mock_reminder_tools
 from leo.tools.mock.research import mock_research_tools
 from leo.tools.registry import by_name
 
@@ -30,11 +34,14 @@ from leo.tools.registry import by_name
 def mock_graph(chat: Callable, config, now: datetime | Callable[[], datetime], data: dict,
                log: list, runs: list, *,
                memory=None, checkpointer=None, conversation=None, audit_conn=None,
-               audit_rows: list | None = None, calendar: dict | None = None):
+               audit_rows: list | None = None, calendar: dict | None = None,
+               reminders: dict | None = None):
     tools = {"productivity": by_name(mock_productivity_tools(log, data.get("mock_tasks"))),
              "research": by_name(mock_research_tools(log, data["mock_weather"])),
              "calendar": calendar if calendar is not None
-             else by_name(mock_calendar_tools(log, data["mock_calendar"]))}
+             else by_name(mock_calendar_tools(log, data["mock_calendar"])),
+             "reminders": reminders if reminders is not None
+             else by_name(mock_reminder_tools(log, data.get("mock_reminders")))}
     rows = [] if audit_rows is None else audit_rows
     clock = now if callable(now) else (lambda: now)
     audit = audit_writer(audit_conn, now=clock) if audit_conn is not None else rows.append

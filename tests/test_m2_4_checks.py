@@ -62,6 +62,8 @@ def test_facts_lost():
 
 # A fake gateway.chat: an empty plan, a summary line with no digits, else a reply with every key.
 def fake_chat(messages, output_model=None, force_cloud=False):
+    if output_model is not None and "agents" not in output_model.model_fields:
+        return llm_result("{}", None, valid=False)  # M2.7: a timer is planned by code
     if output_model is not None:
         return llm_result(json.dumps({"agents": [], "task": "none"}),
                           output_model.model_validate({"agents": [], "task": "none"}))

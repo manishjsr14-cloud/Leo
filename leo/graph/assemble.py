@@ -31,7 +31,9 @@ def unwrapped(name: str, node: Callable) -> Callable:
 
 
 # The compiled graph. `tools` maps "productivity", "research" and "calendar"
-# to each agent's tools by name; all of them are also the approval node's tools.
+# to each agent's tools by name, and "reminders" (M2.7, optional) to the
+# reminder tools the calendar agent uses; all of them are also the approval
+# node's tools.
 def leo_graph(chat: Callable, tools: dict[str, dict[str, Tool]], config: LeoConfig, *,
               memory: MemoryBank | None = None, checkpointer=None,
               conversation: ConversationConfig | None = None,
@@ -43,9 +45,11 @@ def leo_graph(chat: Callable, tools: dict[str, dict[str, Tool]], config: LeoConf
     agents = {
         "productivity": productivity_agent(chat, tools["productivity"], steps),
         "research": research_agent(chat, tools["research"], steps, **research_args),
-        "calendar": calendar_agent(chat, tools["calendar"], steps, config.calendar, now=clock)}
+        "calendar": calendar_agent(chat, tools["calendar"], steps, config.calendar, now=clock,
+                                   reminders=tools.get("reminders", {}))}
     agents = {name: wrap(name, node) for name, node in agents.items()}
-    every_tool = {**tools["productivity"], **tools["research"], **tools["calendar"]}
+    every_tool = {**tools["productivity"], **tools["research"], **tools["calendar"],
+                  **tools.get("reminders", {})}
     return build_graph(chat, agents=agents, config=config, memory=memory, now=now,
                        checkpointer=checkpointer, conversation=conversation,
                        tools=every_tool, audit=audit)

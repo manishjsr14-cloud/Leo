@@ -5,7 +5,8 @@ reached, or a change Leo does not make yet; calendar_notice.py), the offer after
 reply for an event looked up by name (lookup_reply.py), the reply for a single
 successful step (quick_reply.py), the clear or held-event reply
 (calendar_reply.py), and the approval question for calls that wait for the
-user's yes (pending.py, M2.5). None means the responder's model answers.
+user's yes (pending.py, M2.5). M2.7: a reminder outcome is answered first,
+by reminder_reply.py. None means the responder's model answers.
 reply_message wraps a reply as the AIMessage every reply node returns.
 """
 
@@ -19,12 +20,14 @@ from leo.graph.lookup_reply import lookup_reply
 from leo.graph.offer_reply import offer_reply
 from leo.graph.pending import approval_reply
 from leo.graph.quick_reply import quick_reply
+from leo.graph.reminder_reply import reminder_reply
 from leo.graph.state import LeoState
 
 
 # The code-written reply for this turn, or None.
 def code_reply(state: LeoState, now: datetime) -> str | None:
-    return (calendar_notice(state)  # M2.6: unreachable, or not supported yet
+    return (reminder_reply(state)  # M2.7: set, list, ask, or a cancel not found
+            or calendar_notice(state)  # M2.6: unreachable, or not supported yet
             or offer_reply(state, now)  # M2.3c fix round a
             or lookup_reply(state)  # M2.3c follow-up: an event looked up by name
             or quick_reply(state) or calendar_reply(state)

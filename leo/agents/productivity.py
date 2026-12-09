@@ -11,6 +11,8 @@ LLM call; the code reply then answers.
 M2.3c: on a question only the read-only tools are offered.
 M2.5: "Clear my tasks." is done by code (leo/agents/task_clear.py); every
 delete waits for the user's yes. delete_task is never offered to the model.
+M2.7: start_timer is not offered on a message with a reminder word, so a
+reminder never becomes a timer (the supervisor sends those to the calendar).
 """
 
 from collections.abc import Callable
@@ -24,6 +26,7 @@ from leo.agents.tool_steps import code_step, run_tool
 from leo.graph.result_words import result_in_words
 from leo.graph.state import LeoState, latest_user_text
 from leo.language.normalize import has_joiner
+from leo.language.reminder_words import asks_reminder
 from leo.language.task_words import asks_to_clear_tasks
 from leo.llm.prompts import load_prompt
 from leo.tools.base import Tool
@@ -45,7 +48,8 @@ def run_agent(state: LeoState, chat: Callable, tools: dict[str, Tool],
     tools = tools_for_turn(tools, state.get("turn_kind"))  # a question: reads only (M2.3c)
     if "delete_task" in tools and asks_to_clear_tasks(text):  # M2.5: code, then approval
         return clear_tasks(tools)
-    tools = {name: tool for name, tool in tools.items() if name != "delete_task"}
+    left_out = {"delete_task"} | ({"start_timer"} if asks_reminder(text) else set())
+    tools = {name: tool for name, tool in tools.items() if name not in left_out}
     tools = guard_calculate(tools, text)  # numbers must come from the message (M1.8)
     expression = percent_expression(text)
     if expression is not None and "calculate" in tools and not has_joiner(text):

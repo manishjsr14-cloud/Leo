@@ -37,8 +37,13 @@
 # repeating event or does not move an all-day one (leo/graph/calendar_notice.py),
 # all_day for an all-day event in the events reply (never a clock time), and
 # all_day_free for the all-day events a free-time answer mentions.
+# Version 13 (M2.7, reminders, leo/graph/reminder_reply.py): reminder_* for a
+# reminder set (always with its date), the questions when its text or time is
+# missing, the list, a cancel with several or no matches; approve_delete_reminders,
+# approval_done_delete_reminders and not_done_delete_reminders* for the approval
+# of a reminder's removal (leo/graph/pending.py).
 name: replies
-version: 12
+version: 13
 en:
   create_event: "Done! Added '{title}' on {when}."
   move_event: "Done! Moved '{title}' to {when}."
@@ -98,6 +103,20 @@ en:
   not_supported_all_day: "{titles}: I can't move all-day events yet, so nothing was changed."
   all_day: "all day"
   all_day_free: " All day: {events}."
+  reminder_set: "Reminder set: '{text}', {when}."
+  reminder_failed: "I couldn't set that reminder, so nothing was saved."
+  reminder_ask_when: "When should I remind you about '{text}'? Tell me a day and time; nothing is set yet."
+  reminder_ask_past: "That time has already passed. When should I remind you about '{text}'? Nothing is set yet."
+  reminder_ask_what: "What should I remind you about, and when? Nothing is set yet."
+  reminder_list: "Your reminders: {items}."
+  reminder_list_failed: "I couldn't read your reminders right now."
+  no_reminders: "You have no reminders."
+  reminder_cancel_several: "More than one reminder matches: {items}. Which one should I remove? Nothing was removed."
+  reminder_cancel_none: "I couldn't find a reminder for '{name}', so nothing was removed."
+  approve_delete_reminders: "Should I remove the reminder {items}? Say yes or no; nothing is removed until you say yes."
+  approval_done_delete_reminders: "Done! Removed the reminder {items}."
+  not_done_delete_reminders: "{items} was not removed{why}."
+  not_done_delete_reminders_many: "{items} were not removed{why}."
 hinglish:
   create_event: "Ho gaya! '{title}' {when} calendar mein daal diya."
   move_event: "Ho gaya! '{title}' ko {when} pe shift kar diya."
@@ -157,3 +176,17 @@ hinglish:
   not_supported_all_day: "{titles}: poore din wale events main abhi move nahi kar sakta, isliye kuch nahi badla."
   all_day: "poora din"
   all_day_free: " Poore din: {events}."
+  reminder_set: "Reminder laga diya: '{text}', {when}."
+  reminder_failed: "Ye reminder nahi lag paaya, isliye kuch save nahi hua."
+  reminder_ask_when: "'{text}' ke liye kab yaad dilaun? Din aur time bataiye; abhi kuch set nahi kiya."
+  reminder_ask_past: "Woh time nikal chuka hai. '{text}' ke liye kab yaad dilaun? Abhi kuch set nahi kiya."
+  reminder_ask_what: "Kis baare mein aur kab yaad dilaun? Abhi kuch set nahi kiya."
+  reminder_list: "Aapke reminders: {items}."
+  reminder_list_failed: "Abhi aapke reminders nahi padh paaya."
+  no_reminders: "Aapka koi reminder nahi hai."
+  reminder_cancel_several: "Ek se zyada reminder mile: {items}. Kaunsa hataun? Kuch nahi hataya."
+  reminder_cancel_none: "'{name}' ka koi reminder nahi mila, isliye kuch nahi hataya."
+  approve_delete_reminders: "Reminder {items} hata doon? Haan ya nahi? Aapke haan ke bina kuch nahi hatega."
+  approval_done_delete_reminders: "Ho gaya! Reminder {items} hata diya."
+  not_done_delete_reminders: "{items} nahi hataya{why}."
+  not_done_delete_reminders_many: "{items} nahi hataye{why}."

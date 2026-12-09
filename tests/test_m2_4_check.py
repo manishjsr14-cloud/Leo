@@ -18,7 +18,11 @@ ALL_KEYS = "B3, 1:30, 12956, HX4471, Govind, 25000"
 
 
 # A fake gateway.chat: an empty plan for the supervisor, a summary line, else a reply.
+# M2.7: a timer is planned by code, so an agent's step schema is asked too; it
+# gets an invalid reply (the agent stops), as the empty plan fits no step.
 def fake_chat(messages, output_model=None, force_cloud=False):
+    if output_model is not None and "agents" not in output_model.model_fields:
+        return llm_result("{}", None, valid=False)
     if output_model is not None:
         parsed = output_model.model_validate({"agents": [], "task": "none"})
         return llm_result(json.dumps({"agents": [], "task": "none"}), parsed)
