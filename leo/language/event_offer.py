@@ -8,12 +8,17 @@ model never writes that reply, and nothing is added.
 
 No offer when the message holds a past-tense word ("Kal Rahul ka call aaya
 tha") or the parsed date is before today. A time the parser cannot read
-("this evening") gives no offer: the model replies as before. The word lists
-were fixed in the approved fix-round proposal, before the code.
+gives no offer: the model replies as before. The word lists were fixed in the
+approved fix-round proposal, before the code.
+M2.7 follow-up (the user's rule): a part of the day with no day word and no
+clock time ("Shaam ko meeting hai", "this evening") means today, or tomorrow
+when that part has already ended (config.yaml calendar.day_parts), the same
+rule as a reminder time already past. The offer then asks what time.
 """
 
-from datetime import datetime
+from datetime import datetime, timedelta
 
+from leo.config import load_config
 from leo.language import time_words as w
 from leo.language.memory_words import words_of
 from leo.language.time_parser import ParsedTime, parse_time
@@ -34,6 +39,9 @@ def event_time(text: str, now: datetime) -> ParsedTime | None:
     parsed = parse_time(text, now)
     if parsed.status == "ask":
         return parsed
+    part = part_of_day(text)
+    if parsed.status == "not_understood" and part is not None:
+        return ParsedTime(status="ok", date=part_day(part, now))
     if parsed.status == "ok" and parsed.date is not None and parsed.date >= now.date():
         return parsed
     return None
@@ -42,3 +50,9 @@ def event_time(text: str, now: datetime) -> ParsedTime | None:
 # The part of the day the message names ("morning", "evening", ...), or None.
 def part_of_day(text: str) -> str | None:
     return next((w.PERIODS[word] for word in words_of(text) if word in w.PERIODS), None)
+
+
+# The day a part of the day alone means: today, or tomorrow once it has ended.
+def part_day(part: str, now: datetime):
+    end = load_config().calendar.day_parts[part][1]
+    return now.date() + timedelta(days=1 if now.hour >= end else 0)

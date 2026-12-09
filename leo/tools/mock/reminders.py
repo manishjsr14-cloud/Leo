@@ -13,7 +13,7 @@ from leo.tools.base import Tool, ToolArgs, ToolCall, ToolError, plain
 from leo.tools.reminder_tools import ist_text, make_tools
 
 
-# Build the 3 mock reminder tools on `reminders` ([{id, text, due}], none unless given).
+# Build the 4 mock reminder tools on `reminders` ([{id, text, due}], none unless given).
 def mock_reminder_tools(log: list[ToolCall], reminders: list[dict] | None = None) -> list[Tool]:
     saved = copy.deepcopy(reminders or [])
 
@@ -40,6 +40,14 @@ def mock_reminder_tools(log: list[ToolCall], reminders: list[dict] | None = None
     def list_reminders(args) -> list[dict]:
         return sorted(copy.deepcopy(saved), key=lambda r: datetime.fromisoformat(r["due"]))
 
+    # Move one reminder to a new due time (the mock has no firing, so none is refused).
+    def move_reminder(args) -> dict:
+        for reminder in saved:
+            if reminder["id"] == args.reminder_id:
+                reminder["due"] = ist_text(args.due)
+                return dict(reminder)
+        raise ToolError(f"no reminder with id {args.reminder_id}")
+
     # Remove one reminder by id (🔴: only after approval).
     def delete_reminder(args) -> dict:
         for reminder in saved:
@@ -50,5 +58,5 @@ def mock_reminder_tools(log: list[ToolCall], reminders: list[dict] | None = None
         raise ToolError(f"no reminder with id {args.reminder_id}")
 
     functions = {"set_reminder": set_reminder, "list_reminders": list_reminders,
-                 "delete_reminder": delete_reminder}
+                 "move_reminder": move_reminder, "delete_reminder": delete_reminder}
     return make_tools({name: logged(name, fn) for name, fn in functions.items()})

@@ -17,6 +17,10 @@ it gets the expired reply, any other message is handled as a new one and its
 reply says what was not done "because the request expired". A yes or no
 with nothing pending gets "nothing is waiting for an answer" (no tool call,
 no model call, no audit row).
+M2.7 follow-up: the three "when?" questions (remind_when, offer_time,
+remind_ampm) are answered in leo/graph/time_answer.py, after the same expiry
+check; an expired one gets the expired reply when the answer is a time answer
+or a yes/no.
 A clear is approved or rejected as a whole. Every approved, rejected, dropped
 or expired pending action gets one audit row (leo/memory/audit.py). The node
 runs first in the graph; when it answered, the turn ends there.
@@ -27,9 +31,9 @@ from datetime import datetime
 
 from pydantic import ValidationError
 
-from leo.graph.code_reply import reply_message
 from leo.graph.pending import approval_text, item_name
 from leo.graph.pending_end import (
+    answered,
     expired_text,
     handled_as_new,
     is_expired,
@@ -37,6 +41,8 @@ from leo.graph.pending_end import (
 )
 from leo.graph.result_words import result_in_words
 from leo.graph.state import LeoState, latest_user_text
+from leo.graph.time_answer import TIME_KINDS, answer_time_question
+from leo.language.answer_time import is_time_answer
 from leo.language.answer_words import answer_of
 from leo.language.say_time import say_iso_span
 from leo.language.time_parser import parse_time, split_words
@@ -46,8 +52,11 @@ from leo.tools.base import Tool, ToolError
 from leo.tools.registry import UnknownToolError, call_tool
 
 
-# The tool calls a pending action stands for, as stored in the audit log.
+# The tool calls a pending action stands for, as stored in the audit log
+# (none for a "when?" question: its row holds the write that ran, if any).
 def calls_of(pending: dict) -> list[dict]:
+    if pending["kind"] in TIME_KINDS:
+        return []
     if pending["kind"] == "approve":
         return pending["calls"]
     if pending["kind"] == "offer":
@@ -82,12 +91,6 @@ def run_approved(tools: dict[str, Tool], calls: list[dict], names: list[str]):
     return ran, failed
 
 
-# The update for a message the node answered itself.
-def answered(text: str, pending: dict | None = None, actions: list[str] | None = None) -> dict:
-    return {"messages": [reply_message(text, actions=actions)], "pending_action": pending,
-            "approval_answered": True, "ended_action": None}
-
-
 # The reply after a yes: run the stored action and say what was done.
 def run_yes(pending: dict, tools: dict[str, Tool], templates: dict) -> dict:
     if pending["kind"] == "offer":
@@ -117,18 +120,21 @@ def approval_node(state: LeoState, tools: dict[str, Tool], now: datetime,
         return {"pending_action": None, "approval_answered": False, "ended_action": None}
     templates = load_prompt("replies").extra(pending["language"])
 
-    # One audit row for this pending action.
-    def record(outcome: str) -> None:
+    # One audit row for this pending action (`calls`: the write that ran, if given).
+    def record(outcome: str, calls: list[dict] | None = None) -> None:
         if audit is not None:
-            audit({"kind": pending["kind"], "outcome": outcome, "calls": calls_of(pending),
-                   "answer": text})
+            audit({"kind": pending["kind"], "outcome": outcome,
+                   "calls": calls_of(pending) if calls is None else calls, "answer": text})
 
+    timed = pending["kind"] in TIME_KINDS
     if is_expired(pending, now, expiry_minutes):
         record("expired")
         picked = pending["kind"] == "choose" and pick(pending["candidates"], text, now)
-        if answer is not None or picked:
+        if answer is not None or picked or (timed and is_time_answer(text)):
             return answered(expired_text(pending))
         return handled_as_new(pending, expired=True)
+    if timed:
+        return answer_time_question(pending, text, answer, tools, now, record)
     if answer == "no":
         record("rejected")
         return answered(templates["offer_rejected" if pending["kind"] == "offer"

@@ -13,11 +13,17 @@ All in code, no model call; the texts are in prompts/replies.yaml:
   - a message made only of yes/no words with nothing pending gets the
     "nothing is waiting for an answer" reply (English when every word is
     yes, no, ok or okay; Hinglish otherwise).
+M2.7 follow-up: the three "when?" questions (leo/graph/time_answer.py) end
+the same way; their expired replies and not-done lines name the reminder or
+the offered event (reminder_expired, ampm_expired; not_done_reminder,
+not_done_ampm, not_done_offer).
 """
 
 from datetime import datetime, timedelta
 
+from leo.graph.code_reply import reply_message
 from leo.graph.pending import GROUPS, joined, reply_language
+from leo.graph.reminder_reply import say_due
 from leo.graph.state import LeoState
 from leo.language.time_parser import split_words
 from leo.llm.prompts import load_prompt
@@ -34,7 +40,14 @@ def is_expired(pending: dict, now: datetime, minutes: int) -> bool:
 # The expired reply for an answer that came too late, in the pending action's language.
 def expired_text(pending: dict) -> str:
     templates = load_prompt("replies").extra(pending["language"])
-    return templates["offer_expired" if pending["kind"] == "offer" else "pending_expired"]
+    if pending["kind"] == "remind_when":
+        return templates["reminder_expired"].format(text=pending["text"])
+    if pending["kind"] == "remind_ampm":
+        reminder = pending["reminder"]
+        return templates["ampm_expired"].format(text=reminder["text"],
+                                                when=say_due(reminder["due"]))
+    return templates["offer_expired" if pending["kind"] in ("offer", "offer_time")
+                     else "pending_expired"]
 
 
 # The "nothing is waiting for an answer" reply, in the yes/no words' language.
@@ -49,6 +62,13 @@ def nothing_pending_text(text: str) -> str:
 def not_done_groups(pending: dict) -> list[tuple[str, list[str]]]:
     if pending["kind"] == "offer":
         return [("offer", [f"'{pending['event']['title']}'"])]
+    if pending["kind"] == "offer_time":
+        return [("offer", [f"'{pending['title']}'"])]
+    if pending["kind"] == "remind_when":
+        return [("reminder", [f"'{pending['text']}'"])]
+    if pending["kind"] == "remind_ampm":
+        reminder = pending["reminder"]
+        return [("ampm", [f"'{reminder['text']}' ({say_due(reminder['due'])})"])]
     if pending["kind"] == "choose":
         titles = dict.fromkeys(e["title"] for e in pending["candidates"])
         return [("cancel", [f"'{t}'" for t in titles])]
@@ -65,6 +85,13 @@ def not_done_groups(pending: dict) -> list[tuple[str, list[str]]]:
 # The state's note about a pending action the new message ended without running.
 def ended_note(pending: dict, expired: bool = False) -> dict:
     return {"groups": not_done_groups(pending), "expired": expired}
+
+
+# The update for a message the approval node answered itself; `pending` is
+# the question it leaves, if any (split out of approval.py for time_answer.py).
+def answered(text: str, pending: dict | None = None, actions: list[str] | None = None) -> dict:
+    return {"messages": [reply_message(text, actions=actions)], "pending_action": pending,
+            "approval_answered": True, "ended_action": None}
 
 
 # The update for a new message that ended the pending action without running it.

@@ -42,8 +42,14 @@
 # missing, the list, a cancel with several or no matches; approve_delete_reminders,
 # approval_done_delete_reminders and not_done_delete_reminders* for the approval
 # of a reminder's removal (leo/graph/pending.py).
+# Version 14 (M2.7 follow-up, answering Leo's "when?", leo/graph/time_answer.py):
+# offer_ask_time after an offer with no clock time; offer_no_time, offer_past;
+# reminder_no_time, reminder_not_set, reminder_expired for the "when should I
+# remind you?" question; reminder_moved, reminder_kept, reminder_unchanged,
+# reminder_fired, reminder_move_past, reminder_move_failed, ampm_expired for the
+# am/pm question; not_done_reminder and not_done_ampm for a dropped question.
 name: replies
-version: 13
+version: 14
 en:
   create_event: "Done! Added '{title}' on {when}."
   move_event: "Done! Moved '{title}' to {when}."
@@ -117,6 +123,21 @@ en:
   approval_done_delete_reminders: "Done! Removed the reminder {items}."
   not_done_delete_reminders: "{items} was not removed{why}."
   not_done_delete_reminders_many: "{items} were not removed{why}."
+  offer_ask_time: " If yes, at what time?"
+  offer_no_time: "I need a time for that, so '{title}' was not added to your calendar."
+  offer_past: "That time has already passed, so '{title}' was not added to your calendar."
+  reminder_no_time: "I need a time for that, so the reminder '{text}' was not set."
+  reminder_not_set: "Okay, the reminder '{text}' was not set."
+  reminder_expired: "That question expired, so the reminder '{text}' was not set."
+  reminder_moved: "Done! Moved the reminder '{text}' to {when}."
+  reminder_kept: "Okay, the reminder '{text}' stays at {when}."
+  reminder_unchanged: "The reminder '{text}' was not changed; it stays at {when}. Tell me the right time to change it."
+  reminder_fired: "The reminder '{text}' has already fired, so nothing was changed."
+  reminder_move_past: "That time has already passed, so the reminder '{text}' was not changed; it stays at {when}."
+  reminder_move_failed: "I couldn't change that reminder; '{text}' stays at {when}."
+  ampm_expired: "That question expired, so the reminder '{text}' was not changed; it stays at {when}."
+  not_done_reminder: "The reminder {items} was not set{why}."
+  not_done_ampm: "The reminder {items} was not changed{why}."
 hinglish:
   create_event: "Ho gaya! '{title}' {when} calendar mein daal diya."
   move_event: "Ho gaya! '{title}' ko {when} pe shift kar diya."
@@ -190,3 +211,18 @@ hinglish:
   approval_done_delete_reminders: "Ho gaya! Reminder {items} hata diya."
   not_done_delete_reminders: "{items} nahi hataya{why}."
   not_done_delete_reminders_many: "{items} nahi hataye{why}."
+  offer_ask_time: " Haan to kis time?"
+  offer_no_time: "Iske liye time chahiye, isliye '{title}' calendar mein nahi daala."
+  offer_past: "Woh time nikal chuka hai, isliye '{title}' calendar mein nahi daala."
+  reminder_no_time: "Iske liye time chahiye, isliye '{text}' ka reminder set nahi kiya."
+  reminder_not_set: "Theek hai, '{text}' ka reminder set nahi kiya."
+  reminder_expired: "Woh sawaal expire ho gaya, isliye '{text}' ka reminder set nahi kiya."
+  reminder_moved: "Ho gaya! '{text}' ka reminder {when} kar diya."
+  reminder_kept: "Theek hai, '{text}' ka reminder {when} hi rahega."
+  reminder_unchanged: "'{text}' ka reminder nahi badla; woh {when} hai. Badalna ho to sahi time bataiye."
+  reminder_fired: "'{text}' ka reminder pehle hi aa chuka hai, isliye kuch nahi badla."
+  reminder_move_past: "Woh time nikal chuka hai, isliye '{text}' ka reminder nahi badla; woh {when} hai."
+  reminder_move_failed: "Ye reminder badal nahi paaya; '{text}' {when} hi hai."
+  ampm_expired: "Woh sawaal expire ho gaya, isliye '{text}' ka reminder nahi badla; woh {when} hai."
+  not_done_reminder: "Reminder {items} set nahi kiya{why}."
+  not_done_ampm: "Reminder {items} nahi badla{why}."

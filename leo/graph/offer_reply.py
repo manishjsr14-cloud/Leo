@@ -16,8 +16,11 @@ time and lasts calendar.default_event_minutes. Follow-up (the user's rule): the
 title also takes the content word right before the event word ("client
 meeting" -> "Client meeting"); a content word is one that can name an event
 (leo/language/event_names.py: not filler, a day, clock or "do" word) and is
-not in NOT_NAME ("Neha ke saath dinner" -> "Dinner", "ek shaadi" -> "Shaadi"). An offer with no clock time
-("Mon 30 Nov, morning") is not kept (known limit).
+not in NOT_NAME ("Neha ke saath dinner" -> "Dinner", "ek shaadi" -> "Shaadi").
+M2.7 follow-up (the user's rules): an offer with no clock time ("Mon 30 Nov,
+evening") also asks what time (offer_ask_time) and is kept as an "offer_time"
+pending question (offer_question); a time in the next message adds the event
+(leo/graph/time_answer.py).
 """
 
 from datetime import datetime, timedelta
@@ -73,8 +76,9 @@ def offer_reply(state: LeoState, now: datetime) -> str | None:
     if language not in ("en", "hinglish"):
         return None
     text, templates = latest_user_text(state), load_prompt("replies").extra(language)
-    return templates["calendar_offer"].format(title=offer_title(text),
-                                              when=offer_when(text, parsed, templates))
+    offer = templates["calendar_offer"].format(title=offer_title(text),
+                                               when=offer_when(text, parsed, templates))
+    return offer if parsed.time is not None else offer + templates["offer_ask_time"]
 
 
 # The event an offer with a clock time would add: {"title", "start", "end"}
@@ -87,3 +91,15 @@ def offer_event(state: LeoState, now: datetime, minutes: int) -> dict | None:
     start = datetime.combine(parsed.date, parsed.time, now.tzinfo)
     return {"title": offer_title(latest_user_text(state)), "start": start.isoformat(),
             "end": (start + timedelta(minutes=minutes)).isoformat()}
+
+
+# The "offer_time" question an offer with no clock time leaves: the title, the
+# date, the part of the day it named (or None) and the event's length; or None.
+def offer_question(state: LeoState, now: datetime, minutes: int) -> dict | None:
+    parsed = offered(state, now)
+    if (parsed is None or parsed.status == "ask" or parsed.time is not None
+            or state.get("language") not in ("en", "hinglish")):
+        return None
+    text = latest_user_text(state)
+    return {"kind": "offer_time", "title": offer_title(text), "date": parsed.date.isoformat(),
+            "period": part_of_day(text), "minutes": minutes}

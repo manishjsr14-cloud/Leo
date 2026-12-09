@@ -8,7 +8,12 @@ Code decides it, never the model:
     names of what they would delete ("'Dentist' (Tue 1 Dec, 4:00-5:00 pm)",
     "'Buy milk'"). Stored only when every item can be named;
   - "choose": a cancel whose event matched several (the candidates, in full);
-  - "offer": the event a code-written offer with a clock time would add.
+  - "offer": the event a code-written offer with a clock time would add;
+  - M2.7 follow-up, the three "when?" questions (answered in
+    leo/graph/time_answer.py): "remind_when" (a reminder with no time: its
+    text), "offer_time" (an offer with no clock time: title, date, part of the
+    day, length) and "remind_ampm" (a reminder set with an assumed am/pm: the
+    saved reminder, id, text and due).
 Every entry also keeps "at", the time of the reply that asked (the graph's
 clock), for its expiry (leo/graph/pending_end.py), and an "approve" entry the
 plain titles of its items ("Dentist"), for the "was not cancelled" line.
@@ -19,7 +24,7 @@ user's language (prompts/replies.yaml), with no LLM call.
 
 from datetime import datetime
 
-from leo.graph.offer_reply import offer_event
+from leo.graph.offer_reply import offer_event, offer_question
 from leo.graph.reminder_reply import say_due
 from leo.graph.result_words import listed_events
 from leo.graph.state import LeoState
@@ -107,14 +112,34 @@ def choose_entry(state: LeoState) -> dict | None:
             "candidates": [events[i] for i in lookup["ids"]], "language": reply_language(state)}
 
 
+# The "remind_when" or "remind_ampm" question a reminder reply asked, or None.
+def reminder_entry(state: LeoState) -> dict | None:
+    outcome = (state.get("agent_results") or {}).get("calendar")
+    reminder = outcome.get("reminder") if isinstance(outcome, dict) else None
+    if reminder is None:
+        return None
+    if reminder["kind"] == "ask_when":
+        return {"kind": "remind_when", "text": reminder["text"],
+                "language": reply_language(state)}
+    result = outcome["steps"][0].get("result") if outcome.get("steps") else None
+    if (reminder["kind"] == "set" and reminder.get("assumed_ampm")
+            and isinstance(result, dict) and "error" not in result):
+        return {"kind": "remind_ampm", "reminder": result, "language": reply_language(state)}
+    return None
+
+
 # The pending action this turn leaves, asked at `now`, or None.
 def pending_from(state: LeoState, now: datetime, minutes: int) -> dict | None:
-    entry = approve_entry(state) or choose_entry(state)
+    entry = approve_entry(state) or choose_entry(state) or reminder_entry(state)
     if entry is None:
         event = offer_event(state, now, minutes)
-        if event is None:
+        question = offer_question(state, now, minutes)
+        if event is not None:
+            entry = {"kind": "offer", "event": event, "language": reply_language(state)}
+        elif question is not None:
+            entry = {**question, "language": reply_language(state)}
+        else:
             return None
-        entry = {"kind": "offer", "event": event, "language": reply_language(state)}
     return {**entry, "at": now.isoformat()}
 
 

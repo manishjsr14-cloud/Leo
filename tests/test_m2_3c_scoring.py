@@ -20,7 +20,7 @@ def call(tool: str, result=None) -> dict:
 def test_writes():
     assert sc.WRITES == {"create_event", "move_event", "cancel_event", "add_task",
                          "complete_task", "add_note", "start_timer", "delete_task",
-                         "set_reminder", "delete_reminder"}
+                         "set_reminder", "move_reminder", "delete_reminder"}
 
 
 # Every part met: no statement call, reads only for the question, the write ran.

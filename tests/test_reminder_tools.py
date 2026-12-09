@@ -20,13 +20,14 @@ def real(tmp_path, added=None, log=None):
                                        on_set=added, log=log))
 
 
-# Tiers: set 🟡, list 🟢 read-only, delete 🔴; mock and real agree.
+# Tiers: set and move 🟡, list 🟢 read-only, delete 🔴; mock and real agree.
 def test_tiers(tmp_path):
     for tools in (real(tmp_path), by_name(mock_reminder_tools([]))):
         assert tools["set_reminder"].tier is Tier.NOTIFY
         assert tools["list_reminders"].tier is Tier.SAFE and tools["list_reminders"].read_only
         assert tools["delete_reminder"].tier is Tier.CONFIRM
         assert not tools["set_reminder"].read_only
+        assert tools["move_reminder"].tier is Tier.NOTIFY and not tools["move_reminder"].read_only
 
 
 # set saves the row in IST, hands it to the scheduler, and list returns it.
@@ -84,3 +85,51 @@ def test_mock(tmp_path):
     call_tool(tools, "delete_reminder", {"reminder_id": 4}, approved=True)
     assert [r["text"] for r in call_tool(tools, "list_reminders", {})] == ["a"]
     assert [c.tool for c in log][-1] == "list_reminders"
+
+
+# move changes the due time of a reminder not yet fired and hands it to the scheduler again.
+def test_move(tmp_path):
+    added = []
+    tools = real(tmp_path, added.append)
+    made = call_tool(tools, "set_reminder", {"text": "check-in",
+                                             "due": "2026-11-30T13:00:00+05:30"})
+    moved = call_tool(tools, "move_reminder", {"reminder_id": made["id"],
+                                               "due": "2026-12-01T01:00:00+05:30"})
+    assert moved == {"id": made["id"], "text": "check-in", "due": "2026-12-01T01:00:00+05:30"}
+    assert [r["due"] for r in call_tool(tools, "list_reminders", {})] == [moved["due"]]
+    assert added[-1] == moved and len(added) == 2
+
+
+# A reminder that has fired (claimed) is not moved, and nothing new is made.
+def test_move_refuses_fired(tmp_path):
+    tools = real(tmp_path)
+    made = call_tool(tools, "set_reminder", {"text": "check-in",
+                                             "due": "2026-11-30T13:00:00+05:30"})
+    with open_db(tmp_path / "leo.db") as conn:
+        conn.execute("UPDATE reminders SET claimed_at = ?", (NOW.isoformat(),))
+        conn.commit()
+    with pytest.raises(ToolError, match="already fired"):
+        call_tool(tools, "move_reminder", {"reminder_id": made["id"],
+                                           "due": "2026-12-01T01:00:00+05:30"})
+    with open_db(tmp_path / "leo.db") as conn:
+        rows = conn.execute("SELECT due_at FROM reminders").fetchall()
+    assert [r["due_at"] for r in rows] == ["2026-11-30T13:00:00+05:30"]
+
+
+# A past time or an unknown id is refused.
+def test_move_refuses_past_and_unknown(tmp_path):
+    tools = real(tmp_path)
+    with pytest.raises(ToolError):
+        call_tool(tools, "move_reminder", {"reminder_id": 1, "due": "2026-12-01T01:00:00+05:30"})
+    made = call_tool(tools, "set_reminder", {"text": "a", "due": "2026-11-30T13:00:00+05:30"})
+    with pytest.raises(ToolError, match="already passed"):
+        call_tool(tools, "move_reminder", {"reminder_id": made["id"],
+                                           "due": "2026-11-30T08:00:00+05:30"})
+
+
+# The mock moves a reminder too.
+def test_mock_move():
+    tools = by_name(mock_reminder_tools([], [{"id": 4, "text": "dawai",
+                                              "due": "2026-12-01T08:00:00+05:30"}]))
+    call_tool(tools, "move_reminder", {"reminder_id": 4, "due": "2026-12-01T09:00:00+05:30"})
+    assert call_tool(tools, "list_reminders", {})[0]["due"] == "2026-12-01T09:00:00+05:30"

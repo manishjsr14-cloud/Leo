@@ -1,7 +1,7 @@
 """Argument schemas for the reminder tools (M2.7, architecture section 9).
 
 Shared by the real SQLite tools and the mock tools. The model is never
-offered set_reminder or delete_reminder (the user's rule): code fills every
+offered set_reminder, move_reminder or delete_reminder (the user's rule): code fills every
 argument (leo/agents/reminder_request.py). A due time with no time zone is
 read as IST, as the calendar's are.
 """
@@ -27,3 +27,10 @@ class DeleteReminderArgs(ToolArgs):
     """Arguments for delete_reminder (🔴): the id of the reminder to remove."""
 
     reminder_id: int = Field(ge=1)
+
+
+class MoveReminderArgs(ToolArgs):
+    """Arguments for move_reminder: the reminder's id and its new due time (IST)."""
+
+    reminder_id: int = Field(ge=1)
+    due: IstDatetime

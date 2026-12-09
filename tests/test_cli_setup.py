@@ -33,7 +33,7 @@ def test_default_graph_uses_leo_graph_with_every_tool_and_the_audit(tmp_path, mo
     monkeypatch.setattr(cli_setup, "leo_graph", fake_leo_graph)
     assert cli_setup.default_graph(lambda line: None) == "graph"
     assert set(seen["tools"]) == {"productivity", "research", "calendar", "reminders"}
-    assert sum(len(t) for t in seen["tools"].values()) == 19
+    assert sum(len(t) for t in seen["tools"].values()) == 20  # M2.7 follow-up: move_reminder
     assert "delete_task" in seen["tools"]["productivity"]
     assert seen["memory"].db is not None and seen["audit"] is not None
     assert seen["checkpointer"] is not None and seen["conversation"] is not None
