@@ -7,6 +7,8 @@ every firing. The check's clock drives the scheduler: at every turn's "at",
 before the message, fire_due runs at that time (the scheduler's own fire
 step); a "start" turn runs the start's catch-up instead; a "restart" turn is
 a new process (evals/m2_7_child.py) on the same database.
+M2.7 follow-up: each record also holds "reminders_after", the due times of the
+reminders not yet fired after the turn, read from the table (no tool call).
 """
 
 import json
@@ -36,6 +38,13 @@ def seed(db: Path, reminders: list[dict], now: str) -> None:
         for r in reminders:
             c.execute("INSERT INTO reminders (text, due_at, created_at) VALUES (?, ?, ?)",
                       (r["text"], r["due"], now))
+
+
+# The due times of the reminders not yet fired, soonest first, read from the table.
+def waiting_dues(db: Path) -> list[str]:
+    with guarded(open_db(db)).read() as c:
+        rows = c.execute("SELECT due_at FROM reminders WHERE claimed_at IS NULL").fetchall()
+    return sorted((r["due_at"] for r in rows), key=datetime.fromisoformat)
 
 
 # The scheduler's step at `at`: the start's catch-up, or fire_due; fired reminders.
@@ -84,7 +93,7 @@ def run_dialog(dialog: dict, db: Path, bank, config, data: dict) -> list[dict]:
                 reply = f"FAILED: {error!r}"
         records.append({"at": at.isoformat(), "text": turn.get("text"), "reply": reply,
                         "restart": bool(turn.get("restart")), "start": bool(turn.get("start")),
-                        "fired": fired,
+                        "fired": fired, "reminders_after": waiting_dues(db),
                         "tool_log": [c.model_dump(mode="json") for c in log[before[0]:]],
                         "agents": [name for name, _ in runs[before[1]:]],
                         "llm_calls": len(chat.calls) - before[2]})

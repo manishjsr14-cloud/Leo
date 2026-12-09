@@ -1,4 +1,4 @@
-"""Tests for the rerun runner's judging (evals/rerun_all.py): stop at the first miss."""
+﻿"""Tests for the rerun runner's judging (evals/rerun_all.py): stop at the first miss."""
 
 import sys
 from pathlib import Path
@@ -64,8 +64,8 @@ def test_m1_10():
 # The list holds every check the user named, the M2.6 check first.
 def test_check_list():
     names = [name for name, *_ in CHECKS]
-    assert names[0] == "m2_6_radicale_check"
-    assert len(names) == len(set(names)) == 12
+    assert names[:2] == ["m2_7_reminder_check", "m2_6_radicale_check"]  # M2.7 follow-up
+    assert len(names) == len(set(names)) == 13
 
 
 # --from starts at a named check; an unknown name stops before anything runs.
