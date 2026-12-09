@@ -22,6 +22,7 @@ from leo.config_sections import (
     EmbedderConfig,
     GraphConfig,
     MemoryConfig,
+    RemindersConfig,
     ServerConfig,
     StorageConfig,
     TracingConfig,
@@ -52,6 +53,7 @@ __all__ = [
     "MemoryConfig",
     "PrimaryLLM",
     "RadicaleConfig",
+    "RemindersConfig",
     "ResearchConfig",
     "Secrets",
     "ServerConfig",
@@ -75,6 +77,7 @@ class LeoConfig(Strict):
     graph: GraphConfig
     conversation: ConversationConfig
     approval: ApprovalConfig
+    reminders: RemindersConfig
     storage: StorageConfig
     embedder: EmbedderConfig
     memory: MemoryConfig

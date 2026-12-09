@@ -57,6 +57,10 @@ conversation:                      # checkpoints and rolling summary (M2.4, sect
 approval:                          # pending actions (M2.5 follow-up: how a pending action ends)
   expiry_minutes: 10               # an answer more than this many minutes after the question runs nothing
 
+reminders:                         # reminder scheduler (M2.7, section 9.1)
+  notifier: windows                # windows: a toast (deploy/windows/toast.py); mock: only logged
+  late_after_seconds: 60           # a reminder fired more than this after its due time is marked late
+
 storage:
   db_path: leo_data/leo.db         # relative to the project folder; git-ignored (section 7)
 

@@ -10,6 +10,10 @@ connection per part (leo/memory/storage.py): tasks, memory, checkpoints and
 the audit log never share a connection.
 M2.5: the approval node runs approved deletes and accepted offers on the same tools.
 The graph is built by leo/graph/assemble.py, the same function every check uses.
+M2.7: the reminder scheduler starts first, on its own connection: missed
+reminders fire once, marked late, then every reminder still to come gets its
+job; set_reminder hands new ones to it. A fired reminder is shown by the
+configured notifier (a Windows toast) and printed in the chat.
 """
 
 import threading
@@ -18,8 +22,12 @@ from collections.abc import Callable
 from leo.config import load_config, load_secrets
 from leo.graph.assemble import leo_graph
 from leo.llm import gateway
+from leo.memory.guarded import guarded
 from leo.memory.storage import open_storage
+from leo.memory.store import open_db
 from leo.ml.embedder import load_embedder
+from leo.reminders.notify import pick_notifier
+from leo.reminders.scheduler import start_scheduler
 from leo.tools.calendar_backend import calendar_tools
 from leo.tools.real.research import real_research_tools
 from leo.tools.registry import by_name
@@ -37,6 +45,16 @@ def timer_ringer(output_fn: Callable[[str], None], make_timer=threading.Timer):
     return schedule
 
 
+# A notifier that shows the reminder with `show` and prints it in the chat.
+def reminder_notifier(show: Callable[[dict], None], output_fn: Callable[[str], None]):
+    # Show it, then print one line; a failed toast still prints.
+    def notify(fired: dict) -> None:
+        late = " (late)" if fired["late"] else ""
+        output_fn(f"\n⏰ Reminder{late}: {fired['text']}")
+        show(fired)
+    return notify
+
+
 # The real graph: the productivity agent with real tools on leo_data/leo.db,
 # the research agent with the real web and weather tools, the calendar agent
 # on the configured calendar (Radicale or the mock, M2.6), long-term memory, and the
@@ -46,11 +64,16 @@ def default_graph(output_fn: Callable[[str], None]):
     web = by_name(real_research_tools(config.research))
     calendar, which = calendar_tools(config.calendar, load_secrets())
     output_fn(which)
+    path = config.storage.resolved_db_path()
+    notify = reminder_notifier(pick_notifier(config.reminders.notifier), output_fn)
+    scheduler = start_scheduler(guarded(open_db(path)), notify,
+                                config.reminders.late_after_seconds)
     output_fn("Loading the embedder for memory...")
-    parts = open_storage(config.storage.resolved_db_path(), load_embedder(config.embedder),
+    parts = open_storage(path, load_embedder(config.embedder),
                          config.memory, config.embedder.dimension,
-                         schedule=timer_ringer(output_fn))
-    tools = {"productivity": parts["tasks"], "research": web, "calendar": calendar}
+                         schedule=timer_ringer(output_fn), on_set=scheduler.add)
+    tools = {"productivity": parts["tasks"], "research": web, "calendar": calendar,
+             "reminders": parts["reminders"]}
     return leo_graph(gateway.chat, tools, config, memory=parts["bank"],
                      checkpointer=parts["checkpointer"], conversation=config.conversation,
                      audit=parts["audit"])

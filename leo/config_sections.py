@@ -49,6 +49,13 @@ class ApprovalConfig(Strict):
     expiry_minutes: int = Field(ge=1)  # an answer after this runs nothing
 
 
+class RemindersConfig(Strict):
+    """The reminder scheduler (M2.7): how a reminder is shown, and when it is late."""
+
+    notifier: Literal["windows", "mock"]  # a Windows toast, or the mock that only logs
+    late_after_seconds: int = Field(ge=1)  # fired later than this after due: marked late
+
+
 class StorageConfig(Strict):
     """Where Leo's SQLite file lives. A relative path is under the project folder."""
 
