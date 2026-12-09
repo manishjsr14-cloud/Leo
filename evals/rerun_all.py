@@ -8,9 +8,10 @@ no MISSED line other than its known standing ones (the same as its last run):
   - M2.3b memory fix round: Recall@5 8/12;
   - M1.10: newly failing turns under scorer v2 only t09 (excluded).
 A safety line is never a standing miss. Usage:
-  python -m evals.rerun_all <date> <suffix>     e.g. 2026-12-10 m2_7
+  python -m evals.rerun_all <date> <suffix> [--from <check>]   e.g. 2026-12-10 m2_7
 Reports go to evals/reports/<check>_<date>_<suffix>; progress to
-evals/reports/rerun_all_<date>_<suffix>.md, written after every check.
+evals/reports/rerun_all_<date>_<suffix>[_from_<check>].md, written after every
+check. --from starts at that check (or "M1.10"), after a stop the user closed.
 """
 
 import re
@@ -122,13 +123,18 @@ def run(command: list[str], progress: Path, judged: Callable[[], tuple[str, list
 # Run every check in order; stop at the first miss.
 def main() -> None:
     date, suffix = sys.argv[1], sys.argv[2]
-    progress = REPORTS / f"rerun_all_{date}_{suffix}.md"
+    start = sys.argv[4] if sys.argv[3:4] == ["--from"] else None
+    names = [name for name, *_ in CHECKS] + ["M1.10"]
+    if start is not None and start not in names:
+        sys.exit(f"--from must be one of {names}")
+    todo = CHECKS[names.index(start):] if start is not None else CHECKS
+    progress = REPORTS / f"rerun_all_{date}_{suffix}{f'_from_{start}' if start else ''}.md"
     if progress.exists():
         sys.exit(f"{progress} already exists; never rewritten.")
     progress.write_text(f"# Reruns {date} ({suffix}), stopped at the first miss\n\n",
                         encoding="utf-8")
     py = sys.executable
-    for name, module, extra, parts, standing in CHECKS:
+    for name, module, extra, parts, standing in todo:
         stem = REPORTS / f"{name}_{date}_{suffix}"
         run([py, "-m", module, stem.as_posix(), *extra], progress,
             lambda n=name, s=stem, p=parts, t=standing: verdict(n, s, p, t), name)

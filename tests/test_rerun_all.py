@@ -1,6 +1,9 @@
 """Tests for the rerun runner's judging (evals/rerun_all.py): stop at the first miss."""
 
+import sys
 from pathlib import Path
+
+import pytest
 
 from evals.rerun_all import (
     CHECKS,
@@ -63,3 +66,20 @@ def test_check_list():
     names = [name for name, *_ in CHECKS]
     assert names[0] == "m2_6_radicale_check"
     assert len(names) == len(set(names)) == 12
+
+
+# --from starts at a named check; an unknown name stops before anything runs.
+def test_from(monkeypatch, tmp_path):
+    import evals.rerun_all as ra
+
+    ran = []
+    monkeypatch.setattr(ra, "REPORTS", tmp_path)
+    monkeypatch.setattr(ra, "run", lambda command, progress, judged, name: ran.append(name))
+    monkeypatch.setattr(sys, "argv", ["rerun_all", "2026-12-10", "x", "--from",
+                                      "m2_3b_plans_check"])
+    ra.main()
+    assert ran == ["m2_3b_plans_check", "m2_4_restart_check", "M1.10"]
+    assert (tmp_path / "rerun_all_2026-12-10_x_from_m2_3b_plans_check.md").exists()
+    monkeypatch.setattr(sys, "argv", ["rerun_all", "2026-12-10", "y", "--from", "nope"])
+    with pytest.raises(SystemExit):
+        ra.main()

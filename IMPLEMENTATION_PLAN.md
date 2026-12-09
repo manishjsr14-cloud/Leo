@@ -323,6 +323,8 @@ Results (laptop, plugged in, 0f94ac7):
 
 **M2 exit check:** the Hinglish example in §15.4 works end to end with the real calendar, and the reminder is delivered on the laptop and the phone.
 
+**Note for the M2 exit memory review (from M2.7, the user's):** model-chosen memory labels (subject keys) are the first item: they differ between runs from F07 on and decided both the U2 miss (2026-12-06) and the Q19 Recall@5 miss (2026-12-09, `docs/known_limits.md`, memory redesign).
+
 ---
 
 ## M3 — Use it from phone and PC
