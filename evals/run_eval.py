@@ -21,6 +21,7 @@ from pathlib import Path
 
 import yaml
 
+from evals import check_tracing
 from evals.eval_compare import compare
 from evals.eval_memory import memory_copy, memory_count
 from evals.eval_metrics import compute
@@ -109,6 +110,7 @@ def use_temperature(temperature: float) -> None:
 # Run the suite and write the new report files.
 def main() -> None:
     guard_ollama()  # refuse another Ollama version unless --accept-ollama
+    check_tracing.start("m1_10_eval", Path(sys.argv[1]).name)  # traces tagged env:check
     args = sys.argv[1:]
     if "--temperature" in args:                      # measuring only (M1 cleanup item 7)
         at = args.index("--temperature")

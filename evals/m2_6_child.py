@@ -13,6 +13,7 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
+from evals import check_tracing
 from evals.m2_3b_check_turns import MemoryTimedChat
 from evals.m2_6_turns import radicale_graph, run_text
 from evals.radicale_server import Server
@@ -27,6 +28,7 @@ from leo.ml.embedder import load_embedder
 def main() -> None:
     job = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
     config, db = gateway.load_config(), Path(job["db"])
+    check_tracing.start("m2_6_radicale_check", db.stem)  # its own process: tag it too
     server = Server(folder=Path(job["folder"]), port=job["port"])  # already running
     load_model(config)
     bank = open_bank(open_db(db), load_embedder(config.embedder), config.memory,

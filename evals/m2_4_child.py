@@ -23,6 +23,7 @@ from pathlib import Path
 
 import yaml
 
+from evals import check_tracing
 from evals.eval_graph import mock_graph
 from evals.m1_8_check_helpers import TimedChat
 from evals.m2_3b_check_turns import mock_data
@@ -32,6 +33,7 @@ from leo.llm.gateway import LLMUnavailable
 from leo.llm.warmup import load_model
 from leo.memory.checkpoints import open_checkpointer
 from leo.memory.store import open_db
+from leo.ops import tracing
 
 SET = Path("evals/scenarios/m2_4_restart_set.yaml")
 THREAD = "m2.4-restart"
@@ -99,8 +101,10 @@ def run_one(graph, turn: dict, chat, log: list, runs: list) -> dict:
     first_line = len(SUMMARY_LOG.lines)
     start, shown = time.perf_counter(), []
     try:
-        reply = str(cli.run_turn(graph, [], turn["text"], False, thread_id=THREAD,
-                                 on_reply=lambda r: shown.append(time.perf_counter()))[0].content)
+        with check_tracing.line(turn["id"]):
+            reply = str(cli.run_turn(graph, [], turn["text"], False, thread_id=THREAD,
+                                     on_reply=lambda r: shown.append(time.perf_counter()))
+                        [0].content)
     except LLMUnavailable as error:  # both models failed: report it
         reply = f"FAILED: {error!r}"
     end = time.perf_counter()
@@ -118,6 +122,7 @@ def run_one(graph, turn: dict, chat, log: list, runs: list) -> dict:
 # Run one part and print its events; part 1 then waits to be killed.
 def main() -> None:
     db, variant, part = Path(sys.argv[1]), sys.argv[2], sys.argv[3]
+    check_tracing.start("m2_4_restart_check", db.stem)
     path = Path(sys.argv[4]) if len(sys.argv) > 4 else SET
     data = yaml.safe_load(path.read_text(encoding="utf-8"))
     config, now = gateway.load_config(), datetime.fromisoformat(data["now"])
@@ -129,6 +134,7 @@ def main() -> None:
         emit(run_one(graph, turn, chat, log, runs))
     emit({"event": "state", "state": snapshot(graph)})
     if part == "1":
+        tracing.flush()  # part 1 is killed while waiting, so send its traces now
         emit({"event": "waiting"})
         sys.stdin.readline()  # waiting for the next message, like the CLI: killed here
 

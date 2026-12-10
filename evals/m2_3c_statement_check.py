@@ -25,6 +25,7 @@ from pathlib import Path
 
 import yaml
 
+from evals import check_tracing
 from evals import m2_3c_scoring as sc
 from evals.eval_paths import EVAL_DB_DIR
 from evals.git_state import git_state
@@ -111,6 +112,7 @@ def report(run: dict, config) -> list[str]:
 # Run the check and write the report files.
 def main() -> None:
     guard_ollama()  # refuse another Ollama version unless --accept-ollama
+    check_tracing.start("m2_3c_statement_check", Path(sys.argv[1]).name)  # traces tagged env:check
     stem, name = Path(sys.argv[1]), sys.argv[3] if sys.argv[2:3] == ["--set"] else "first"
     set_file, groups, _ = SETS[name]
     md, js = stem.parent / f"{stem.name}.md", stem.parent / f"{stem.name}.json"

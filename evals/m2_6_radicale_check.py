@@ -24,6 +24,7 @@ from pathlib import Path
 
 import yaml
 
+from evals import check_tracing
 from evals.eval_paths import EVAL_DB_DIR
 from evals.git_state import git_state
 from evals.m2_3b_check_turns import MemoryTimedChat
@@ -80,6 +81,7 @@ def run_dialog(dialog: dict, data: dict, server, db: Path, bank, config, stem: P
 # Run the check and write the report files.
 def main() -> None:
     guard_ollama()  # refuse another Ollama version unless --accept-ollama
+    check_tracing.start("m2_6_radicale_check", Path(sys.argv[1]).name)  # traces tagged env:check
     stem = Path(sys.argv[1])
     md, js = stem.parent / f"{stem.name}.md", stem.parent / f"{stem.name}.json"
     db, folder = EVAL_DB_DIR / f"{stem.name}.db", EVAL_DB_DIR / f"{stem.name}_radicale"

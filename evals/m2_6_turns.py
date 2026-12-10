@@ -12,6 +12,7 @@ CalDAV client (evals/radicale_seed.py), never through Leo's code, and its
 from datetime import datetime
 from pathlib import Path
 
+from evals import check_tracing
 from evals.eval_graph import mock_graph
 from evals.m2_3b_check_turns import mock_data
 from evals.radicale_seed import stored, stored_files
@@ -44,7 +45,8 @@ def run_text(graph, chat, log: list, runs: list, server: Server, thread: str, te
     before_state, before = server_state(server), (len(log), len(runs), len(chat.calls))
     files_before = stored_files(server)
     try:
-        reply = str(cli.run_turn(graph, [], text, False, thread_id=thread)[0].content)
+        with check_tracing.line(thread):
+            reply = str(cli.run_turn(graph, [], text, False, thread_id=thread)[0].content)
     except LLMUnavailable as error:
         reply = f"FAILED: {error!r}"
     record = {"text": text, "reply": reply,

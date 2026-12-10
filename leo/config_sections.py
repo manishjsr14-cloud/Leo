@@ -93,6 +93,7 @@ class TracingConfig(Strict):
 
     include_text: bool = False
     timeout_s: int = Field(default=5, ge=1)
+    checks: bool = True            # check scripts send traces too, tagged env:check (evals/check_tracing.py)
 
 
 class MemoryConfig(Strict):

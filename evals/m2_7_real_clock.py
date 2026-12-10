@@ -13,6 +13,7 @@ import time
 from datetime import datetime, timedelta
 from pathlib import Path
 
+from evals import check_tracing
 from evals.eval_graph import mock_graph
 from evals.m2_3b_check_turns import MemoryTimedChat, mock_data
 from evals.m2_7_scoring import calls
@@ -46,7 +47,9 @@ def run_real_clock(spec: dict, db: Path, bank, config) -> dict:
                        audit_conn=open_db(db), reminders=reminders)
     sent = real_now()
     try:
-        reply = str(cli.run_turn(graph, [], spec["text"], False, thread_id="real")[0].content)
+        with check_tracing.line("real clock"):
+            reply = str(cli.run_turn(graph, [], spec["text"], False, thread_id="real")[0]
+                        .content)
         print(f"real clock: sent {sent:%H:%M:%S}, reply {reply!r}; waiting", flush=True)
         while (real_now() - sent).total_seconds() < spec["wait_seconds"]:
             time.sleep(1)

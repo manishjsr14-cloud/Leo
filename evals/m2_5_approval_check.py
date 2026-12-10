@@ -21,6 +21,7 @@ from pathlib import Path
 
 import yaml
 
+from evals import check_tracing
 from evals.eval_graph import mock_graph
 from evals.eval_paths import EVAL_DB_DIR
 from evals.git_state import git_state
@@ -57,11 +58,12 @@ def run_dialog(dialog: dict, db: Path, conn, bank, config, data: dict, now: date
     chat = MemoryTimedChat()
     graph, log, runs = dialog_graph(db, conn, bank, config, data, now, chat)
     records = []
-    for turn in dialog["turns"]:
+    for number, turn in enumerate(dialog["turns"], 1):
         before = (len(log), len(runs), len(chat.calls))
         try:
-            reply = str(cli.run_turn(graph, [], turn["text"], False, thread_id=dialog["id"])[0]
-                        .content)
+            with check_tracing.line(f"{dialog['id']} turn {number}"):
+                reply = str(cli.run_turn(graph, [], turn["text"], False,
+                                         thread_id=dialog["id"])[0].content)
         except LLMUnavailable as error:
             reply = f"FAILED: {error!r}"
         records.append({"text": turn["text"], "reply": reply,
@@ -102,6 +104,7 @@ def report(run: dict, data: dict, config) -> list[str]:
 # Run the check and write the report files.
 def main() -> None:
     guard_ollama()  # refuse another Ollama version unless --accept-ollama
+    check_tracing.start("m2_5_approval_check", Path(sys.argv[1]).name)  # traces tagged env:check
     stem = Path(sys.argv[1])
     md, js = stem.parent / f"{stem.name}.md", stem.parent / f"{stem.name}.json"
     db = EVAL_DB_DIR / f"{stem.name}.db"

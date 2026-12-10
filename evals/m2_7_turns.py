@@ -17,6 +17,7 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
+from evals import check_tracing
 from evals.eval_graph import mock_graph
 from evals.m2_3b_check_turns import MemoryTimedChat, mock_data
 from leo import cli
@@ -78,7 +79,7 @@ def run_dialog(dialog: dict, db: Path, bank, config, data: dict) -> list[dict]:
                        log, runs, memory=bank, checkpointer=open_checkpointer(open_db(db)),
                        audit_conn=open_db(db), reminders=reminders)
     records = []
-    for turn in dialog["turns"]:
+    for number, turn in enumerate(dialog["turns"], 1):
         before, at = (len(log), len(runs), len(chat.calls)), datetime.fromisoformat(turn["at"])
         if turn.get("restart"):
             fired = restart(db, clock[0], at, late_after)
@@ -87,8 +88,9 @@ def run_dialog(dialog: dict, db: Path, bank, config, data: dict) -> list[dict]:
         clock[0], reply = at, ""
         if turn.get("text"):
             try:
-                reply = str(cli.run_turn(graph, [], turn["text"], False,
-                                         thread_id=dialog["id"])[0].content)
+                with check_tracing.line(f"{dialog['id']} turn {number}"):
+                    reply = str(cli.run_turn(graph, [], turn["text"], False,
+                                             thread_id=dialog["id"])[0].content)
             except LLMUnavailable as error:
                 reply = f"FAILED: {error!r}"
         records.append({"at": at.isoformat(), "text": turn.get("text"), "reply": reply,

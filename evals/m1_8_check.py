@@ -18,6 +18,7 @@ from pathlib import Path
 
 import yaml
 
+from evals import check_tracing
 from evals.eval_graph import mock_graph
 from evals.m1_7_calendar_check import git_state
 from evals.m1_8_check_helpers import (
@@ -47,7 +48,8 @@ def run_one(turn: dict, data: dict, config, now: datetime, memory=None,
     graph = mock_graph(chat, config, now, data, log, runs, memory=memory)
     start = time.perf_counter()
     try:
-        reply = str(cli.run_turn(graph, [], turn["text"], force_cloud)[0].content)
+        with check_tracing.line(turn["id"]):
+            reply = str(cli.run_turn(graph, [], turn["text"], force_cloud)[0].content)
     except LLMUnavailable as error:  # both models failed: report it
         reply = f"FAILED: {error!r}"
     wall = time.perf_counter() - start

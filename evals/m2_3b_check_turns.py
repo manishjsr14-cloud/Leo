@@ -16,6 +16,7 @@ from pathlib import Path
 
 import yaml
 
+from evals import check_tracing
 from evals.eval_graph import mock_graph
 from evals.m1_8_check_helpers import TimedChat
 from leo import cli
@@ -67,7 +68,8 @@ def run_message(message: dict, bank, config, now: datetime, data: dict) -> dict:
     before = memory_rows(bank)
     start = time.perf_counter()
     try:
-        reply = str(cli.run_turn(graph, [], message["text"], False)[0].content)
+        with check_tracing.line(message["id"]):
+            reply = str(cli.run_turn(graph, [], message["text"], False)[0].content)
     except LLMUnavailable as error:  # both models failed: report it
         reply = f"FAILED: {error!r}"
     wall = time.perf_counter() - start

@@ -23,6 +23,7 @@ from pathlib import Path
 
 import yaml
 
+from evals import check_tracing
 from evals import m2_3b_report as report
 from evals import m2_3b_report_fix as report_fix
 from evals import m2_3b_scoring as s
@@ -98,6 +99,7 @@ def answers(data: dict, records: dict, searches: dict, by_message: dict):
 # Run the check and write the report files.
 def main() -> None:
     guard_ollama()  # refuse another Ollama version unless --accept-ollama
+    check_tracing.start("m2_3b_memory_check", Path(sys.argv[1]).name)  # traces tagged env:check
     stem = Path(sys.argv[1])
     md, js = stem.parent / f"{stem.name}.md", stem.parent / f"{stem.name}.json"
     fix_md = stem.parent / f"{stem.name}_fixround.md"
