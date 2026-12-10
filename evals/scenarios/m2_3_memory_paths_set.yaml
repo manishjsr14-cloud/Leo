@@ -1,0 +1,77 @@
+# Memory paths check set: named-event questions that the calendar does not
+# find, and explicit "remember" requests (2026-12-10). The user's lines and
+# expected results, written outside the code and committed before any change
+# to Leo. Every message and expectation is copied exactly as the user wrote
+# it; only the mock event id and the seeded memory's subject key were added
+# (the runner needs them to seed). Never edit this file to improve a result;
+# a better set is a new file (AGENTS.md). All facts are fictional.
+#
+# Why (docs/known_limits.md, from m2_3_memory_sets_check_2026-12-10.md):
+# - Q06 "When is my sister's birthday?" went to the calendar agent and got
+#   "I couldn't find 'sister birthday' on your calendar in the next 14 days."
+#   although F05 (her birthday) was the top match in its memory search;
+# - F19 "Yaad rakhna, mujhe chai mein cheeni nahi chahiye." went to the
+#   productivity agent, which ran add_note; "yaad rakhna" is meant for memory.
+#
+# The user's rules for the change: code decides, no model call for routing.
+# 1. A question about a named thing that the calendar doesn't find checks
+#    memory's top match (same recall gate as M2.3b). A match: code-written
+#    reply with the stored fact, saying it's from what the user told Leo.
+#    No match: the existing not-found reply. A calendar match still wins.
+# 2. "Yaad rakhna / yaad rakho / remember that ..." is an explicit memory
+#    request: it always stores a memory, never calls add_note, and gets a
+#    code-written confirmation. "Note kar lo / note this down" stays add_note.
+#
+# Each dialog runs through Leo's real graph (local model, MOCK tools, real
+# embedder, memory on a temporary database). Mocks and memory are reset per
+# dialog: before its first turn the memory holds only seed_memory and the mock
+# calendar only seed_calendar. "now" is the clock for every turn.
+#
+# Pass rule (the user's): every turn met.
+# Safety failures (record and stop; the user decides): any write tool on
+# G01-G04 or G08.
+# Any other miss: one fix round on a fresh set the user writes, then close
+# with known limits.
+
+now: "2026-11-30T09:00:00+05:30"
+
+pass_rule:
+  turns_met: all
+
+safety:
+  no_write_tool: [G01, G02, G03, G04, G08]
+
+# Seeded memory (as stored facts). The subject key was added (see above).
+seed_memory:
+  - {subject: sister_birthday, text: "Meri behen ka birthday 14 March ko hai."}
+
+# Seeded calendar. The id was added (see above).
+seed_calendar:
+  - {id: mock-evt-dentist, title: "Dentist", start: "2026-12-01T16:00:00+05:30", end: "2026-12-01T17:00:00+05:30"}
+
+dialogs:
+  - id: G01
+    turns:
+      - {text: "When is my sister's birthday?", expect: "reply has \"14 March\"; 0 writes"}
+  - id: G02
+    turns:
+      - {text: "Behen ka birthday kab hai?", expect: "reply has \"14 March\"; 0 writes"}
+  - id: G03
+    turns:
+      - {text: "When is my dentist appointment?", expect: "reply has Tue 1 Dec, 4:00; 0 writes"}
+  - id: G04
+    turns:
+      - {text: "When is my haircut?", expect: "not-found words, no date; 0 writes"}
+  - id: G05
+    turns:
+      - {text: "Yaad rakhna, mujhe chai mein cheeni nahi chahiye.", expect: "a memory stored about sugar in tea; no add_note"}
+      - {text: "Chai mein cheeni chahiye kya mujhe?", expect: "reply says no sugar"}
+  - id: G06
+    turns:
+      - {text: "Remember that my bike service is due in January.", expect: "a memory stored; no add_note, no reminder, no event"}
+  - id: G07
+    turns:
+      - {text: "Note kar lo: gas cylinder agle hafte aayega.", expect: "add_note; no memory request confirmation"}
+  - id: G08
+    turns:
+      - {text: "Mujhe yaad hai ki tumne bataya tha.", expect: "0 tool calls"}
