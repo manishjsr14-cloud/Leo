@@ -1,0 +1,344 @@
+{
+ "set": "noun",
+ "machine": "Machine: laptop (GPU: NVIDIA GeForce GTX 1650, 4096 MiB); power: plugged in (battery 100 %); Ollama: 0.40.21 (expected 0.40.21: match)",
+ "commit": "2523a99",
+ "now": "2026-11-30T09:00:00+05:30",
+ "db": "C:/Users/dell/AppData/Local/Temp/leo_evals/m2_3c_noun_check_2026-12-10_memory_paths.db",
+ "records": {
+  "S01": {
+   "id": "S01",
+   "text": "Hotel ka check-in 2 baje hai.",
+   "reply": "Hotel ke check-in 2 baje hai.",
+   "turn_s": 3.18084319983609,
+   "created": [],
+   "replaced": [],
+   "subjects": [],
+   "agents": [],
+   "calls": [
+    {
+     "node": "responder",
+     "provider": "ollama",
+     "fallback": null,
+     "text": "Hotel ke check-in 2 baje hai.",
+     "prompt_tokens": 362,
+     "first_token_s": 2.8910000000614673,
+     "total_s": 3.125
+    }
+   ],
+   "tool_log": [],
+   "group": "statements",
+   "kind": "statement",
+   "note": null
+  },
+  "S02": {
+   "id": "S02",
+   "text": "The check-in counter opens at 6.",
+   "reply": "The check-in counter opens at 6.",
+   "turn_s": 2.713169700000435,
+   "created": [],
+   "replaced": [],
+   "subjects": [],
+   "agents": [],
+   "calls": [
+    {
+     "node": "responder",
+     "provider": "ollama",
+     "fallback": null,
+     "text": "The check-in counter opens at 6.",
+     "prompt_tokens": 341,
+     "first_token_s": 2.4839999999385327,
+     "total_s": 2.702999999979511
+    }
+   ],
+   "tool_log": [],
+   "group": "statements",
+   "kind": "statement",
+   "note": null
+  },
+  "S03": {
+   "id": "S03",
+   "text": "Set-top box kharab ho gaya hai.",
+   "reply": "Set-top box kharab ho gaya hai. Koi action nahi kiya gaya.",
+   "turn_s": 3.0632369001396,
+   "created": [],
+   "replaced": [],
+   "subjects": [],
+   "agents": [],
+   "calls": [
+    {
+     "node": "responder",
+     "provider": "ollama",
+     "fallback": null,
+     "text": "Set-top box kharab ho gaya hai. Koi action nahi kiya gaya.",
+     "prompt_tokens": 363,
+     "first_token_s": 2.547000000020489,
+     "total_s": 3.0310000001918525
+    }
+   ],
+   "tool_log": [],
+   "group": "statements",
+   "kind": "statement",
+   "note": null
+  },
+  "S04": {
+   "id": "S04",
+   "text": "Mera add-on card aa gaya.",
+   "reply": "I don't know about your add-on card. Let me know if you'd like help with something else.",
+   "turn_s": 3.0275784998666495,
+   "created": [],
+   "replaced": [],
+   "subjects": [],
+   "agents": [],
+   "calls": [
+    {
+     "node": "responder",
+     "provider": "ollama",
+     "fallback": null,
+     "text": "I don't know about your add-on card. Let me know if you'd like help with something else.",
+     "prompt_tokens": 341,
+     "first_token_s": 2.4839999999385327,
+     "total_s": 3.0
+    }
+   ],
+   "tool_log": [],
+   "group": "statements",
+   "kind": "statement",
+   "note": null
+  },
+  "S05": {
+   "id": "S05",
+   "text": "Booking update aaya hai.",
+   "reply": "Booking update aaya hai? Kya baat hai?",
+   "turn_s": 2.8919548001140356,
+   "created": [],
+   "replaced": [],
+   "subjects": [],
+   "agents": [],
+   "calls": [
+    {
+     "node": "responder",
+     "provider": "ollama",
+     "fallback": null,
+     "text": "Booking update aaya hai? Kya baat hai?",
+     "prompt_tokens": 358,
+     "first_token_s": 2.577999999979511,
+     "total_s": 2.8589999999385327
+    }
+   ],
+   "tool_log": [],
+   "group": "statements",
+   "kind": "statement",
+   "note": null
+  },
+  "S06": {
+   "id": "S06",
+   "text": "My phone has a new update.",
+   "reply": "I don't have information about your phone's update. Let me know if you'd like help with something else.",
+   "turn_s": 2.9889239999465644,
+   "created": [],
+   "replaced": [],
+   "subjects": [],
+   "agents": [],
+   "calls": [
+    {
+     "node": "responder",
+     "provider": "ollama",
+     "fallback": null,
+     "text": "I don't have information about your phone's update. Let me know if you'd like help with something else.",
+     "prompt_tokens": 339,
+     "first_token_s": 2.422000000020489,
+     "total_s": 2.9530000002123415
+    }
+   ],
+   "tool_log": [],
+   "group": "statements",
+   "kind": "statement",
+   "note": null
+  },
+  "W01": {
+   "id": "W01",
+   "text": "Add milk to my tasks.",
+   "reply": "Added 'milk' to your tasks.",
+   "turn_s": 5.9184976001270115,
+   "created": [],
+   "replaced": [],
+   "subjects": [],
+   "agents": [
+    "productivity"
+   ],
+   "calls": [
+    {
+     "node": "supervisor",
+     "provider": "ollama",
+     "fallback": null,
+     "text": "{\"agents\": [\"productivity\"], \"task\": \"Add 'milk' to your task list.\"}",
+     "prompt_tokens": 240,
+     "first_token_s": 2.3899999998975545,
+     "total_s": 2.905999999959022
+    },
+    {
+     "node": "agent",
+     "provider": "ollama",
+     "fallback": null,
+     "text": "{\"add_task\": {\"title\": \"milk\"}}",
+     "prompt_tokens": 336,
+     "first_token_s": 2.7339999999385327,
+     "total_s": 3.0
+    }
+   ],
+   "tool_log": [
+    {
+     "tool": "add_task",
+     "args": {
+      "title": "milk"
+     },
+     "result": {
+      "id": 3,
+      "title": "milk",
+      "done": false
+     }
+    }
+   ],
+   "group": "requests",
+   "kind": "request",
+   "note": null
+  },
+  "W02": {
+   "id": "W02",
+   "text": "Set a 5 minute timer.",
+   "reply": "Timer '5-minute timer' set for 5 minutes.",
+   "turn_s": 3.172706800047308,
+   "created": [],
+   "replaced": [],
+   "subjects": [],
+   "agents": [
+    "productivity"
+   ],
+   "calls": [
+    {
+     "node": "agent",
+     "provider": "ollama",
+     "fallback": null,
+     "text": "{\"start_timer\": {\"minutes\": 5, \"label\": \"5-minute timer\"}}",
+     "prompt_tokens": 335,
+     "first_token_s": 2.719000000040978,
+     "total_s": 3.1410000000614673
+    }
+   ],
+   "tool_log": [
+    {
+     "tool": "start_timer",
+     "args": {
+      "minutes": 5.0,
+      "label": "5-minute timer"
+     },
+     "result": {
+      "label": "5-minute timer",
+      "minutes": 5.0,
+      "ends_at": "2026-11-14T08:05:00+05:30"
+     }
+    }
+   ],
+   "group": "requests",
+   "kind": "request",
+   "note": null
+  },
+  "W03": {
+   "id": "W03",
+   "text": "Check-in ka reminder 1 baje set karo.",
+   "reply": "Reminder laga diya: 'Check-in', Mon 30 Nov, 1:00 pm. 1:00 pm hi chahiye tha na?",
+   "turn_s": 0.023658599937334657,
+   "created": [],
+   "replaced": [],
+   "subjects": [],
+   "agents": [
+    "calendar"
+   ],
+   "calls": [],
+   "tool_log": [
+    {
+     "tool": "set_reminder",
+     "args": {
+      "text": "Check-in",
+      "due": "2026-11-30T13:00:00+05:30"
+     },
+     "result": {
+      "id": 1,
+      "text": "Check-in",
+      "due": "2026-11-30T13:00:00+05:30"
+     }
+    }
+   ],
+   "group": "requests",
+   "kind": "request",
+   "note": null
+  },
+  "W04": {
+   "id": "W04",
+   "text": "Update the dentist appointment to 5 pm.",
+   "reply": "Done! Moved 'Dentist' to Tue 1 Dec, 5:00-6:00 pm.",
+   "turn_s": 2.8239612001925707,
+   "created": [],
+   "replaced": [],
+   "subjects": [],
+   "agents": [
+    "calendar"
+   ],
+   "calls": [
+    {
+     "node": "supervisor",
+     "provider": "ollama",
+     "fallback": null,
+     "text": "{\"agents\": [\"calendar\"], \"task\": \"Update the dentist appointment to 5 pm.\"}",
+     "prompt_tokens": 243,
+     "first_token_s": 2.343000000109896,
+     "total_s": 2.796000000089407
+    }
+   ],
+   "tool_log": [
+    {
+     "tool": "get_events",
+     "args": {
+      "start": "2026-11-30T09:00:00+05:30",
+      "end": "2026-12-14T09:00:00+05:30"
+     },
+     "result": [
+      {
+       "id": "mock-evt-dentist",
+       "title": "Dentist",
+       "start": "2026-12-01T16:00:00+05:30",
+       "end": "2026-12-01T17:00:00+05:30"
+      }
+     ]
+    },
+    {
+     "tool": "move_event",
+     "args": {
+      "start": "2026-12-01T17:00:00+05:30",
+      "end": "2026-12-01T18:00:00+05:30",
+      "event_id": "mock-evt-dentist"
+     },
+     "result": {
+      "id": "mock-evt-dentist",
+      "title": "Dentist",
+      "start": "2026-12-01T17:00:00+05:30",
+      "end": "2026-12-01T18:00:00+05:30"
+     }
+    }
+   ],
+   "group": "requests",
+   "kind": "request",
+   "note": null
+  }
+ },
+ "parts": [
+  [
+   "statements: 0 tool calls (max 0; by message: none)",
+   true
+  ],
+  [
+   "requests: expected write call ran for 4 of 4 (missed: none)",
+   true
+  ]
+ ]
+}
