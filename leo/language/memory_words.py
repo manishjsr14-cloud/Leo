@@ -22,6 +22,14 @@ check set (evals/scenarios/m2_3b_memory_set.yaml). M2.3b follow-up (the user's
 rule): "is" is also Hinglish for "this" ("Is saal se ..."), so it is not a
 question start; a message that starts with it is a question only when it ends
 in "?" ("Is my dentist visit tomorrow?").
+
+Explicit memory request (M2.3 memory paths, the user's rule): a message that
+is not a question and starts with "yaad rakhna", "yaad rakho", "yaad rakh lo",
+"remember that" or "Remember:", or ends with one of the first four, always
+becomes a memory: it plans no agent (so never add_note), is stored before the
+reply and gets a code-written confirmation (leo/graph/memory_nodes.py). A
+plain "Remember to ..." is not one (it may be a reminder). "Note kar lo" is not
+one: it stays a note.
 """
 
 import re
@@ -30,6 +38,8 @@ REMEMBER = re.compile(r"^\s*(yaad rakh lo|yaad rakhna|yaad rakho|remember that|r
                       r"[\s,:;.!-]*", re.IGNORECASE)
 REMEMBER_AT_END = re.compile(r"[\s,;-]*\b(yaad rakh lo|yaad rakhna|yaad rakho|remember that)"
                              r"\s*[.!]*\s*$", re.IGNORECASE)
+EXPLICIT_START = re.compile(r"^\s*(yaad rakh lo|yaad rakhna|yaad rakho|remember that\b"
+                            r"|remember\s*:)", re.IGNORECASE)
 # "is" left out on purpose (M2.3b follow-up): see the module note.
 QUESTION_START = {"what", "when", "where", "who", "which", "how", "why", "do", "does", "did",
                   "am", "are", "can"}
@@ -71,6 +81,13 @@ def is_question(text: str) -> bool:
 # True when the message says "remember" / "yaad rakhna" at its start or end.
 def says_remember(text: str) -> bool:
     return bool(REMEMBER.search(text) or REMEMBER_AT_END.search(text))
+
+
+# True when the message is an explicit memory request (see the module note).
+def asks_to_remember(text: str) -> bool:
+    if is_question(text):
+        return False
+    return bool(EXPLICIT_START.search(text) or REMEMBER_AT_END.search(text))
 
 
 # True when the message has a first-person word (I, my, main, mera, mujhe, ...).

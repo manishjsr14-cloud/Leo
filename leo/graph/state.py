@@ -30,6 +30,7 @@ class LeoState(TypedDict, total=False):
     pending_action: dict | None  # what the next message may answer (M2.5, leo/graph/pending.py)
     approval_answered: bool  # the approval node answered this message itself (M2.5)
     ended_action: dict | None  # a pending action this message ended unrun (pending_end.py)
+    remembered: dict | None  # an explicit memory request: {"fact", "saved"} (memory_nodes.py)
 
 
 # The text of the user's latest message ("" when there is none).

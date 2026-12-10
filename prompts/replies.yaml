@@ -48,8 +48,12 @@
 # remind you?" question; reminder_moved, reminder_kept, reminder_unchanged,
 # reminder_fired, reminder_move_past, reminder_move_failed, ampm_expired for the
 # am/pm question; not_done_reminder and not_done_ampm for a dropped question.
+# Version 15 (M2.3 memory paths): question_memory when the calendar has no
+# match for a named-event question but stored facts name it (leo/graph/lookup_reply.py);
+# remembered and remember_failed for an explicit memory request
+# (leo/graph/memory_reply.py).
 name: replies
-version: 14
+version: 15
 en:
   create_event: "Done! Added '{title}' on {when}."
   move_event: "Done! Moved '{title}' to {when}."
@@ -85,6 +89,9 @@ en:
   question_several: "These events match: {events}."
   question_none: "I couldn't find '{name}' on your calendar in the next {days} days."
   question_none_day: "I couldn't find '{name}' on your calendar on {day}."
+  question_memory: "It's not on your calendar, but you told me: {facts}"
+  remembered: "Got it, I'll remember that: \"{fact}\""
+  remember_failed: "Sorry, I couldn't save that to memory."
   approve_cancel: "Should I cancel {items}? Say yes or no; nothing is cancelled until you say yes."
   approve_delete_tasks: "Should I delete these tasks: {items}? Say yes or no; nothing is deleted until you say yes."
   approval_done_cancel: "Done! Cancelled {items}."
@@ -173,6 +180,9 @@ hinglish:
   question_several: "Ye events mile: {events}."
   question_none: "Agle {days} din mein aapke calendar mein '{name}' nahi mila."
   question_none_day: "{day} ko aapke calendar mein '{name}' nahi mila."
+  question_memory: "Calendar mein nahi hai, par aapne bataya tha: {facts}"
+  remembered: "Theek hai, yaad rakh liya: \"{fact}\""
+  remember_failed: "Sorry, ye memory mein save nahi ho paaya."
   approve_cancel: "{items} cancel kar doon? Haan ya nahi? Aapke haan ke bina kuch cancel nahi hoga."
   approve_delete_tasks: "Ye tasks delete kar doon: {items}? Haan ya nahi? Aapke haan ke bina kuch delete nahi hoga."
   approval_done_cancel: "Ho gaya! {items} cancel kar diya."

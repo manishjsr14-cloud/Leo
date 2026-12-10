@@ -46,12 +46,14 @@ def traced(name: str, kind: str, fn: Callable, metadata: dict | None = None) -> 
     return node
 
 
-# Add memory_recall before the supervisor and memory_write after the responder;
+# Add memory_recall before the supervisor and memory_write after the responder
+# (an explicit memory request is stored by memory_recall, M2.3 memory paths);
 # memory_write goes on to `last` (END, or the summary node).
 def add_memory_nodes(graph: StateGraph, bank: MemoryBank, chat: Callable, last: str) -> None:
-    # Recall node with the memory bank filled in.
-    def recall(state: LeoState) -> dict:
-        return memory_recall_node(state, bank)
+    # Recall node with the memory bank and the LLM filled in (the LLM names the
+    # subject of an explicit memory request, stored here before the reply).
+    def recall(state: LeoState, config: RunnableConfig) -> dict:
+        return memory_recall_node(state, bank, chat, cloud_requested(config))
 
     # Write node with the memory bank and the LLM filled in.
     def write(state: LeoState, config: RunnableConfig) -> dict:

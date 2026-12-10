@@ -13,7 +13,10 @@ For a cancel ("lookup" has "action": "cancel", M2.5): several matches get
 For a question about a named event ("lookup" has "question": True) the reply
 says only where the event is, never whether it was moved or changed:
   - one match: its day and time; several: each with its day and time;
-  - none: not found on that day, or in the next calendar.lookup_days days.
+  - none: not found on that day, or in the next calendar.lookup_days days;
+    but when recalled memories hold every word that names the thing
+    (leo/language/memory_match.py, M2.3 memory paths), the reply quotes each
+    of them as what the user told Leo. A calendar match still wins.
 Anything else (a failed read or move, other agents, Hindi in Devanagari) goes
 on to the other replies or the LLM responder.
 """
@@ -21,7 +24,8 @@ on to the other replies or the LLM responder.
 from datetime import date, datetime
 
 from leo.graph.quick_reply import template_values
-from leo.graph.state import LeoState
+from leo.graph.state import LeoState, latest_user_text
+from leo.language.memory_match import answering_memories
 from leo.language.say_time import say_clock, say_day, say_iso_span
 from leo.llm.prompts import load_prompt
 
@@ -45,8 +49,9 @@ def moved_reply(outcome: dict, templates: dict) -> str | None:
     return text
 
 
-# The reply to a question about a named event: where it is, or that it was not found.
-def question_reply(outcome: dict, templates: dict) -> str:
+# The reply to a question about a named event: where it is, what the user told
+# Leo about it (`facts`, when the calendar has nothing), or that it was not found.
+def question_reply(outcome: dict, templates: dict, facts: list[str]) -> str:
     lookup = outcome["lookup"]
     if len(lookup["ids"]) == 1:
         event = next(e for e in outcome["steps"][0]["result"] if e["id"] == lookup["ids"][0])
@@ -55,6 +60,9 @@ def question_reply(outcome: dict, templates: dict) -> str:
     if lookup["ids"]:
         return templates["question_several"].format(
             events=matched_events(outcome, templates["and"]))
+    if facts:  # M2.3 memory paths: every matching memory, never one picked
+        quoted = f" {templates['and']} ".join(f'"{fact}"' for fact in facts)
+        return templates["question_memory"].format(facts=quoted)
     return not_found(lookup, templates, "question")
 
 
@@ -75,7 +83,8 @@ def lookup_reply(state: LeoState) -> str | None:
         return None
     templates, lookup = load_prompt("replies").extra(language), outcome["lookup"]
     if lookup.get("question"):
-        return question_reply(outcome, templates)
+        facts = answering_memories(latest_user_text(state), state.get("memories") or [])
+        return question_reply(outcome, templates, facts)
     if lookup.get("action") == "cancel" and lookup["ids"]:  # M2.5
         if len(lookup["ids"]) == 1:
             return None  # the approval question answers (leo/graph/pending.py)

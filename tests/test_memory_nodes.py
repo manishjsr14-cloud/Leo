@@ -44,7 +44,8 @@ def test_recall_gives_nearest_hints_to_a_personal_question(tmp_path):
     save_memory(bank, "diet", "I don't eat non-veg anymore.", "en", NOW)
     save_memory(bank, "car", "My car is red.", "en", NOW)
     out = memory_recall_node(turn("Do I eat meat?"), bank)
-    assert out == {"memories": ["I don't eat non-veg anymore."], "personal_question": True}
+    assert out == {"memories": ["I don't eat non-veg anymore."], "personal_question": True,
+                   "remembered": None}
     far = memory_recall_node(turn("Mera passport number kya hai?"), bank)
     assert len(far["memories"]) == 1 and far["personal_question"]
 
@@ -55,7 +56,8 @@ def test_recall_gives_nearest_hints_to_a_personal_question(tmp_path):
 def test_recall_gate_stays_closed(tmp_path, text):
     bank = make_bank(tmp_path)
     save_memory(bank, "car", "My car is red.", "en", NOW)
-    assert memory_recall_node(turn(text), bank) == {"memories": [], "personal_question": False}
+    assert memory_recall_node(turn(text), bank) == {"memories": [], "personal_question": False,
+                                                    "remembered": None}
     assert not [t for t in bank.embedder.model.encoded if t.startswith("query: ")]
 
 
@@ -166,3 +168,23 @@ def test_llm_unavailable_stores_under_general(tmp_path):
 
     assert write("I live in Nashik.", bank, failing) == {}
     assert [r["subject"] for r in all_memories(bank)] == ["general"]
+
+
+# M2.3 memory paths: a named-event question gets hints without a first-person
+# word, but is not a personal question (no "don't know" rule).
+def test_named_event_question_gets_hints(tmp_path):
+    bank = make_bank(tmp_path)
+    save_memory(bank, "sister_birthday", "Meri behen ka birthday 14 March ko hai.", "en", NOW)
+    out = memory_recall_node(turn("Behen ka birthday kab hai?", "hinglish"), bank)
+    assert out == {"memories": ["Meri behen ka birthday 14 March ko hai."],
+                   "personal_question": False, "remembered": None}
+
+
+# memory_write leaves a message alone that memory_recall stored as an explicit request.
+def test_write_skips_an_explicit_request(tmp_path):
+    bank = make_bank(tmp_path)
+    chat = FakeChat(decision("bank"))
+    state = turn("Remember: my bank is HDFC.", remembered={"fact": "my bank is HDFC.",
+                                                           "saved": True})
+    assert memory_write_node(state, bank, chat, now=lambda: NOW) == {}
+    assert chat.calls == [] and all_memories(bank) == []

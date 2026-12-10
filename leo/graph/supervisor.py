@@ -19,6 +19,12 @@ M2.7 (the user's rule): a message with a reminder word is planned to the
 calendar agent by code (it sets, lists or cancels the reminder in code), and
 a timer message with no reminder word to the productivity agent, with no LLM
 call; a reminder never becomes a timer (leo/language/reminder_words.py).
+M2.3 memory paths (the user's rules), with no LLM call: an explicit memory
+request ("Yaad rakhna, ...", "Remember that ...") plans no agent, so no tool
+runs (memory_recall has stored it); a personal named-event question ("When
+is my sister's birthday?", "Behen ka birthday kab hai?",
+leo/language/memory_match.py) is planned to the calendar agent. Other
+named-event questions ("When is Diwali?") stay with the model.
 """
 
 import logging
@@ -28,6 +34,8 @@ from typing import Literal
 from pydantic import BaseModel, Field, create_model, field_validator
 
 from leo.graph.state import LeoState, chat_messages, latest_user_text
+from leo.language.memory_match import personal_event_question
+from leo.language.memory_words import asks_to_remember
 from leo.language.query_words import is_calendar_query
 from leo.language.reminder_words import asks_reminder, asks_timer
 from leo.language.task_words import asks_to_clear_tasks
@@ -41,6 +49,7 @@ CALENDAR_QUERY_TASK = "List the user's calendar events for the time in the messa
 CLEAR_TASKS_TASK = "Delete every open task, after the user's yes."
 REMINDER_TASK = "Handle the user's reminder request."
 TIMER_TASK = "Start the timer the user asks for."
+EVENT_QUESTION_TASK = "Find the event the user asks about."
 PROMPT = load_prompt("supervisor")  # prompts/supervisor.yaml: text, agents and examples
 
 
@@ -98,7 +107,8 @@ def supervisor_node(
 ) -> dict:
     text = latest_user_text(state)
     kind = turn_kind(text)
-    if not agents or kind == STATEMENT_KIND:  # a statement runs no agent (M2.3c)
+    if not agents or kind == STATEMENT_KIND or asks_to_remember(text):
+        # a statement runs no agent (M2.3c), nor does an explicit memory request
         return {"agent_queue": [], "hops": 0, "turn_kind": kind}
     if "productivity" in agents and kind != "question" and asks_to_clear_tasks(text):
         log.info("supervisor: task clear planned by code")
@@ -109,6 +119,10 @@ def supervisor_node(
         log.info("supervisor: %s planned by code", code_plan[0])
         return {"agent_queue": [code_plan[0]], "hops": 0, "turn_kind": kind,
                 "plan": [*state.get("plan", []), code_plan[1]]}
+    if "calendar" in agents and personal_event_question(text):  # M2.3 memory paths
+        log.info("supervisor: named-event question planned by code")
+        return {"agent_queue": ["calendar"], "hops": 0, "turn_kind": kind,
+                "plan": [*state.get("plan", []), EVENT_QUESTION_TASK]}
     if "calendar" in agents and is_calendar_query(text):
         log.info("supervisor: calendar query planned by code")
         return {"agent_queue": ["calendar"], "hops": 0, "turn_kind": kind,

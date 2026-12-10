@@ -16,6 +16,16 @@ subject and, when the message has an update cue ("anymore", "chhod diya"),
 which of the nearest memories it replaces. Without a cue nothing is replaced.
 If that call fails, the fact is still stored, under the subject "general".
 
+M2.3 memory paths (the user's rules): a named-event question
+(leo/language/event_question.py) gets hints too, with or without a
+first-person word ("Behen ka birthday kab hai?"), so the code reply can quote
+a stored fact when the calendar finds nothing (leo/graph/lookup_reply.py);
+personal_question stays as before. An explicit memory request ("Yaad rakhna,
+...", leo/language/memory_words.asks_to_remember) is stored by memory_recall,
+before the supervisor and the reply, with no plan/event rule: state["remembered"]
+({"fact", "saved"}) lets the reply confirm it or say it could not be saved
+(leo/graph/memory_reply.py). memory_write then leaves that message alone.
+
 Spans carry counts only; memory text and subjects go through tracing.text(),
 so with tracing.include_text off no memory text or subject reaches a trace.
 """
@@ -27,8 +37,10 @@ from datetime import datetime
 from pydantic import BaseModel, Field
 
 from leo.graph.state import LeoState, latest_user_text
+from leo.language.event_question import asks_about_event
 from leo.language.memory_events import is_plan_or_event
 from leo.language.memory_words import (
+    asks_to_remember,
     fact_text,
     has_update_cue,
     is_personal_question,
@@ -62,18 +74,43 @@ class MemoryDecision(BaseModel):
     replaces: int
 
 
-# Find the hints for a personal question and put their texts in state["memories"].
-def memory_recall_node(state: LeoState, bank: MemoryBank) -> dict:
+# Store an explicit memory request now, or find the hints for a personal or
+# named-event question and put their texts in state["memories"]. `chat` is
+# needed only for an explicit request (its subject); `now` gives the time.
+def memory_recall_node(state: LeoState, bank: MemoryBank, chat: Callable | None = None,
+                       force_cloud: bool = False, now: Callable = datetime.now) -> dict:
     text = latest_user_text(state)
-    if not text.strip() or not is_personal_question(text):
-        return {"memories": [], "personal_question": False}
+    if chat is not None and asks_to_remember(text):
+        return {"memories": [], "personal_question": False,
+                "remembered": remember_now(state, bank, chat, force_cloud, now)}
+    personal = bool(text.strip()) and is_personal_question(text)
+    if not personal and not (text.strip() and asks_about_event(text)):
+        return {"memories": [], "personal_question": False, "remembered": None}
     with tracing.span("memory search", "span") as span:
         vector = bank.embedder.embed_query(text)
         hints = top_hints(search_memories(bank, vector, bank.cfg.search_k), bank.cfg)
         best = round(hints[0].similarity, 3) if hints else None
         span.update(metadata={"hints": len(hints), "best": best},
                     output=tracing.text([h.text for h in hints]))
-    return {"memories": [h.text for h in hints], "personal_question": True}
+    return {"memories": [h.text for h in hints], "personal_question": personal,
+            "remembered": None}  # cleared: the state is kept per thread (M2.4)
+
+
+# Store an explicit memory request before the reply. Returns {"fact", "saved"};
+# saved is False when storing failed (logged; the reply says it was not saved).
+def remember_now(state: LeoState, bank: MemoryBank, chat: Callable, force_cloud: bool,
+                 now: Callable) -> dict:
+    text = latest_user_text(state)
+    fact = fact_text(text)
+    with tracing.span("memory request", "span") as span:
+        try:
+            store_fact(text, fact, state.get("language") or "en", bank, chat, force_cloud,
+                       now(), span)
+        except Exception as error:  # noqa: BLE001 - the reply must never claim a failed save
+            log.warning("explicit memory request not stored: %r", error)
+            span.update(metadata={"stored": False})
+            return {"fact": fact, "saved": False}
+    return {"fact": fact, "saved": True}
 
 
 # The extraction call's messages: the prompt with nearby subjects (and, on an
@@ -104,6 +141,9 @@ def memory_write_node(state: LeoState, bank: MemoryBank, chat: Callable,
                       force_cloud: bool = False, now: Callable = datetime.now) -> dict:
     text = latest_user_text(state)
     with tracing.span("memory decide", "span") as span:
+        if state.get("remembered"):  # an explicit request: memory_recall stored it
+            span.update(metadata={"triggered": False, "explicit": True})
+            return {}
         if not worth_remembering(text):
             span.update(metadata={"triggered": False})
             return {}
@@ -111,16 +151,23 @@ def memory_write_node(state: LeoState, bank: MemoryBank, chat: Callable,
         if is_plan_or_event(fact, moment):
             span.update(metadata={"triggered": True, "stored": False, "plan": True})
             return {}
-        cue = has_update_cue(fact)
-        vector = bank.embedder.embed_query(text)  # statements are not embedded by recall
-        nearby = search_memories(bank, vector, bank.cfg.candidate_subjects)
-        decision = ask_extraction(chat, fact, nearby, cue, force_cloud)
-        key = (clean_subject(decision.subject) if decision else None) or FALLBACK_SUBJECT
-        pick = decision.replaces if decision and cue else 0
-        replaces = [nearby[pick - 1].id] if 1 <= pick <= len(nearby) else []
-        _, replaced = save_memory(bank, key, fact, state.get("language") or "en", moment,
-                                  replaces)
-        span.update(metadata={"triggered": True, "stored": True, "cue": cue,
-                              "replaced": len(replaced), "fallback": decision is None},
-                    output=tracing.text({"subject": key, "fact": fact}))
+        store_fact(text, fact, state.get("language") or "en", bank, chat, force_cloud,
+                   moment, span)
     return {}
+
+
+# Store one fact: the extraction call proposes its subject and, on an update
+# cue, which nearby memory it replaces. Raises when the save itself fails.
+def store_fact(text: str, fact: str, language: str, bank: MemoryBank, chat: Callable,
+               force_cloud: bool, moment: datetime, span) -> None:
+    cue = has_update_cue(fact)
+    vector = bank.embedder.embed_query(text)  # statements are not embedded by recall
+    nearby = search_memories(bank, vector, bank.cfg.candidate_subjects)
+    decision = ask_extraction(chat, fact, nearby, cue, force_cloud)
+    key = (clean_subject(decision.subject) if decision else None) or FALLBACK_SUBJECT
+    pick = decision.replaces if decision and cue else 0
+    replaces = [nearby[pick - 1].id] if 1 <= pick <= len(nearby) else []
+    _, replaced = save_memory(bank, key, fact, language, moment, replaces)
+    span.update(metadata={"triggered": True, "stored": True, "cue": cue,
+                          "replaced": len(replaced), "fallback": decision is None},
+                output=tracing.text({"subject": key, "fact": fact}))
