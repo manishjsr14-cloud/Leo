@@ -32,6 +32,7 @@ from evals.m2_3b_check_turns import mock_data, run_message
 from evals.m2_3c_fix_scoring import fix_parts
 from evals.m2_3c_noun_scoring import noun_notes, noun_parts
 from evals.machine import machine_line
+from evals.ollama_guard import guard_ollama
 from leo.language.turn_kind import turn_kind
 from leo.llm import gateway
 from leo.llm.warmup import load_model
@@ -109,6 +110,7 @@ def report(run: dict, config) -> list[str]:
 
 # Run the check and write the report files.
 def main() -> None:
+    guard_ollama()  # refuse another Ollama version unless --accept-ollama
     stem, name = Path(sys.argv[1]), sys.argv[3] if sys.argv[2:3] == ["--set"] else "first"
     set_file, groups, _ = SETS[name]
     md, js = stem.parent / f"{stem.name}.md", stem.parent / f"{stem.name}.json"

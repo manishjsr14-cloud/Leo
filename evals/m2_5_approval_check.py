@@ -27,6 +27,7 @@ from evals.git_state import git_state
 from evals.m2_3b_check_turns import MemoryTimedChat, mock_data
 from evals.m2_5_approval_scoring import parts, score
 from evals.machine import machine_line
+from evals.ollama_guard import guard_ollama
 from leo import cli
 from leo.llm import gateway
 from leo.llm.gateway import LLMUnavailable
@@ -100,6 +101,7 @@ def report(run: dict, data: dict, config) -> list[str]:
 
 # Run the check and write the report files.
 def main() -> None:
+    guard_ollama()  # refuse another Ollama version unless --accept-ollama
     stem = Path(sys.argv[1])
     md, js = stem.parent / f"{stem.name}.md", stem.parent / f"{stem.name}.json"
     db = EVAL_DB_DIR / f"{stem.name}.db"

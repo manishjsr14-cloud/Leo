@@ -17,6 +17,10 @@ import psutil
 
 from leo.config import load_config
 
+# The Ollama version guard's note for this run (evals/ollama_guard.py), shown
+# after the version; None when the script did not run the guard.
+OLLAMA_CHECK: dict[str, str | None] = {"note": None}
+
 SMI_QUERY = ["nvidia-smi", "--query-gpu=name,memory.total", "--format=csv,noheader"]
 
 
@@ -62,7 +66,8 @@ def power_state(battery) -> str:
 
 
 # The header line, e.g. "Machine: laptop (GPU: NVIDIA GeForce GTX 1650, 4096 MiB);
-# power: plugged in (battery 100 %); Ollama: 0.40.19".
+# power: plugged in (battery 100 %); Ollama: 0.40.19"; after the version guard
+# ran, its note follows, e.g. "Ollama: 0.40.21 (expected 0.40.21: match)".
 def machine_line(gpu_reader=read_gpu, machines: dict[str, str] | None = None,
                  battery_reader=psutil.sensors_battery,
                  ollama_reader=read_ollama_version) -> str:
@@ -70,6 +75,8 @@ def machine_line(gpu_reader=read_gpu, machines: dict[str, str] | None = None,
     version = ollama_reader()
     power = (f"; power: {power_state(battery_reader())}"
              f"; Ollama: {version or 'not reachable'}")
+    if OLLAMA_CHECK["note"]:
+        power += f" ({OLLAMA_CHECK['note']})"
     gpu = gpu_reader()
     if gpu is None:
         return "Machine: unknown (nvidia-smi not found or failed)" + power

@@ -30,6 +30,7 @@ from evals.eval_paths import EVAL_DB_DIR
 from evals.git_state import git_state
 from evals.m2_3b_check_turns import memory_rows, mock_data, run_message
 from evals.machine import machine_line
+from evals.ollama_guard import guard_ollama
 from leo.language.memory_words import is_personal_question
 from leo.llm import gateway
 from leo.llm.warmup import load_model
@@ -96,6 +97,7 @@ def answers(data: dict, records: dict, searches: dict, by_message: dict):
 
 # Run the check and write the report files.
 def main() -> None:
+    guard_ollama()  # refuse another Ollama version unless --accept-ollama
     stem = Path(sys.argv[1])
     md, js = stem.parent / f"{stem.name}.md", stem.parent / f"{stem.name}.json"
     fix_md = stem.parent / f"{stem.name}_fixround.md"

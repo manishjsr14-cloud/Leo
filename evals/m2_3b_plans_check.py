@@ -24,6 +24,7 @@ from evals.eval_paths import EVAL_DB_DIR
 from evals.git_state import git_state
 from evals.m2_3b_check_turns import mock_data, run_message
 from evals.machine import machine_line
+from evals.ollama_guard import guard_ollama
 from leo.llm import gateway
 from leo.llm.warmup import load_model
 from leo.memory.memories import open_bank
@@ -86,6 +87,7 @@ def report(run: dict, config) -> list[str]:
 
 # Run the check and write the report files.
 def main() -> None:
+    guard_ollama()  # refuse another Ollama version unless --accept-ollama
     stem = Path(sys.argv[1])
     md, js, db = stem.with_suffix(".md"), stem.with_suffix(".json"), EVAL_DB_DIR / f"{stem.name}.db"
     if any(p.exists() for p in (md, js, db)):

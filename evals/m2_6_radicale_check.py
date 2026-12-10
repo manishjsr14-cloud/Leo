@@ -31,6 +31,7 @@ from evals.m2_6_report import parts, report
 from evals.m2_6_scoring import score
 from evals.m2_6_turns import radicale_graph, run_text
 from evals.machine import machine_line
+from evals.ollama_guard import guard_ollama
 from evals.radicale_seed import seed
 from evals.radicale_server import answers, start_server
 from leo.llm import gateway
@@ -78,6 +79,7 @@ def run_dialog(dialog: dict, data: dict, server, db: Path, bank, config, stem: P
 
 # Run the check and write the report files.
 def main() -> None:
+    guard_ollama()  # refuse another Ollama version unless --accept-ollama
     stem = Path(sys.argv[1])
     md, js = stem.parent / f"{stem.name}.md", stem.parent / f"{stem.name}.json"
     db, folder = EVAL_DB_DIR / f"{stem.name}.db", EVAL_DB_DIR / f"{stem.name}_radicale"

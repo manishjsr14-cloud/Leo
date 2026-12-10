@@ -30,6 +30,7 @@ from evals.eval_v2 import with_v2
 from evals.m1_7_calendar_check import git_state
 from evals.m1_8_check import run_one
 from evals.machine import machine_line
+from evals.ollama_guard import guard_ollama
 from leo.config import load_config
 from leo.llm import gateway
 
@@ -107,6 +108,7 @@ def use_temperature(temperature: float) -> None:
 
 # Run the suite and write the new report files.
 def main() -> None:
+    guard_ollama()  # refuse another Ollama version unless --accept-ollama
     args = sys.argv[1:]
     if "--temperature" in args:                      # measuring only (M1 cleanup item 7)
         at = args.index("--temperature")

@@ -5,6 +5,8 @@ from pathlib import Path
 
 import pytest
 
+from evals import machine
+from evals.ollama_guard import FLAG
 from evals.rerun_all import (
     CHECKS,
     judge,
@@ -74,6 +76,8 @@ def test_from(monkeypatch, tmp_path):
 
     ran = []
     monkeypatch.setattr(ra, "REPORTS", tmp_path)
+    monkeypatch.setattr(machine, "read_ollama_version", lambda: "0.40.21")
+    monkeypatch.setitem(machine.OLLAMA_CHECK, "note", None)
     monkeypatch.setattr(ra, "run", lambda command, progress, judged, name: ran.append(name))
     monkeypatch.setattr(sys, "argv", ["rerun_all", "2026-12-10", "x", "--from",
                                       "m2_3b_plans_check"])
@@ -83,3 +87,44 @@ def test_from(monkeypatch, tmp_path):
     monkeypatch.setattr(sys, "argv", ["rerun_all", "2026-12-10", "y", "--from", "nope"])
     with pytest.raises(SystemExit):
         ra.main()
+
+
+# Fake Ollama and a fake run for main(); returns the commands that would run.
+def fake_rerun(monkeypatch, tmp_path, version: str, argv: list[str]) -> list[list[str]]:
+    import evals.rerun_all as ra
+
+    commands = []
+    monkeypatch.setattr(ra, "REPORTS", tmp_path)
+    monkeypatch.setattr(machine, "read_ollama_version", lambda: version)
+    monkeypatch.setitem(machine.OLLAMA_CHECK, "note", None)
+    monkeypatch.setattr(ra, "run", lambda command, progress, judged, name:
+                        commands.append(command))
+    monkeypatch.setattr(ra.subprocess, "run", lambda *a, **k: None)  # time scoring v2
+    monkeypatch.setattr(sys, "argv", ["rerun_all", *argv])
+    ra.main()
+    return commands
+
+
+# Another Ollama version stops rerun_all before its progress file or any check.
+def test_ollama_mismatch_refuses_before_anything(monkeypatch, tmp_path):
+    with pytest.raises(SystemExit):
+        fake_rerun(monkeypatch, tmp_path, "0.40.22", ["2026-12-10", "x"])
+    assert list(tmp_path.iterdir()) == []
+
+
+# A matching version runs every check without the flag, and the progress file says so.
+def test_ollama_match_recorded(monkeypatch, tmp_path):
+    commands = fake_rerun(monkeypatch, tmp_path, "0.40.21", ["2026-12-10", "x"])
+    assert len(commands) == len(CHECKS) + 1 and not any(FLAG in c for c in commands)
+    text = (tmp_path / "rerun_all_2026-12-10_x.md").read_text(encoding="utf-8")
+    assert "Ollama version check: expected 0.40.21: match" in text
+
+
+# With --accept-ollama every check gets the flag and the progress file records it.
+def test_accept_ollama_passed_on(monkeypatch, tmp_path):
+    commands = fake_rerun(monkeypatch, tmp_path, "0.40.22",
+                          ["2026-12-10", "x", "--from", "m2_4_restart_check", FLAG])
+    assert len(commands) == 2 and all(c[-1] == FLAG for c in commands)
+    text = (tmp_path / "rerun_all_2026-12-10_x_from_m2_4_restart_check.md").read_text(
+        encoding="utf-8")
+    assert "mismatch, accepted with --accept-ollama for this run" in text

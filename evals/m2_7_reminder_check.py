@@ -25,6 +25,7 @@ from evals.m2_7_real_clock import run_real_clock
 from evals.m2_7_scoring import score
 from evals.m2_7_turns import run_dialog
 from evals.machine import machine_line
+from evals.ollama_guard import guard_ollama
 from leo.llm import gateway
 from leo.llm.warmup import load_model
 from leo.memory.memories import open_bank
@@ -96,6 +97,7 @@ def report(run: dict, data: dict, config) -> list[str]:
 
 # Run the check and write the report files.
 def main() -> None:
+    guard_ollama()  # refuse another Ollama version unless --accept-ollama
     stem = Path(sys.argv[1])
     md, js = stem.parent / f"{stem.name}.md", stem.parent / f"{stem.name}.json"
     db_dir = EVAL_DB_DIR / stem.name

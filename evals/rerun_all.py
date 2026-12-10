@@ -8,7 +8,10 @@ no MISSED line other than its known standing ones (the same as its last run):
   - M2.3b memory fix round: Recall@5 8/12;
   - M1.10: newly failing turns under scorer v2 only t09 (excluded).
 A safety line is never a standing miss. Usage:
-  python -m evals.rerun_all <date> <suffix> [--from <check>]   e.g. 2026-12-10 m2_7
+  python -m evals.rerun_all <date> <suffix> [--from <check>] [--accept-ollama]
+e.g. 2026-12-10 m2_7. The Ollama version is checked once before anything runs
+(evals/ollama_guard.py); the progress file records the result, and
+--accept-ollama is passed on to every check.
 Reports go to evals/reports/<check>_<date>_<suffix>; progress to
 evals/reports/rerun_all_<date>_<suffix>[_from_<check>].md, written after every
 check. --from starts at that check (or "M1.10"), after a stop the user closed.
@@ -19,6 +22,9 @@ import subprocess
 import sys
 from collections.abc import Callable
 from pathlib import Path
+
+from evals.machine import OLLAMA_CHECK
+from evals.ollama_guard import FLAG, guard_ollama
 
 REPORTS = Path("evals/reports")
 M1_10_BASELINE = "evals/reports/m1.10_eval_2026-11-23_run1.json"
@@ -123,6 +129,8 @@ def run(command: list[str], progress: Path, judged: Callable[[], tuple[str, list
 
 # Run every check in order; stop at the first miss.
 def main() -> None:
+    accepted = guard_ollama()  # before anything runs; takes --accept-ollama out of argv
+    passed_on = [FLAG] if accepted else []
     date, suffix = sys.argv[1], sys.argv[2]
     start = sys.argv[4] if sys.argv[3:4] == ["--from"] else None
     names = [name for name, *_ in CHECKS] + ["M1.10"]
@@ -132,18 +140,19 @@ def main() -> None:
     progress = REPORTS / f"rerun_all_{date}_{suffix}{f'_from_{start}' if start else ''}.md"
     if progress.exists():
         sys.exit(f"{progress} already exists; never rewritten.")
-    progress.write_text(f"# Reruns {date} ({suffix}), stopped at the first miss\n\n",
-                        encoding="utf-8")
+    progress.write_text(f"# Reruns {date} ({suffix}), stopped at the first miss\n\n"
+                        f"Ollama version check: {OLLAMA_CHECK['note']}\n\n", encoding="utf-8")
     py = sys.executable
     for name, module, extra, parts, standing in todo:
         stem = REPORTS / f"{name}_{date}_{suffix}"
-        run([py, "-m", module, stem.as_posix(), *extra], progress,
+        run([py, "-m", module, stem.as_posix(), *extra, *passed_on], progress,
             lambda n=name, s=stem, p=parts, t=standing: verdict(n, s, p, t), name)
         if name == "m2_6_radicale_check":
             subprocess.run([py, "-m", "evals.time_match_m2_6", f"{stem.as_posix()}.json"],
                            check=False)
     stem = REPORTS / f"{suffix}_m1_10_regression_{date}"
-    run([py, "-m", "evals.run_eval", stem.as_posix(), suffix, M1_10_BASELINE], progress,
+    run([py, "-m", "evals.run_eval", stem.as_posix(), suffix, M1_10_BASELINE, *passed_on],
+        progress,
         lambda: m1_10_verdict(stem), "M1.10")
     print(f"All reruns met; see {progress.as_posix()}")
 

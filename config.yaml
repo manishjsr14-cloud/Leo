@@ -15,6 +15,8 @@ llm:
     warm_up: true                  # CLI start sends one tiny request so the first turn finds the model loaded
     load_timeout_s: 120            # warm-up and background loads wait this long, with no first-token limit:
                                    # a 20 s limit aborted every cold load in the M2.3 check (M2.3 log notes)
+    ollama_version: "0.40.21"      # checks refuse another version unless --accept-ollama (one run only);
+                                   # a new version is accepted for good in its own commit (AGENTS.md)
   desktop:                         # backup tier; skipped when off, unreachable or gaming
     provider: ollama
     model: qwen3:14b

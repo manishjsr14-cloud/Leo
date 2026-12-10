@@ -27,6 +27,7 @@ from evals.git_state import git_state
 from evals.m2_4_child import SET
 from evals.m2_4_report import report
 from evals.machine import machine_line
+from evals.ollama_guard import guard_ollama
 from leo.llm import gateway
 
 VARIANTS = ["summary", "no_summary"]
@@ -84,6 +85,7 @@ def judge(run: dict, data: dict) -> list | None:
 
 # Run the check and write the report files.
 def main() -> None:
+    guard_ollama()  # refuse another Ollama version unless --accept-ollama
     stem = Path(sys.argv[1])
     md, js = stem.parent / f"{stem.name}.md", stem.parent / f"{stem.name}.json"
     dbs = {v: EVAL_DB_DIR / f"{stem.name}_{v}.db" for v in VARIANTS}
