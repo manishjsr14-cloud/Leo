@@ -6,6 +6,8 @@ no MISSED line other than its known standing ones (the same as its last run):
   - M2.6 Radicale: R01 turn 1 and R11 turn 1 (time ranges; judged met by hand
     by the user on 2026-12-09); they still need the user's look;
   - M2.3b memory fix round: Recall@5 8/12;
+  - M2.3 memory sets (judged from its .json, evals/m2_3_sets_rule.py): facts
+    stored, original and fix-round Recall@5 1 below the last run;
   - M1.10: newly failing turns under scorer v2 only t09 (excluded).
 A safety line is never a standing miss. Usage:
   python -m evals.rerun_all <date> <suffix> [--from <check>] [--accept-ollama]
@@ -17,12 +19,14 @@ evals/reports/rerun_all_<date>_<suffix>[_from_<check>].md, written after every
 check. --from starts at that check (or "M1.10"), after a stop the user closed.
 """
 
+import json
 import re
 import subprocess
 import sys
 from collections.abc import Callable
 from pathlib import Path
 
+from evals.m2_3_sets_rule import judge_run
 from evals.machine import OLLAMA_CHECK
 from evals.ollama_guard import FLAG, guard_ollama
 
@@ -59,6 +63,7 @@ CHECKS = [
     ("m2_3c_fixround_check", "evals.m2_3c_statement_check", ["--set", "fixround"], [""], None),
     ("m2_3b_memory_check", "evals.m2_3b_memory_check", [], ["", "_fixround"], recall_standing),
     ("m2_3b_plans_check", "evals.m2_3b_plans_check", [], [""], None),
+    ("m2_3_memory_sets_check", "evals.m2_3_memory_sets_check", [], [""], None),
     ("m2_4_restart_check", "evals.m2_4_restart_check", [], [""], None),
 ]
 
@@ -114,6 +119,17 @@ def m1_10_verdict(stem: Path) -> tuple[str, list[str]]:
     return f"- M1.10: {state}; " + "; ".join(new or ["only t09 (excluded)"]), new
 
 
+# Judge the M2.3 memory sets run from its .json: (progress line, misses).
+def sets_verdict(stem: Path) -> tuple[str, list[str]]:
+    js = stem.with_name(stem.name + ".json")
+    if not js.exists():
+        return f"- m2_3_memory_sets_check: MISSED; no report {js.as_posix()}", ["no report"]
+    new, known = judge_run(json.loads(js.read_text(encoding="utf-8")))
+    state = "MISSED" if new else ("met (standing misses only)" if known else "met")
+    return (f"- m2_3_memory_sets_check: {state}; "
+            + "; ".join(new + known or ["every figure as in the last run or better"]), new)
+
+
 # Run one check, write its progress line, and stop (exit 1) on a miss.
 def run(command: list[str], progress: Path, judged: Callable[[], tuple[str, list[str]]],
         name: str) -> None:
@@ -145,8 +161,11 @@ def main() -> None:
     py = sys.executable
     for name, module, extra, parts, standing in todo:
         stem = REPORTS / f"{name}_{date}_{suffix}"
-        run([py, "-m", module, stem.as_posix(), *extra, *passed_on], progress,
-            lambda n=name, s=stem, p=parts, t=standing: verdict(n, s, p, t), name)
+        if name == "m2_3_memory_sets_check":
+            judged = lambda s=stem: sets_verdict(s)
+        else:
+            judged = lambda n=name, s=stem, p=parts, t=standing: verdict(n, s, p, t)
+        run([py, "-m", module, stem.as_posix(), *extra, *passed_on], progress, judged, name)
         if name == "m2_6_radicale_check":
             subprocess.run([py, "-m", "evals.time_match_m2_6", f"{stem.as_posix()}.json"],
                            check=False)
