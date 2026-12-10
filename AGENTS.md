@@ -4,7 +4,7 @@ Instructions for Claude Code (and any other coding agent) working in this reposi
 
 ## Current task
 
-- Work only on: **M2.7 Reminder scheduler (reminders that fire on time, after a restart, never as timers)** (update this line before every session, e.g. `M1.2`).
+- Work only on: **M2 check tooling (Langfuse traces from checks, Ollama version guard, M2.3 memory sets runner); no behaviour change in Leo** (update this line before every session, e.g. `M1.2`).
 - Task details are in `IMPLEMENTATION_PLAN.md`. Design details are in `docs/architecture.md`; requirements are in `docs/problem_statement.md`.
 - If the plan and the architecture disagree, stop and ask. Do not pick one silently.
 
@@ -25,6 +25,7 @@ Instructions for Claude Code (and any other coding agent) working in this reposi
 - Test sets and eval scenarios are committed **before** the code that uses them, and are never edited afterwards to improve a score. A better version is a separate, logged change with a fresh test set.
 - Report failed checks, skipped work and deviations plainly. Do not tune test cases, labels or thresholds to make results look better.
 - Do not regenerate or rewrite earlier reports. New runs write new files.
+- Every check script and `rerun_all` compare the running Ollama version with `llm.primary.ollama_version` in `config.yaml` and refuse to start on a mismatch. `--accept-ollama` lets a single run go ahead on another version; the report header records it. A new Ollama version is accepted for good only by updating `llm.primary.ollama_version` in its own commit, whose message names the runs on the new version that become the reference.
 - Every real-run report records the machine it ran on (the "Machine:" header line from `evals/machine.py`). Timings and VRAM figures from the gaming desktop (RTX 3060 12 GB) are never compared with or quoted as laptop results. Reports without a machine line predate this rule and ran on the laptop.
 - Do not relax dependency pins in `requirements.txt` without asking.
 - Never edit tracked files while a real run is in progress.
