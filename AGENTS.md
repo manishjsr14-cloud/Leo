@@ -4,7 +4,7 @@ Instructions for Claude Code (and any other coding agent) working in this reposi
 
 ## Current task
 
-- Work only on: **M2 check tooling (Langfuse traces from checks, Ollama version guard, M2.3 memory sets runner); no behaviour change in Leo** (update this line before every session, e.g. `M1.2`).
+- Work only on: **M2.3 memory paths (named-event questions the calendar does not find check memory; "yaad rakhna / remember that" requests always store a memory, never add_note), check set G01-G08** (update this line before every session, e.g. `M1.2`).
 - Task details are in `IMPLEMENTATION_PLAN.md`. Design details are in `docs/architecture.md`; requirements are in `docs/problem_statement.md`.
 - If the plan and the architecture disagree, stop and ask. Do not pick one silently.
 
