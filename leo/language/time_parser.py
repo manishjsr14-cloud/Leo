@@ -4,6 +4,9 @@ parse_time("kal subah 10 baje meeting daal do", now) -> date 2026-11-15, time 10
 Rules only, no LLM: anything it cannot read comes back as not_understood, and
 anything with two likely meanings comes back as ask, with a question.
 Rules are listed in evals/scenarios/m1_6_indian_phrases.yaml.
+Language cleanup (the user's rule): the question is asked in the message's
+language (leo/language/normalize.py language_tag): English for an English
+message, Hinglish otherwise.
 """
 
 import datetime as dt
@@ -17,6 +20,7 @@ from pydantic import BaseModel
 from leo.config import load_config
 from leo.language import time_words as w
 from leo.language.clock import find_clock, find_duration, to_24h
+from leo.language.normalize import language_tag
 
 
 class ParsedTime(BaseModel):
@@ -80,9 +84,15 @@ def weekday_offset(words: list[str], now: datetime) -> tuple[int | str, int] | N
     return None
 
 
-# Build an ask result with its question.
-def ask(reason: str, day: int | None = None) -> ParsedTime:
-    question = w.QUESTIONS[reason].format(day=w.DAY_NAMES[day] if day is not None else "")
+# "en" for an English message, "hinglish" otherwise (Devanagari included).
+def question_language(text: str) -> str:
+    return "en" if language_tag(text) == "en" else "hinglish"
+
+
+# Build an ask result with its question, in `language` ("en" or "hinglish").
+def ask(reason: str, day: int | None = None, language: str = "hinglish") -> ParsedTime:
+    questions = w.QUESTIONS[language]
+    question = questions[reason].format(day=w.DAY_NAMES[day] if day is not None else "")
     return ParsedTime(status="ask", ask_about=reason, question=question)
 
 
@@ -103,10 +113,11 @@ def parse_time(text: str, now: datetime | None = None) -> ParsedTime:
         words = words[:duration[2]] + words[duration[3] + 1:]
     offset = day_offset(words, now)
     weekday = weekday_offset(words, now) if offset is None else None
+    language = question_language(text)
     if isinstance(offset, str):
-        return ask(offset.removeprefix("ask:"))
+        return ask(offset.removeprefix("ask:"), language=language)
     if weekday and isinstance(weekday[0], str):
-        return ask("weekday", weekday[1])
+        return ask("weekday", weekday[1], language)
     days = offset if offset is not None else (weekday[0] if weekday else None)
     clock = find_clock(words)
     if days is None and clock is None:

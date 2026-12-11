@@ -7,12 +7,18 @@ punctuation aside: "haan", "haan ji", "ok theek hai" and "Haan, kar do." are
 yes; "haan, aur dentist bhi" is not an answer, and neither is a message that
 mixes yes and no words. A yes or no with nothing pending is a statement
 (leo/language/turn_kind.py), so no agent runs.
+Thanks (language cleanup, the user's rule): a message made only of "ok",
+"okay", "thanks", "thank you", "shukriya" or "theek hai" ("ok thanks") is an
+acknowledgement: with nothing pending it gets a short neutral reply, not
+"nothing is waiting for an answer" (leo/graph/pending_end.py). With an action
+pending, "ok" and "theek hai" stay a yes; "ok thanks" is not an answer.
 """
 
 from leo.language.time_parser import split_words
 
 YES = {"haan", "ha", "yes", "ok", "okay", "theek hai", "kar do", "daal do", "ji", "haan ji"}
 NO = {"nahi", "no", "rehne do", "mat karo"}
+THANKS = {"ok", "okay", "thanks", "thank you", "shukriya", "theek hai"}  # language cleanup
 
 
 # The phrases the words are made of, longest first, or None if a word is left over.
@@ -44,3 +50,9 @@ def answer_of(text: str) -> str | None:
     if all(p in NO for p in phrases):
         return "no"
     return None
+
+
+# True when the message is only an acknowledgement ("ok", "ok thanks", "thanks").
+def is_thanks(text: str) -> bool:
+    words = split_words(text)
+    return bool(words) and phrases_of(words, THANKS) is not None

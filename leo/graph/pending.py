@@ -118,7 +118,7 @@ def reminder_entry(state: LeoState) -> dict | None:
     reminder = outcome.get("reminder") if isinstance(outcome, dict) else None
     if reminder is None:
         return None
-    if reminder["kind"] == "ask_when":
+    if reminder["kind"] in ("ask_when", "ask_noon"):  # ask_noon: language cleanup
         return {"kind": "remind_when", "text": reminder["text"],
                 "language": reply_language(state)}
     result = outcome["steps"][0].get("result") if outcome.get("steps") else None

@@ -31,6 +31,12 @@ reply and gets a code-written confirmation (leo/graph/memory_nodes.py). A
 plain "Remember to ..." is not one (it may be a reminder). "Note kar lo" is not
 one: it stays a note.
 
+First person (language cleanup, the user's rule, 2026-12-12): "we" words
+count too: hum, hamara (hamari, hamare), humne (hamne), we (we're, we've,
+we'd, we'll), our, ours. So "Hum kahan rehte hain?" opens the recall gate and
+"Hum log Pune mein rehte hain." can be stored. "us" and the "humara" spelling
+are not on the list.
+
 Remembering talk (M2.3 memory paths fix round, the user's rule): a statement
 whose words are only remembering / telling words (yaad, bataya, told, said,
 remember, ...) besides first-person, small-talk and linking words ("Mujhe yaad
@@ -53,7 +59,10 @@ QUESTION_START = {"what", "when", "where", "who", "which", "how", "why", "do", "
 HINGLISH_QUESTION = {"kya", "kab", "kahan", "kaun", "kaunsa", "kaunsi", "kitna", "kitne", "kitni",
                      "kaise", "kyun", "kyon"}
 FIRST_PERSON = {"i", "i'm", "i've", "i'd", "i'll", "me", "my", "mine", "myself", "main", "maine",
-                "mera", "meri", "mere", "mujhe", "mujhko"}
+                "mera", "meri", "mere", "mujhe", "mujhko",
+                # language cleanup (the user's rule): "we" counts as first person
+                "hum", "hamara", "hamari", "hamare", "humne", "hamne",
+                "we", "we're", "we've", "we'd", "we'll", "our", "ours"}
 REQUEST = re.compile(
     r"\b(remind|yaad dila\w*|batao|bata do|bataiye|dikhao|dikha do|show|tell me|set|add|daal"
     r"|daalo|dal do|cancel|delete|hatao|hata do|karo|kar do|kardo|please|plz|search|dhundo"

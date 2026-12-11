@@ -16,7 +16,8 @@ first, with the graph's `now`. An expired action runs nothing: an answer to
 it gets the expired reply, any other message is handled as a new one and its
 reply says what was not done "because the request expired". A yes or no
 with nothing pending gets "nothing is waiting for an answer" (no tool call,
-no model call, no audit row).
+no model call, no audit row); "ok" / "thanks" alone gets the short
+"acknowledged" reply instead (language cleanup).
 M2.7 follow-up: the three "when?" questions (remind_when, offer_time,
 remind_ampm) are answered in leo/graph/time_answer.py, after the same expiry
 check; an expired one gets the expired reply when the answer is a time answer
@@ -33,6 +34,7 @@ from pydantic import ValidationError
 
 from leo.graph.pending import approval_text, item_name
 from leo.graph.pending_end import (
+    acknowledged_text,
     answered,
     expired_text,
     handled_as_new,
@@ -43,7 +45,7 @@ from leo.graph.result_words import result_in_words
 from leo.graph.state import LeoState, latest_user_text
 from leo.graph.time_answer import TIME_KINDS, answer_time_question
 from leo.language.answer_time import is_time_answer
-from leo.language.answer_words import answer_of
+from leo.language.answer_words import answer_of, is_thanks
 from leo.language.say_time import say_iso_span
 from leo.language.time_parser import parse_time, split_words
 from leo.language.time_words import WEEKDAY_OF
@@ -115,6 +117,8 @@ def approval_node(state: LeoState, tools: dict[str, Tool], now: datetime,
     pending, text = state.get("pending_action"), latest_user_text(state)
     answer = answer_of(text)
     if not pending:
+        if is_thanks(text):  # language cleanup: "ok thanks" is not a yes or no
+            return answered(acknowledged_text(text))
         if answer is not None:
             return answered(nothing_pending_text(text))
         return {"pending_action": None, "approval_answered": False, "ended_action": None}

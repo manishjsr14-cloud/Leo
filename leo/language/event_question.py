@@ -12,8 +12,13 @@ code. A message is such a question when all of these hold:
     mom?", "Kya tumne dentist wala appointment move kiya?");
   - at least one word names the event once the question words are left out;
   - it does not ask about free time (free, khaali, khali, busy).
-Known limit: the words are fixed lists; "what time", "kitne baje" and
-"kis din" are not on them.
+Language cleanup (the user's rule, 2026-12-12): "what time" and "kitne baje"
+ask "when" too, only in the copula form: "kitne baje hai / hain / tha"
+("Dentist kitne baje hai?") and "what time is / was" ("What time is my
+dentist appointment?"). Habit questions ("Main roz subah kitne baje uthta
+hoon?", "What time do I like to have meetings?") stay off the path. "time"
+and "kitne" never name the event.
+Known limit: the words are fixed lists; "kis din" is not on them.
 """
 
 from leo.language.calendar_words import asks_to_move
@@ -23,16 +28,27 @@ from leo.language.time_parser import split_words
 from leo.language.turn_kind import QUESTION_KIND, asks_about_past, turn_kind
 
 WHEN_WORDS = {"when", "kab"}
+# Language cleanup: the copula forms only.
+WHEN_PHRASES = ("kitne baje hai", "kitne baje hain", "kitne baje tha", "what time is",
+                "what time was")
 # Words of a question that never name the event.
 QUESTION_WORDS = {"when", "kab", "what", "is", "are", "was", "were", "will", "be", "hai",
                   "hain", "tha", "thi", "hoga", "hogi", "kya", "did", "you", "tum", "tumne",
-                  "aap", "aapne", "have", "has", "kiya", "kiye", "kia", "i", "does"}
+                  "aap", "aapne", "have", "has", "kiya", "kiye", "kia", "i", "does",
+                  "time", "kitne"}
 FREE_WORDS = {"free", "khaali", "khali", "busy"}
 
 
 # The words that name the event in a question ("Gym kab hai?" -> ["gym"]).
 def question_name_words(text: str) -> list[str]:
     return [word for word in event_words(text) if word not in QUESTION_WORDS]
+
+
+# True when the message asks "when": when / kab, or a copula "kitne baje hai" /
+# "what time is" phrase.
+def asks_when_words(words: list[str]) -> bool:
+    joined = f" {' '.join(words)} "
+    return bool(set(words) & WHEN_WORDS) or any(f" {p} " in joined for p in WHEN_PHRASES)
 
 
 # True when the message is a question about one named event (see the module note).
@@ -42,5 +58,5 @@ def asks_about_event(text: str) -> bool:
         return False
     plain = words_of(text)
     past = asks_about_past(text, plain) or "did" in plain
-    asks_when = bool(set(words) & WHEN_WORDS) and not past
+    asks_when = asks_when_words(words) and not past
     return (asks_when or (past and asks_to_move(text))) and bool(question_name_words(text))

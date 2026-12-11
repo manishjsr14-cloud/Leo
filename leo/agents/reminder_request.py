@@ -12,6 +12,10 @@ calendar agent by code. No model is offered set_reminder or delete_reminder:
     (leo/language/time_parser.py). No text or no clock time: no call, the reply
     asks. A time already past today means the same time tomorrow (the reply
     names the date); a day already past: no call, the reply asks when.
+    Language cleanup (J07): a clock that is a bare 12 (no am/pm, no part of
+    the day: "at 12") is not set at an assumed noon: no call, the reply asks
+    noon or midnight. The time parser itself still reads it as 12:00 with the
+    am/pm assumed (evals/scenarios/m1_6_indian_phrases.yaml).
 The outcome's "reminder" entry tells the reply what happened
 (leo/graph/reminder_reply.py).
 """
@@ -66,6 +70,8 @@ def set_reminder(tools: dict[str, Tool], text: str, now: datetime) -> dict:
         return no_call({"kind": "ask_time", "question": parsed.question})
     if parsed.status != "ok" or parsed.time is None:
         return no_call({"kind": "ask_when", "text": what})
+    if parsed.assumed_ampm and parsed.time.hour == 12:  # "at 12": noon or midnight?
+        return no_call({"kind": "ask_noon", "text": what})
     due = datetime.combine(parsed.date, parsed.time, now.tzinfo)
     if due <= now and due.date() == now.date():
         due += timedelta(days=1)  # rule 3: a time already past today is tomorrow's

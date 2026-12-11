@@ -34,6 +34,13 @@ HINDI_WORDS = {
     "pehle", "ghanta", "baarish", "dhoop", "ek", "doodh", "sabzi", "agar",
     "toh", "lekin", "kuch", "sab", "koi", "yeh", "woh", "wahan", "yahan", "matlab",
 }
+# Language cleanup (the user's rule): "agle", "pichle" and the Hindi day names
+# (every spelling the time parser knows) mark a message as Hinglish, so
+# "agle Monday" or "somvaar 11 am" gets the parser's Hinglish question.
+HINDI_WORDS |= {"agle", "pichle", "somvaar", "somvar", "somwar", "mangalvaar", "mangalvar",
+                "mangalwar", "budhvaar", "budhvar", "budhwar", "guruvaar", "guruvar",
+                "guruwar", "veervaar", "shukravaar", "shukravar", "shukrawar", "shanivaar",
+                "shanivar", "shaniwar", "ravivaar", "ravivar", "raviwar", "itvaar"}
 JOINERS = {"aur", "and", "phir", "then", "also", "agar", "if", "plus"}
 DEVANAGARI = re.compile(r"[ऀ-ॿ]")
 

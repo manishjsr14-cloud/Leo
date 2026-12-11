@@ -62,9 +62,17 @@ PAST_WORDS = {
     "hue", "dekha", "dekhi", "liya", "chuka", "chuki", "was", "did",
 }
 
-# Questions the agent can ask back (Hinglish; prompts move to prompts/ in M1.8).
+# Questions the parser asks back, in the message's language (language cleanup:
+# English added; "hinglish" is also used for Devanagari messages).
 QUESTIONS = {
-    "kal": "Kal matlab aane wala kal (tomorrow) ya beeta hua kal (yesterday)?",
-    "midnight": "Aadhi raat ke baad 'kal' ya 'parso' saaf nahi hota. Kaunsi date chahiye?",
-    "weekday": "Kaunsa {day}: is hafte wala ya agle hafte wala?",
+    "hinglish": {
+        "kal": "Kal matlab aane wala kal (tomorrow) ya beeta hua kal (yesterday)?",
+        "midnight": "Aadhi raat ke baad 'kal' ya 'parso' saaf nahi hota. Kaunsi date chahiye?",
+        "weekday": "Kaunsa {day}: is hafte wala ya agle hafte wala?",
+    },
+    "en": {
+        "kal": "By 'kal', do you mean tomorrow or yesterday?",
+        "midnight": "After midnight, 'tomorrow' is not clear. Which date do you mean?",
+        "weekday": "Which {day}: this week's or next week's?",
+    },
 }

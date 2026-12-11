@@ -18,7 +18,12 @@ answer_moment reads the answer with the question's context, all in code:
   - a night hour early in the morning ("raat 1 baje") is the next day's;
   - with no day word, a time on today's date that has already passed is the
     same time tomorrow (the M2.7 reminder rule 3).
-A weekday or midnight question from the parser comes back as status "ask".
+A weekday or midnight question from the parser comes back as status "ask",
+in the answer's language (language cleanup).
+Endings (language cleanup, the user's rule): an answer may end with one of
+"rakh do", "kar do", "set karo", "set kar do" or "theek hai" ("5 baje rakh
+do", "kal subah 7 baje set kar do"); the ending is left out before the answer
+is read. Only at the end, and only these five.
 """
 
 from datetime import date, datetime, time, timedelta
@@ -32,6 +37,7 @@ from leo.language.time_parser import (
     ask,
     day_offset,
     parse_time,
+    question_language,
     split_words,
     weekday_offset,
 )
@@ -44,6 +50,18 @@ ANSWER_WORDS = {word for phrase in YES | NO for word in phrase.split()}
 TIME_WORDS = (w.DAY_WORDS | set(w.PERIODS) | w.HOUR_MARKERS | w.NEXT_WORDS | set(w.UNITS)
               | {"am", "pm", "day", "after", "tomorrow"})
 NUMBERS = set(NUMBER_WORDS) | set(WHOLE_FRACTIONS) | set(MODIFIERS)
+# Endings an answer may close with (language cleanup), longest first.
+ENDINGS = [("set", "kar", "do"), ("set", "karo"), ("rakh", "do"), ("kar", "do"),
+           ("theek", "hai")]
+
+
+# The answer's words with one ending left out ("5 baje rakh do" -> ["5", "baje"]).
+def answer_words(text: str) -> list[str]:
+    words = split_words(text)
+    for ending in ENDINGS:
+        if len(words) > len(ending) and tuple(words[-len(ending):]) == ending:
+            return words[:-len(ending)]
+    return words
 
 
 # True for a digit word: "5", "4:30", "1.5".
@@ -54,7 +72,7 @@ def is_digits(word: str) -> bool:
 # True when the message is a time answer: only time words, numbers, fillers and
 # yes/no words, with a day word, a part of the day, a clock time or a duration.
 def is_time_answer(text: str) -> bool:
-    words = split_words(text)
+    words = answer_words(text)
     allowed = TIME_WORDS | NUMBERS | FILLERS | ANSWER_WORDS
     if not words or not all(is_digits(x) or x in allowed for x in words):
         return False
@@ -66,17 +84,18 @@ def is_time_answer(text: str) -> bool:
 # (either may be None). time is None when the answer has no clock time.
 def answer_moment(text: str, now: datetime, day: date | None = None,
                   period: str | None = None) -> ParsedTime:
-    words = split_words(text)
+    words = answer_words(text)
     duration = find_duration(words)
     if duration and duration[0] == "after":       # "in 20 minutes"
         return parse_time(text, now)
     offset = day_offset(words, now)
     offset = 1 if offset == "ask:kal" else offset  # a coming time: "kal" is tomorrow
     weekday = weekday_offset(words, now) if offset is None else None
+    language = question_language(text)
     if isinstance(offset, str):
-        return ask(offset.removeprefix("ask:"))
+        return ask(offset.removeprefix("ask:"), language=language)
     if weekday and isinstance(weekday[0], str):
-        return ask("weekday", weekday[1])
+        return ask("weekday", weekday[1], language)
     days = offset if offset is not None else (weekday[0] if weekday else None)
     the_day = now.date() + timedelta(days=days) if days is not None else (day or now.date())
     clock = find_clock(words)

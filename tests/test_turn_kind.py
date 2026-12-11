@@ -76,7 +76,7 @@ def test_turn_kind(text, kind):
     ("Can I set reminders on weekends?", "question"),         # a kind of thing
     ("I set my alarm early.", "statement"),                   # fix round b unchanged
     ("Should I add milk?", "question"),                       # only can / could / may
-    ("Can you set reminders?", "request"),                    # known limit, unchanged
+    ("Can you set reminders?", "question"),                   # language cleanup rule 8
 ])
 def test_turn_kind_follow_up(text, kind):
     assert turn_kind(text) == kind

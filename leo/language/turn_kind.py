@@ -23,8 +23,8 @@ Hyphenated words are joined before reading ("check-in" -> "checkin",
 please / pls / plz / leo / you / to, or before kar / karo / karna / kardo /
 dena ("Booking update aaya hai" is a statement; the rule is shared with the
 calendar's move words, leo/language/update_verb.py). Known limits: "check in"
-without a hyphen, "Did you update ...?", "Update: ..." as a heading and other
-request words used as nouns still count as requests.
+without a hyphen and request words used as nouns other than before mein / pe /
+par still count as requests ("Update: ..." as a heading: language cleanup).
 M2.3c kind follow-up (the user's, 2026-12-02):
 - polite requests phrased as questions: after can / could / may, "I" does not
   block a request word ("Can I add bread to my tasks?" is a request), unless
@@ -45,6 +45,17 @@ a request word on its own; a request needs its own verb ("add kar do", "set
 karo"). "Chai mein cheeni chahiye kya mujhe?" is a question (read tools only),
 "Mujhe ek naya charger chahiye." a statement. Memory's REQUEST list keeps
 "chahiye", so what memory stores does not change.
+Language cleanup (the user's rules, 2026-12-12; memory's lists unchanged):
+- a request word directly followed by ":" is a heading, not a request
+  ("Update: flight 2 ghante late hai." is a statement);
+- a request word directly followed by "mein", "pe" or "par" is used as a
+  noun ("Shopping list mein milk hai." is a statement; "Milk ko shopping list
+  mein add karo." is still a request, through "add"). Only these three words
+  after it, so "Kal ka alarm set" and "Tasks ki list do" stay requests;
+- "can / could / may you" + request word + a plural kind of thing asks what
+  Leo can do, so it is a question ("Can you set reminders?"), as "Can I add
+  tasks without a date?" already was; "Can I add a reminder for 6 pm?" stays
+  a request.
 """
 
 import re
@@ -72,6 +83,10 @@ PAST_WORDS = {"kiya", "kiye", "kia", "kiyaa", "diya", "diye", "liya", "liye", "l
 
 NOT_ALONE = {"chahiye"}  # a request word for memory only, never for the kind (fix round)
 
+# Language cleanup: a request word right before one of these is a noun.
+NOUN_AFTER = {"mein", "pe", "par"}
+HEADING = re.compile(r"\b([A-Za-z]+)\s*:")
+
 REQUEST_KIND, QUESTION_KIND, STATEMENT_KIND = "request", "question", "statement"
 
 
@@ -79,6 +94,25 @@ REQUEST_KIND, QUESTION_KIND, STATEMENT_KIND = "request", "question", "statement"
 # request word inside a hyphenated noun is not read as a word of its own.
 def join_hyphens(text: str) -> str:
     return re.sub(r"(?<=[A-Za-z])-(?=[A-Za-z])", "", text)
+
+
+# True when the word is a request word on its own ("update", "set", "add").
+def is_request_word(word: str) -> bool:
+    return bool(REQUEST.fullmatch(word) or EXTRA_REQUEST.fullmatch(word))
+
+
+# The message with every request word that heads a ":" taken out ("Update: ..."
+# -> " ..."); other words before ":" ("Note:", "4:30") stay.
+def without_headings(text: str) -> str:
+    return HEADING.sub(lambda m: "" if is_request_word(m.group(1).lower()) else m.group(0),
+                       text)
+
+
+# True when "can / could / may you" + request word asks about a kind of thing
+# ("Can you set reminders?"): a question about what Leo can do.
+def asks_capability(before: list[str], after: list[str]) -> bool:
+    return (len(before) >= 2 and before[-1] == "you" and before[-2] in POLITE_ASK
+            and bool(after) and after[0] in KINDS_OF_THING)
 
 
 # True when a request word after a first-person subject still counts: only
@@ -90,7 +124,8 @@ def counts_after_subject(before: list[str], after: list[str]) -> bool:
 
 # True when a request word in the message is not directly after a first-person
 # subject ("I set ..." does not count; "Set ...", "you add" and "Can I add" do)
-# and is not "update" used as a noun, nor "chahiye" (NOT_ALONE).
+# and is not "update" used as a noun, nor "chahiye" (NOT_ALONE), nor a word
+# before mein / pe / par, nor "Can you <word> <kind of thing>" (cleanup).
 def has_request_word(joined: str) -> bool:
     for pattern in (REQUEST, EXTRA_REQUEST):
         for match in pattern.finditer(joined):
@@ -100,6 +135,8 @@ def has_request_word(joined: str) -> bool:
             if before and before[-1] in SUBJECTS and not counts_after_subject(before, after):
                 continue
             if match.group(0) == "update" and not update_is_verb(before, after):
+                continue
+            if (after and after[0] in NOUN_AFTER) or asks_capability(before, after):
                 continue
             return True
     return False
@@ -117,7 +154,7 @@ def asks_about_past(text: str, words: list[str]) -> bool:
 def turn_kind(text: str) -> str:
     if answer_of(text) is not None:  # M2.5: "haan", "kar do" alone
         return STATEMENT_KIND
-    words = words_of(join_hyphens(text))
+    words = words_of(join_hyphens(without_headings(text)))
     if asks_about_past(text, words):
         return QUESTION_KIND
     if has_request_word(" ".join(words)) or asks_to_clear(text):

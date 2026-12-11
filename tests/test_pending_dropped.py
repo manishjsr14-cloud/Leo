@@ -43,10 +43,11 @@ def test_answered_action_adds_no_line(tmp_path):
 
 
 # N01-N03: a yes or no with nothing pending: code reply, no tool call, no model call.
+# Language cleanup: "ok theek hai" is only thanks words, so it gets "Theek hai.".
 @pytest.mark.parametrize("answer, reply", [
     ("haan", "Abhi kisi jawab ka intezaar nahi hai."),
     ("No.", "Nothing is waiting for an answer right now."),
-    ("ok theek hai", "Abhi kisi jawab ka intezaar nahi hai.")])
+    ("ok theek hai", "Theek hai.")])
 def test_nothing_pending(tmp_path, answer, reply):
     chat = ScriptChat({})
     graph, log, conn, _ = clocked(tmp_path, chat)

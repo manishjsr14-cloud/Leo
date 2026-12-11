@@ -52,8 +52,11 @@
 # match for a named-event question but stored facts name it (leo/graph/lookup_reply.py);
 # remembered and remember_failed for an explicit memory request
 # (leo/graph/memory_reply.py).
+# Version 16 (language cleanup): acknowledged for "ok" / "thanks" with nothing
+# pending (leo/graph/pending_end.py); reminder_ask_noon when a reminder's
+# clock is a bare 12 (leo/graph/reminder_reply.py).
 name: replies
-version: 15
+version: 16
 en:
   create_event: "Done! Added '{title}' on {when}."
   move_event: "Done! Moved '{title}' to {when}."
@@ -104,6 +107,7 @@ en:
   pending_expired: "That request expired, so nothing was done and nothing was deleted."
   offer_expired: "That offer expired, so nothing was done and nothing was added."
   nothing_pending: "Nothing is waiting for an answer right now."
+  acknowledged: "Okay."
   not_done_cancel: "{items} was not cancelled{why}."
   not_done_cancel_many: "{items} were not cancelled{why}."
   not_done_delete_tasks: "{items} was not deleted{why}."
@@ -121,6 +125,7 @@ en:
   reminder_ask_when: "When should I remind you about '{text}'? Tell me a day and time; nothing is set yet."
   reminder_ask_past: "That time has already passed. When should I remind you about '{text}'? Nothing is set yet."
   reminder_ask_what: "What should I remind you about, and when? Nothing is set yet."
+  reminder_ask_noon: "Should I remind you about '{text}' at 12 noon (12 pm) or at 12 midnight (12 am)? Nothing is set yet."
   reminder_list: "Your reminders: {items}."
   reminder_list_failed: "I couldn't read your reminders right now."
   no_reminders: "You have no reminders."
@@ -195,6 +200,7 @@ hinglish:
   pending_expired: "Woh request expire ho gayi, isliye kuch nahi hua: kuch delete nahi kiya."
   offer_expired: "Woh offer expire ho gaya, isliye kuch nahi hua: calendar mein kuch nahi daala."
   nothing_pending: "Abhi kisi jawab ka intezaar nahi hai."
+  acknowledged: "Theek hai."
   not_done_cancel: "{items} cancel nahi kiya{why}."
   not_done_cancel_many: "{items} cancel nahi kiye{why}."
   not_done_delete_tasks: "{items} delete nahi kiya{why}."
@@ -212,6 +218,7 @@ hinglish:
   reminder_ask_when: "'{text}' ke liye kab yaad dilaun? Din aur time bataiye; abhi kuch set nahi kiya."
   reminder_ask_past: "Woh time nikal chuka hai. '{text}' ke liye kab yaad dilaun? Abhi kuch set nahi kiya."
   reminder_ask_what: "Kis baare mein aur kab yaad dilaun? Abhi kuch set nahi kiya."
+  reminder_ask_noon: "'{text}' ke liye dopahar 12 baje yaad dilaun ya raat 12 baje? Abhi kuch set nahi kiya."
   reminder_list: "Aapke reminders: {items}."
   reminder_list_failed: "Abhi aapke reminders nahi padh paaya."
   no_reminders: "Aapka koi reminder nahi hai."

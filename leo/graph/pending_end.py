@@ -12,7 +12,10 @@ All in code, no model call; the texts are in prompts/replies.yaml:
     had expired, "'Dentist' was not cancelled because the request expired.";
   - a message made only of yes/no words with nothing pending gets the
     "nothing is waiting for an answer" reply (English when every word is
-    yes, no, ok or okay; Hinglish otherwise).
+    yes, no, ok or okay; Hinglish otherwise). Language cleanup: a message made
+    only of thanks words ("ok", "ok thanks", "thanks", "theek hai",
+    leo/language/answer_words.py) gets the short "acknowledged" reply instead
+    (English when every word is ok, okay, thanks, thank or you).
 M2.7 follow-up: the three "when?" questions (leo/graph/time_answer.py) end
 the same way; their expired replies and not-done lines name the reminder or
 the offered event (reminder_expired, ampm_expired; not_done_reminder,
@@ -29,6 +32,7 @@ from leo.language.time_parser import split_words
 from leo.llm.prompts import load_prompt
 
 ENGLISH_ANSWERS = {"yes", "no", "ok", "okay"}
+ENGLISH_THANKS = {"ok", "okay", "thanks", "thank", "you"}
 
 
 # True when the pending action is older than `minutes` at `now` (or has no time).
@@ -54,6 +58,12 @@ def expired_text(pending: dict) -> str:
 def nothing_pending_text(text: str) -> str:
     language = "en" if set(split_words(text)) <= ENGLISH_ANSWERS else "hinglish"
     return load_prompt("replies").extra(language)["nothing_pending"]
+
+
+# The short reply to "ok" / "thanks" with nothing pending, in its words' language.
+def acknowledged_text(text: str) -> str:
+    language = "en" if set(split_words(text)) <= ENGLISH_THANKS else "hinglish"
+    return load_prompt("replies").extra(language)["acknowledged"]
 
 
 # What a pending action would have done, by template group, in order:

@@ -4,7 +4,8 @@ Reads the calendar outcome's "reminder" entry (leo/agents/reminder_request.py):
   - set: the reminder's text and its day and time, always with the date
     ("Reminder set: 'stretch', Tue 1 Dec, 8:00 am."), plus the am/pm question
     when the am/pm was assumed; a refused call says nothing was saved;
-  - ask_when / ask_what / ask_time: the question; nothing was saved;
+  - ask_when / ask_what / ask_time / ask_noon: the question; nothing was
+    saved (ask_noon, language cleanup: a bare 12, noon or midnight?);
   - list: every reminder with its own day and time, one after the other;
   - cancel with several or no matches: which one, or not found. A cancel
     with one match is left to the approval question (leo/graph/pending.py).
@@ -69,6 +70,8 @@ def reminder_reply(state: LeoState) -> str | None:
         return reminder["question"]
     if kind == "ask_what":
         return templates["reminder_ask_what"]
+    if kind == "ask_noon":
+        return templates["reminder_ask_noon"].format(text=reminder["text"])
     if kind == "ask_when":
         key = "reminder_ask_past" if reminder.get("past") else "reminder_ask_when"
         return templates[key].format(text=reminder["text"])
