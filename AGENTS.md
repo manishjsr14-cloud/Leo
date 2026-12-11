@@ -19,6 +19,7 @@ Instructions for Claude Code (and any other coding agent) working in this reposi
 ## Working rules
 
 - Show planned files and tests before coding, and wait for my OK.
+- Before your first code edit in any task, show the plan and wait for an explicit OK in chat, even when edits are auto-approved. Committing the check set first is the only exception.
 - Use readable code and ordinary comments so I can explain every file myself.
 - Commit in small steps with clear messages; update tests with each task. Work on `main`.
 - Never invent measurements. Run the code and save real output in `evals/reports/`; quote only numbers that appear there.
