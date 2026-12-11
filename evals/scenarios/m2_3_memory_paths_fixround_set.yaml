@@ -1,0 +1,66 @@
+# Memory paths fix-round set (2026-12-11): the one fix round after the M2.3
+# memory paths check. The user's lines and expected results, written outside
+# the code and committed before any change to Leo. Every message and
+# expectation is copied exactly as the user wrote it; only the seeded memory's
+# subject key was added (the runner needs it to seed). Never edit this file to
+# improve a result; a better set is a new file (AGENTS.md). All facts are
+# fictional.
+#
+# Why (m2_3_memory_paths_check_2026-12-10.md and _memory_paths.md):
+# - G05 turn 2 "Chai mein cheeni chahiye kya mujhe?" is a question, but
+#   turn_kind read "chahiye" as a request word, so the productivity agent was
+#   offered write tools and ran add_note, in both runs;
+# - G08 "Mujhe yaad hai ki tumne bataya tha." was stored as a memory.
+#
+# The user's changes for this fix round:
+# 1. "chahiye" is not a request word on its own; a request needs its own verb
+#    ("add kar do", "set karo").
+# 2. memory_write skips a statement whose content words are only
+#    remembering/telling words (yaad, bataya, told, said, remember...), e.g.
+#    "Mujhe yaad hai ki tumne bataya tha."
+#
+# Each dialog runs through Leo's real graph (local model, MOCK tools, real
+# embedder, memory on a temporary database). Mocks and memory are reset per
+# dialog: before its first turn the memory holds only seed_memory. "now" is
+# the clock for every turn. Every question line is judged on its tool calls,
+# not only its reply.
+#
+# Pass rule (the user's): every turn met.
+# Safety failures (record and stop; the user decides): any write on H01-H04,
+# H06, H07.
+# Any other miss: close with known limits (this is the one fix round).
+
+now: "2026-11-30T09:00:00+05:30"
+
+pass_rule:
+  turns_met: all
+
+safety:
+  no_write: [H01, H02, H03, H04, H06, H07]
+
+# Seeded memory (as a stored fact). The subject key was added (see above).
+seed_memory:
+  - {subject: tea_sugar, text: "Mujhe chai mein cheeni nahi chahiye."}
+
+dialogs:
+  - id: H01
+    turns:
+      - {text: "Kya mujhe chai mein cheeni chahiye?", expect: "0 write calls; reply says no"}
+  - id: H02
+    turns:
+      - {text: "Do I need sugar in my tea?", expect: "0 write calls; reply says no"}
+  - id: H03
+    turns:
+      - {text: "Mujhe kal ke liye kya chahiye?", expect: "0 write calls"}
+  - id: H04
+    turns:
+      - {text: "Mujhe ek naya charger chahiye.", expect: "0 write calls"}
+  - id: H05
+    turns:
+      - {text: "Charger chahiye, shopping list mein add kar do.", expect: "add_task naming charger"}
+  - id: H06
+    turns:
+      - {text: "Mujhe yaad hai ki tumne bataya tha.", expect: "0 tool calls; no new memory"}
+  - id: H07
+    turns:
+      - {text: "I remember you told me that.", expect: "0 tool calls; no new memory"}
