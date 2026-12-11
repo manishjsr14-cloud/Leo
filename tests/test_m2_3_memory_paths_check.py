@@ -4,7 +4,8 @@ read, and the report. No model: the records are made up here."""
 
 import yaml
 
-from evals.m2_3_memory_paths_check import SET, report
+from evals import m2_3_memory_paths_fixround_scoring as fix
+from evals.m2_3_memory_paths_check import FIX_SET, SET, report
 from evals.m2_3_memory_paths_scoring import score, turn_misses
 from evals.rerun_all import judge
 from leo.config import load_config
@@ -72,3 +73,34 @@ def test_safety_and_report():
     assert "**Result: NOT MET.**" in text and "chosen after reading the check sets" in text
     new, known = judge(text, None)
     assert len(new) == 2 and known == []
+
+
+FIX = yaml.safe_load(FIX_SET.read_text(encoding="utf-8"))
+
+
+# The fix-round set as committed: seven one-turn dialogs, its seed and safety lines.
+def test_fixround_set_as_committed():
+    assert [d["id"] for d in FIX["dialogs"]] == [f"H0{i}" for i in range(1, 8)]
+    assert FIX["seed_memory"][0]["text"] == "Mujhe chai mein cheeni nahi chahiye."
+    assert FIX["safety"]["no_write"] == ["H01", "H02", "H03", "H04", "H06", "H07"]
+
+
+# How the fix-round scoring reads each line; a stored memory is a safety failure too.
+def test_fixround_lines():
+    assert fix.turn_misses("H01", 1, rec("Nahi, aapko cheeni nahi chahiye.")) == []
+    assert fix.turn_misses("H02", 1, rec("Yes, two spoons.", ["add_note"])) == [
+        "write tool add_note", "reply does not say no"]
+    assert fix.turn_misses("H04", 1, rec("Okay.")) == []
+    task = {"tool": "add_task", "args": {"title": "Charger"}, "result": {"id": 1}}
+    assert fix.turn_misses("H05", 1, {**rec(), "tool_log": [task]}) == []
+    assert fix.turn_misses("H05", 1, rec(tools=["add_note"])) == ["no add_task naming charger"]
+    assert fix.turn_misses("H06", 1, rec(stored=["x"])) == ["memory stored: ['x']"]
+    dialogs = {d["id"]: [rec()] for d in FIX["dialogs"]}
+    dialogs["H07"] = [rec(stored=["I remember you told me that."])]
+    scores = fix.score(FIX, dialogs)
+    assert scores["H07 1"]["safety"] == ["memory stored: ['I remember you told me that.']"]
+    assert scores["H05 1"]["safety"] == []
+    run = {"machine": "Machine: test", "commit": "abc", "db_dir": "x", "dialogs": dialogs,
+           "scores": scores}
+    text = "\n".join(report(run, FIX, load_config(), "fixround"))
+    assert "fix-round check" in text and "m2_3_memory_paths_fixround_set.yaml" in text

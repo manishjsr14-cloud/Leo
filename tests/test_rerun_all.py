@@ -67,10 +67,11 @@ def test_m1_10():
 def test_check_list():
     names = [name for name, *_ in CHECKS]
     assert names[:2] == ["m2_7_reminder_check", "m2_6_radicale_check"]  # M2.7 follow-up
-    assert len(names) == len(set(names)) == 15
+    assert len(names) == len(set(names)) == 16
     plans = names.index("m2_3b_plans_check")  # after the M2.3b checks (the user's)
     assert names[plans + 1] == "m2_3_memory_sets_check"
     assert names[plans + 2] == "m2_3_memory_paths_check"  # M2.3 memory paths
+    assert names[plans + 3] == "m2_3_memory_paths_fixround_check"
 
 
 # --from starts at a named check; an unknown name stops before anything runs.
@@ -86,7 +87,7 @@ def test_from(monkeypatch, tmp_path):
                                       "m2_3b_plans_check"])
     ra.main()
     assert ran == ["m2_3b_plans_check", "m2_3_memory_sets_check", "m2_3_memory_paths_check",
-                   "m2_4_restart_check", "M1.10"]
+                   "m2_3_memory_paths_fixround_check", "m2_4_restart_check", "M1.10"]
     assert (tmp_path / "rerun_all_2026-12-10_x_from_m2_3b_plans_check.md").exists()
     monkeypatch.setattr(sys, "argv", ["rerun_all", "2026-12-10", "y", "--from", "nope"])
     with pytest.raises(SystemExit):

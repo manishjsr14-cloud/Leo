@@ -65,6 +65,8 @@ CHECKS = [
     ("m2_3b_plans_check", "evals.m2_3b_plans_check", [], [""], None),
     ("m2_3_memory_sets_check", "evals.m2_3_memory_sets_check", [], [""], None),
     ("m2_3_memory_paths_check", "evals.m2_3_memory_paths_check", [], [""], None),
+    ("m2_3_memory_paths_fixround_check", "evals.m2_3_memory_paths_check",
+     ["--set", "fixround"], [""], None),
     ("m2_4_restart_check", "evals.m2_4_restart_check", [], [""], None),
 ]
 
