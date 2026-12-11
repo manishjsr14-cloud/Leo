@@ -40,6 +40,11 @@ M2.5 (the user's rules): a message made only of yes or no words ("haan",
 "kar do", "mat karo", leo/language/answer_words.py) is a statement, so with
 nothing pending no agent runs; a clear command ("Clear my tasks.", the
 calendar's clear phrases) is a request.
+M2.3 memory paths fix round (the user's rule): "chahiye" (need / want) is not
+a request word on its own; a request needs its own verb ("add kar do", "set
+karo"). "Chai mein cheeni chahiye kya mujhe?" is a question (read tools only),
+"Mujhe ek naya charger chahiye." a statement. Memory's REQUEST list keeps
+"chahiye", so what memory stores does not change.
 """
 
 import re
@@ -65,6 +70,8 @@ ERGATIVE = {"maine", "tumne", "aapne", "humne", "hamne", "ne"}  # "ne": "<name> 
 PAST_WORDS = {"kiya", "kiye", "kia", "kiyaa", "diya", "diye", "liya", "liye", "lagaya",
               "lagayi"}
 
+NOT_ALONE = {"chahiye"}  # a request word for memory only, never for the kind (fix round)
+
 REQUEST_KIND, QUESTION_KIND, STATEMENT_KIND = "request", "question", "statement"
 
 
@@ -83,10 +90,12 @@ def counts_after_subject(before: list[str], after: list[str]) -> bool:
 
 # True when a request word in the message is not directly after a first-person
 # subject ("I set ..." does not count; "Set ...", "you add" and "Can I add" do)
-# and is not "update" used as a noun.
+# and is not "update" used as a noun, nor "chahiye" (NOT_ALONE).
 def has_request_word(joined: str) -> bool:
     for pattern in (REQUEST, EXTRA_REQUEST):
         for match in pattern.finditer(joined):
+            if match.group(0) in NOT_ALONE:
+                continue
             before, after = joined[:match.start()].split(), joined[match.end():].split()
             if before and before[-1] in SUBJECTS and not counts_after_subject(before, after):
                 continue

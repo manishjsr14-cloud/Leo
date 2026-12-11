@@ -30,6 +30,13 @@ becomes a memory: it plans no agent (so never add_note), is stored before the
 reply and gets a code-written confirmation (leo/graph/memory_nodes.py). A
 plain "Remember to ..." is not one (it may be a reminder). "Note kar lo" is not
 one: it stays a note.
+
+Remembering talk (M2.3 memory paths fix round, the user's rule): a statement
+whose words are only remembering / telling words (yaad, bataya, told, said,
+remember, ...) besides first-person, small-talk and linking words ("Mujhe yaad
+hai ki tumne bataya tha.", "I remember you told me that.") holds no fact, so
+it is never stored. These word lists were chosen after reading the fix-round
+set, so they are not blind.
 """
 
 import re
@@ -69,6 +76,20 @@ def words_of(text: str) -> list[str]:
     return re.findall(r"[a-z]+(?:'[a-z]+)?", text.lower().replace("’", "'"))
 
 
+# Remembering and telling words, and the linking words that may stand with them.
+TELLING = {"yaad", "bataya", "batayi", "bataye", "kaha", "kahi", "told", "tell",
+           "said", "say", "remember", "remembered", "recall"}
+TELLING_LINKS = {"ki", "ke", "ka", "tha", "thi", "the", "that", "this", "it", "tumne",
+                 "aapne", "maine", "tum", "aap", "ne", "what", "jo", "ye", "yeh", "wo", "woh"}
+
+
+# True when the message is only remembering talk (see the module note).
+def only_telling(text: str) -> bool:
+    words = words_of(text)
+    others = FIRST_PERSON | SMALL_TALK | TELLING_LINKS
+    return any(w in TELLING for w in words) and all(w in TELLING or w in others for w in words)
+
+
 # True when the message is a question: it ends in "?", starts with an English
 # question word (not "is", which needs the "?"), or holds a Hinglish question word ("kya", "kab", ...) anywhere.
 def is_question(text: str) -> bool:
@@ -106,7 +127,7 @@ def worth_remembering(text: str) -> bool:
     if is_question(text):
         return False
     return says_remember(text) or (first_person(text) and not is_request(text)
-                                   and not is_small_talk(text))
+                                   and not is_small_talk(text) and not only_telling(text))
 
 
 # True when every word is a first-person or small-talk word ("I'm fine, thanks").

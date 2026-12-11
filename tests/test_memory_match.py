@@ -69,3 +69,28 @@ def test_not_explicit_requests(text):
 def test_fact_without_the_remember_words():
     assert fact_text("Remember: my bank is HDFC.") == "my bank is HDFC."
     assert fact_text("Yaad rakh lo: meri car white hai.") == "meri car white hai."
+
+
+# Fix round (the user's rule): "chahiye" alone is not a request word; a request
+# needs its own verb. Memory's request list keeps it.
+def test_chahiye_alone_is_not_a_request():
+    from leo.language.turn_kind import turn_kind
+    assert turn_kind("Kya mujhe chai mein cheeni chahiye?") == "question"
+    assert turn_kind("Chai mein cheeni chahiye kya mujhe?") == "question"
+    assert turn_kind("Mujhe ek naya charger chahiye.") == "statement"
+    assert turn_kind("Charger chahiye, shopping list mein add kar do.") == "request"
+    assert turn_kind("Doodh chahiye, list mein daal do.") == "request"
+
+
+# Fix round: remembering talk alone is never stored; a fact said with "yaad" still is.
+@pytest.mark.parametrize("text", ["Mujhe yaad hai ki tumne bataya tha.",
+                                  "I remember you told me that.", "Maine bataya tha."])
+def test_only_remembering_talk_is_not_stored(text):
+    from leo.language.memory_words import only_telling, worth_remembering
+    assert only_telling(text) and not worth_remembering(text)
+
+
+def test_a_fact_with_remembering_words_is_still_stored():
+    from leo.language.memory_words import worth_remembering
+    assert worth_remembering("Mujhe yaad hai ki meri behen ka birthday 14 March ko hai.")
+    assert worth_remembering("I told my boss I work from home on Fridays.")
