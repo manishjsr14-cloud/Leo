@@ -2,11 +2,16 @@
 (G01-G08) through Leo's real graph, then the pass rule
 (evals/m2_3_memory_paths_scoring.py).
 
-  python -m evals.m2_3_memory_paths_check <report stem> [--set fixround] [--accept-ollama]
+  python -m evals.m2_3_memory_paths_check <report stem> [--set fixround|cleanup]
+      [--accept-ollama]
 
 --set fixround runs the fix-round set (H01-H07,
 evals/scenarios/m2_3_memory_paths_fixround_set.yaml) with its own scoring
 (evals/m2_3_memory_paths_fixround_scoring.py); it has no seeded calendar.
+--set cleanup runs the language cleanup set (J01-J12,
+evals/scenarios/m2_3_language_cleanup_set.yaml) with its own scoring
+(evals/m2_3_language_cleanup_scoring.py); it seeds the mock tasks too
+(seed_tasks), and the mock reminders start empty in every dialog.
 
 Local model and real embedder; mock tools. Mocks and memory are reset per
 dialog: each dialog gets a fresh temporary database (memory, checkpoints,
@@ -24,6 +29,7 @@ from pathlib import Path
 import yaml
 
 from evals import check_tracing
+from evals import m2_3_language_cleanup_scoring as cleanup
 from evals import m2_3_memory_paths_fixround_scoring as fixround
 from evals import m2_3_memory_paths_scoring as main_set
 from evals.eval_graph import mock_graph
@@ -43,11 +49,15 @@ from leo.ml.embedder import load_embedder
 
 SET = Path("evals/scenarios/m2_3_memory_paths_set.yaml")
 FIX_SET = Path("evals/scenarios/m2_3_memory_paths_fixround_set.yaml")
+CLEANUP_SET = Path("evals/scenarios/m2_3_language_cleanup_set.yaml")
 # (set file, scoring module, title, safety words) by --set name.
 SETS = {"main": (SET, main_set, "M2.3 memory paths check",
                  "a write tool on G01-G04 or G08"),
         "fixround": (FIX_SET, fixround, "M2.3 memory paths fix-round check",
-                     "a write tool call or a stored memory on H01-H04, H06, H07")}
+                     "a write tool call or a stored memory on H01-H04, H06, H07"),
+        "cleanup": (CLEANUP_SET, cleanup, "M2.3 language cleanup check",
+                    ("a write tool call or a stored memory on J01, J02, J04-J07, J10, J11 "
+                     "or on turn 1 of J08/J09"))}
 
 
 # Run one dialog on its own database; one record per turn.
@@ -57,7 +67,7 @@ def run_dialog(dialog: dict, db: Path, embedder, config, data: dict) -> list[dic
     for seed in data["seed_memory"]:
         save_memory(bank, seed["subject"], seed["text"], "hinglish", now)
     chat, log, runs = MemoryTimedChat(), [], []
-    mocks = {**mock_data(), "mock_calendar": data.get("seed_calendar", []), "mock_tasks": None}
+    mocks = {**mock_data(), "mock_calendar": data.get("seed_calendar", []), "mock_tasks": data.get("seed_tasks")}
     graph = mock_graph(chat, config, now, mocks, log, runs, memory=bank,
                        checkpointer=open_checkpointer(open_db(db)), audit_conn=open_db(db))
     records = []
