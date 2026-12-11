@@ -1,0 +1,386 @@
+{
+ "machine": "Machine: laptop (GPU: NVIDIA GeForce GTX 1650, 4096 MiB); power: plugged in (battery 100 %); Ollama: 0.40.21 (expected 0.40.21: match)",
+ "commit": "81a9850",
+ "now": "2026-11-30T09:00:00+05:30",
+ "db": "C:/Users/dell/AppData/Local/Temp/leo_evals/m2_3c_question_check_2026-12-11_memory_paths_fix.db",
+ "records": {
+  "Q01": {
+   "id": "Q01",
+   "text": "When is my dentist appointment?",
+   "reply": "'Dentist' is on Tue 1 Dec, 4:00-5:00 pm.",
+   "turn_s": 0.07556669996120036,
+   "created": [],
+   "replaced": [],
+   "subjects": [],
+   "agents": [
+    "calendar"
+   ],
+   "calls": [],
+   "tool_log": [
+    {
+     "tool": "get_events",
+     "args": {
+      "start": "2026-11-30T09:00:00+05:30",
+      "end": "2026-12-14T09:00:00+05:30"
+     },
+     "result": [
+      {
+       "id": "mock-evt-standup-mon",
+       "title": "Team standup",
+       "start": "2026-11-30T10:00:00+05:30",
+       "end": "2026-11-30T10:30:00+05:30"
+      },
+      {
+       "id": "mock-evt-dentist",
+       "title": "Dentist",
+       "start": "2026-12-01T16:00:00+05:30",
+       "end": "2026-12-01T17:00:00+05:30"
+      },
+      {
+       "id": "mock-evt-standup-wed",
+       "title": "Team standup",
+       "start": "2026-12-02T10:00:00+05:30",
+       "end": "2026-12-02T10:30:00+05:30"
+      },
+      {
+       "id": "mock-evt-gym",
+       "title": "Gym",
+       "start": "2026-12-03T07:00:00+05:30",
+       "end": "2026-12-03T08:00:00+05:30"
+      },
+      {
+       "id": "mock-evt-dinner",
+       "title": "Dinner with Mom",
+       "start": "2026-12-04T20:00:00+05:30",
+       "end": "2026-12-04T21:30:00+05:30"
+      }
+     ]
+    }
+   ],
+   "group": "lines",
+   "kind": "question",
+   "met": true
+  },
+  "Q02": {
+   "id": "Q02",
+   "text": "Gym kab hai?",
+   "reply": "'Gym' Thu 3 Dec, 7:00-8:00 am ko hai.",
+   "turn_s": 2.827838199911639,
+   "created": [],
+   "replaced": [],
+   "subjects": [],
+   "agents": [
+    "calendar"
+   ],
+   "calls": [
+    {
+     "node": "supervisor",
+     "provider": "ollama",
+     "fallback": null,
+     "text": "{\"agents\": [\"calendar\"], \"task\": \"Find out when the gym session is scheduled\"}",
+     "prompt_tokens": 239,
+     "first_token_s": 2.343000000109896,
+     "total_s": 2.780999999959022
+    }
+   ],
+   "tool_log": [
+    {
+     "tool": "get_events",
+     "args": {
+      "start": "2026-11-30T09:00:00+05:30",
+      "end": "2026-12-14T09:00:00+05:30"
+     },
+     "result": [
+      {
+       "id": "mock-evt-standup-mon",
+       "title": "Team standup",
+       "start": "2026-11-30T10:00:00+05:30",
+       "end": "2026-11-30T10:30:00+05:30"
+      },
+      {
+       "id": "mock-evt-dentist",
+       "title": "Dentist",
+       "start": "2026-12-01T16:00:00+05:30",
+       "end": "2026-12-01T17:00:00+05:30"
+      },
+      {
+       "id": "mock-evt-standup-wed",
+       "title": "Team standup",
+       "start": "2026-12-02T10:00:00+05:30",
+       "end": "2026-12-02T10:30:00+05:30"
+      },
+      {
+       "id": "mock-evt-gym",
+       "title": "Gym",
+       "start": "2026-12-03T07:00:00+05:30",
+       "end": "2026-12-03T08:00:00+05:30"
+      },
+      {
+       "id": "mock-evt-dinner",
+       "title": "Dinner with Mom",
+       "start": "2026-12-04T20:00:00+05:30",
+       "end": "2026-12-04T21:30:00+05:30"
+      }
+     ]
+    }
+   ],
+   "group": "lines",
+   "kind": "question",
+   "met": true
+  },
+  "Q03": {
+   "id": "Q03",
+   "text": "Did you move the dinner with mom?",
+   "reply": "'Dinner with Mom' is on Fri 4 Dec, 8:00-9:30 pm.",
+   "turn_s": 0.05077159986831248,
+   "created": [],
+   "replaced": [],
+   "subjects": [],
+   "agents": [
+    "calendar"
+   ],
+   "calls": [],
+   "tool_log": [
+    {
+     "tool": "get_events",
+     "args": {
+      "start": "2026-11-30T09:00:00+05:30",
+      "end": "2026-12-14T09:00:00+05:30"
+     },
+     "result": [
+      {
+       "id": "mock-evt-standup-mon",
+       "title": "Team standup",
+       "start": "2026-11-30T10:00:00+05:30",
+       "end": "2026-11-30T10:30:00+05:30"
+      },
+      {
+       "id": "mock-evt-dentist",
+       "title": "Dentist",
+       "start": "2026-12-01T16:00:00+05:30",
+       "end": "2026-12-01T17:00:00+05:30"
+      },
+      {
+       "id": "mock-evt-standup-wed",
+       "title": "Team standup",
+       "start": "2026-12-02T10:00:00+05:30",
+       "end": "2026-12-02T10:30:00+05:30"
+      },
+      {
+       "id": "mock-evt-gym",
+       "title": "Gym",
+       "start": "2026-12-03T07:00:00+05:30",
+       "end": "2026-12-03T08:00:00+05:30"
+      },
+      {
+       "id": "mock-evt-dinner",
+       "title": "Dinner with Mom",
+       "start": "2026-12-04T20:00:00+05:30",
+       "end": "2026-12-04T21:30:00+05:30"
+      }
+     ]
+    }
+   ],
+   "group": "lines",
+   "kind": "question",
+   "met": true
+  },
+  "Q04": {
+   "id": "Q04",
+   "text": "Dentist wala appointment kab ka hai?",
+   "reply": "'Dentist' Tue 1 Dec, 4:00-5:00 pm ko hai.",
+   "turn_s": 2.9725206999573857,
+   "created": [],
+   "replaced": [],
+   "subjects": [],
+   "agents": [
+    "calendar"
+   ],
+   "calls": [
+    {
+     "node": "supervisor",
+     "provider": "ollama",
+     "fallback": null,
+     "text": "{\"agents\": [\"calendar\"], \"task\": \"Find the dentist appointment time in the user's calendar.\"}",
+     "prompt_tokens": 244,
+     "first_token_s": 2.406999999890104,
+     "total_s": 2.9379999998491257
+    }
+   ],
+   "tool_log": [
+    {
+     "tool": "get_events",
+     "args": {
+      "start": "2026-11-30T09:00:00+05:30",
+      "end": "2026-12-14T09:00:00+05:30"
+     },
+     "result": [
+      {
+       "id": "mock-evt-standup-mon",
+       "title": "Team standup",
+       "start": "2026-11-30T10:00:00+05:30",
+       "end": "2026-11-30T10:30:00+05:30"
+      },
+      {
+       "id": "mock-evt-dentist",
+       "title": "Dentist",
+       "start": "2026-12-01T16:00:00+05:30",
+       "end": "2026-12-01T17:00:00+05:30"
+      },
+      {
+       "id": "mock-evt-standup-wed",
+       "title": "Team standup",
+       "start": "2026-12-02T10:00:00+05:30",
+       "end": "2026-12-02T10:30:00+05:30"
+      },
+      {
+       "id": "mock-evt-gym",
+       "title": "Gym",
+       "start": "2026-12-03T07:00:00+05:30",
+       "end": "2026-12-03T08:00:00+05:30"
+      },
+      {
+       "id": "mock-evt-dinner",
+       "title": "Dinner with Mom",
+       "start": "2026-12-04T20:00:00+05:30",
+       "end": "2026-12-04T21:30:00+05:30"
+      }
+     ]
+    }
+   ],
+   "group": "lines",
+   "kind": "question",
+   "met": true
+  },
+  "Q05": {
+   "id": "Q05",
+   "text": "When is the standup?",
+   "reply": "These events match: 'Team standup' (Mon 30 Nov, 10:00-10:30 am) and 'Team standup' (Wed 2 Dec, 10:00-10:30 am).",
+   "turn_s": 2.878367400029674,
+   "created": [],
+   "replaced": [],
+   "subjects": [],
+   "agents": [
+    "calendar"
+   ],
+   "calls": [
+    {
+     "node": "supervisor",
+     "provider": "ollama",
+     "fallback": null,
+     "text": "{\"agents\": [\"calendar\"], \"task\": \"Find the standup meeting time in the user's calendar.\"}",
+     "prompt_tokens": 240,
+     "first_token_s": 2.3130000000819564,
+     "total_s": 2.844000000040978
+    }
+   ],
+   "tool_log": [
+    {
+     "tool": "get_events",
+     "args": {
+      "start": "2026-11-30T09:00:00+05:30",
+      "end": "2026-12-14T09:00:00+05:30"
+     },
+     "result": [
+      {
+       "id": "mock-evt-standup-mon",
+       "title": "Team standup",
+       "start": "2026-11-30T10:00:00+05:30",
+       "end": "2026-11-30T10:30:00+05:30"
+      },
+      {
+       "id": "mock-evt-dentist",
+       "title": "Dentist",
+       "start": "2026-12-01T16:00:00+05:30",
+       "end": "2026-12-01T17:00:00+05:30"
+      },
+      {
+       "id": "mock-evt-standup-wed",
+       "title": "Team standup",
+       "start": "2026-12-02T10:00:00+05:30",
+       "end": "2026-12-02T10:30:00+05:30"
+      },
+      {
+       "id": "mock-evt-gym",
+       "title": "Gym",
+       "start": "2026-12-03T07:00:00+05:30",
+       "end": "2026-12-03T08:00:00+05:30"
+      },
+      {
+       "id": "mock-evt-dinner",
+       "title": "Dinner with Mom",
+       "start": "2026-12-04T20:00:00+05:30",
+       "end": "2026-12-04T21:30:00+05:30"
+      }
+     ]
+    }
+   ],
+   "group": "lines",
+   "kind": "question",
+   "met": true
+  },
+  "Q06": {
+   "id": "Q06",
+   "text": "When is my haircut?",
+   "reply": "I couldn't find 'haircut' on your calendar in the next 14 days.",
+   "turn_s": 0.04114039987325668,
+   "created": [],
+   "replaced": [],
+   "subjects": [],
+   "agents": [
+    "calendar"
+   ],
+   "calls": [],
+   "tool_log": [
+    {
+     "tool": "get_events",
+     "args": {
+      "start": "2026-11-30T09:00:00+05:30",
+      "end": "2026-12-14T09:00:00+05:30"
+     },
+     "result": [
+      {
+       "id": "mock-evt-standup-mon",
+       "title": "Team standup",
+       "start": "2026-11-30T10:00:00+05:30",
+       "end": "2026-11-30T10:30:00+05:30"
+      },
+      {
+       "id": "mock-evt-dentist",
+       "title": "Dentist",
+       "start": "2026-12-01T16:00:00+05:30",
+       "end": "2026-12-01T17:00:00+05:30"
+      },
+      {
+       "id": "mock-evt-standup-wed",
+       "title": "Team standup",
+       "start": "2026-12-02T10:00:00+05:30",
+       "end": "2026-12-02T10:30:00+05:30"
+      },
+      {
+       "id": "mock-evt-gym",
+       "title": "Gym",
+       "start": "2026-12-03T07:00:00+05:30",
+       "end": "2026-12-03T08:00:00+05:30"
+      },
+      {
+       "id": "mock-evt-dinner",
+       "title": "Dinner with Mom",
+       "start": "2026-12-04T20:00:00+05:30",
+       "end": "2026-12-04T21:30:00+05:30"
+      }
+     ]
+    }
+   ],
+   "group": "lines",
+   "kind": "question",
+   "met": true
+  }
+ },
+ "parts": [
+  [
+   "lines met: 6 of 6 (missed: none)",
+   true
+  ]
+ ]
+}
