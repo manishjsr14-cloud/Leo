@@ -45,6 +45,7 @@ from leo.language.event_question import question_name_words
 from leo.language.time_parser import parse_time
 from leo.language.time_spans import CalendarTimes
 from leo.tools.base import Tool
+from leo.tools.registry import tools_for_turn
 
 
 # The date the day word at `index` names, or the parser's question about it.
@@ -96,6 +97,16 @@ def find_by_question(tools: dict[str, Tool], text: str, now: datetime,
     lookup = {"name": " ".join(words), "day": event_day and event_day.isoformat(),
               "days": config.lookup_days, "ids": [e["id"] for e in found], "question": True}
     return {"steps": [step], "summary": "", "stopped": "done", "lookup": lookup}
+
+
+# True when the calendar agent should answer a named-event question (the
+# named-event fix round): the lookup finds the event, asks about the day, or
+# its read fails (the agent's reply says so). False only for a clean "not found".
+def calendar_answers(tools: dict[str, Tool], text: str, now: datetime,
+                     config: CalendarConfig) -> bool:
+    outcome = find_by_question(tools_for_turn(tools, "question"), text, now, config)
+    lookup = outcome.get("lookup")
+    return lookup is None or bool(lookup["ids"])
 
 
 # The event's new start: the new day (or the event's own day) at the

@@ -25,6 +25,16 @@ runs (memory_recall has stored it); a personal named-event question ("When
 is my sister's birthday?", "Behen ka birthday kab hai?",
 leo/language/memory_match.py) is planned to the calendar agent. Other
 named-event questions ("When is Diwali?") stay with the model.
+Named-event fix round (the user's rules): for every named-event question
+(leo/language/event_question.py), with or without "my", code first runs the
+calendar lookup (`find_event`, reads only) and the memory match (the hints
+memory_recall found, leo/language/memory_match.py). If either finds the named
+thing, the calendar agent is planned by code and its code-written reply
+answers (calendar first, then the matching memories). If neither does, a
+personal question still goes to the calendar agent (its not-found reply, as
+before); any other goes to the model, with the calendar agent left out of the
+agents it may pick. Without `find_event` (a graph built with no tools) only
+the memory match is checked.
 """
 
 import logging
@@ -34,7 +44,8 @@ from typing import Literal
 from pydantic import BaseModel, Field, create_model, field_validator
 
 from leo.graph.state import LeoState, chat_messages, latest_user_text
-from leo.language.memory_match import personal_event_question
+from leo.language.event_question import asks_about_event
+from leo.language.memory_match import answering_memories, personal_event_question
 from leo.language.memory_words import asks_to_remember
 from leo.language.query_words import is_calendar_query
 from leo.language.reminder_words import asks_reminder, asks_timer
@@ -95,6 +106,20 @@ def code_planned(text: str, agents: list[str]) -> tuple[str, str] | None:
     return None
 
 
+# "found" when code found the named thing (calendar or memory), "personal"
+# when it did not but the question is personal, "model" when it goes to the
+# model without the calendar agent, or None when it is no named-event question.
+def event_question_route(text: str, state: LeoState,
+                         find_event: Callable[[str], bool] | None) -> str | None:
+    if not asks_about_event(text):
+        return None
+    if answering_memories(text, state.get("memories") or []):
+        return "found"
+    if find_event is not None and find_event(text):
+        return "found"
+    return "personal" if personal_event_question(text) else "model"
+
+
 # Plan the request. Returns the state update: agent_queue (the agents to run,
 # in order), the task added to plan, hops reset to 0 and turn_kind (M2.3c).
 # With no agents registered, a plain statement, or a reply that fails the
@@ -104,6 +129,7 @@ def supervisor_node(
     chat: Callable,
     agents: list[str],
     force_cloud: bool = False,
+    find_event: Callable[[str], bool] | None = None,
 ) -> dict:
     text = latest_user_text(state)
     kind = turn_kind(text)
@@ -119,10 +145,13 @@ def supervisor_node(
         log.info("supervisor: %s planned by code", code_plan[0])
         return {"agent_queue": [code_plan[0]], "hops": 0, "turn_kind": kind,
                 "plan": [*state.get("plan", []), code_plan[1]]}
-    if "calendar" in agents and personal_event_question(text):  # M2.3 memory paths
-        log.info("supervisor: named-event question planned by code")
+    event_route = event_question_route(text, state, find_event) if "calendar" in agents else None
+    if event_route in ("found", "personal"):  # M2.3 memory paths, named-event fix round
+        log.info("supervisor: named-event question planned by code (%s)", event_route)
         return {"agent_queue": ["calendar"], "hops": 0, "turn_kind": kind,
                 "plan": [*state.get("plan", []), EVENT_QUESTION_TASK]}
+    if event_route == "model":  # nothing found: the model picks, never the calendar
+        agents = [name for name in agents if name != "calendar"]
     if "calendar" in agents and is_calendar_query(text):
         log.info("supervisor: calendar query planned by code")
         return {"agent_queue": ["calendar"], "hops": 0, "turn_kind": kind,

@@ -16,6 +16,7 @@ from collections.abc import Callable
 from datetime import datetime
 
 from leo.agents.calendar import calendar_agent
+from leo.agents.calendar_lookup import calendar_answers
 from leo.agents.productivity import productivity_agent
 from leo.agents.research import research_agent
 from leo.config import ConversationConfig, LeoConfig
@@ -50,6 +51,11 @@ def leo_graph(chat: Callable, tools: dict[str, dict[str, Tool]], config: LeoConf
     agents = {name: wrap(name, node) for name, node in agents.items()}
     every_tool = {**tools["productivity"], **tools["research"], **tools["calendar"],
                   **tools.get("reminders", {})}
+
+    # Named-event fix round: does the calendar answer this named-event question?
+    def find_event(text: str) -> bool:
+        return calendar_answers(tools["calendar"], text, clock(), config.calendar)
+
     return build_graph(chat, agents=agents, config=config, memory=memory, now=now,
                        checkpointer=checkpointer, conversation=conversation,
-                       tools=every_tool, audit=audit)
+                       tools=every_tool, audit=audit, find_event=find_event)

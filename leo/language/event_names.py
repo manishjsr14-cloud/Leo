@@ -14,6 +14,10 @@ first is the event's day and the second the new day; with one, it is the
 event's day when it comes before the event's name words ("tomorrow's
 dentist") and the new day when it comes after ("dinner with mom to Saturday").
 Known limit: no plural or stem handling ("standups" does not match "standup").
+Named-event fix round (the user's addition): hyphenated words are joined the
+way the message kind joins them (leo/language/turn_kind.py), in the message
+and in titles alike, so "Check-in kitne baje hai?" names "checkin" and finds
+a "Check-in" event. "check in" without a hyphen stays two words.
 """
 
 import re
@@ -21,6 +25,7 @@ import re
 from leo.language import time_words as w
 from leo.language.calendar_words import CANCEL_WORDS, MOVE_WORDS
 from leo.language.time_parser import split_words
+from leo.language.turn_kind import join_hyphens
 
 FILLER = {"my", "the", "a", "an", "to", "at", "on", "in", "for", "of", "with", "from",
           "this", "that", "mera", "meri", "mere", "wala", "wali", "wale", "ko", "ka", "ki",
@@ -35,9 +40,10 @@ TIME_WORDS = (DAY_WORDS | w.NEXT_WORDS | set(w.PERIODS) | w.HOUR_MARKERS
               | {"am", "pm", "day", "after", "noon"})
 
 
-# The words of a message or title, lowercase, with a trailing 's dropped.
+# The words of a message or title, lowercase, with a trailing 's dropped and
+# hyphenated words joined ("Check-in" -> "checkin").
 def plain_words(text: str) -> list[str]:
-    return split_words(re.sub(r"['’]s\b", "", text.lower()))
+    return split_words(join_hyphens(re.sub(r"['’]s\b", "", text.lower())))
 
 
 # True when a word of the message can be part of the event's name.
