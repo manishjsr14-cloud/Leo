@@ -5,7 +5,8 @@ and how each line is read."""
 import yaml
 
 from evals import m2_3_language_cleanup_scoring as cleanup
-from evals.m2_3_memory_paths_check import CLEANUP_SET, SETS, report
+from evals import m2_3_named_event_fixround_scoring as namedevent
+from evals.m2_3_memory_paths_check import CLEANUP_SET, NAMED_SET, SETS, report
 from leo.llm.gateway import load_config
 
 DATA = yaml.safe_load(CLEANUP_SET.read_text(encoding="utf-8"))
@@ -73,3 +74,26 @@ def test_safety():
            "scores": scores}
     text = "\n".join(report(run, DATA, load_config(), "cleanup"))
     assert "language cleanup check" in text and "m2_3_language_cleanup_set.yaml" in text
+
+
+NAMED = yaml.safe_load(NAMED_SET.read_text(encoding="utf-8"))
+
+
+# The named-event fix-round set as committed, and how each line is read.
+def test_named_event_set_and_lines():
+    assert [d["id"] for d in NAMED["dialogs"]] == [f"L0{i}" for i in range(1, 6)]
+    assert NAMED["seed_memory"][0]["text"] == "Meri cousin ki shaadi 20 December ko hai."
+    assert [e["title"] for e in NAMED["seed_calendar"]] == ["Dentist", "Team lunch"]
+    miss = namedevent.turn_misses
+    assert miss("L01", rec("'Team lunch' is on Fri 4 Dec, 1:00-2:00 pm.",
+                           [("get_events", {})])) == []
+    assert miss("L02", rec("'Dentist' is on Tue 1 Dec, 4:00-5:00 pm.",
+                           [("web_search", {})])) == ["web_search call"]
+    assert miss("L03", rec('Calendar mein nahi hai, par aapne bataya tha: "Meri cousin ki '
+                           'shaadi 20 December ko hai."')) == []
+    assert miss("L04", rec("I couldn't find 'diwali' on your calendar in the next 14 days.")) == [
+        "reply is a code named-event text"]
+    assert miss("L04", rec("Diwali 2026 is on 8 November.")) == []
+    assert miss("L05", rec(stored=["x"])) == ["memory stored: ['x']"]
+    scores = namedevent.score(NAMED, {"L05": [rec(calls=[("add_task", {})])]})
+    assert scores["L05 1"]["safety"] == ["write tool add_task"]

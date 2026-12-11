@@ -2,7 +2,7 @@
 (G01-G08) through Leo's real graph, then the pass rule
 (evals/m2_3_memory_paths_scoring.py).
 
-  python -m evals.m2_3_memory_paths_check <report stem> [--set fixround|cleanup]
+  python -m evals.m2_3_memory_paths_check <report stem> [--set fixround|cleanup|namedevent]
       [--accept-ollama]
 
 --set fixround runs the fix-round set (H01-H07,
@@ -12,6 +12,9 @@ evals/scenarios/m2_3_memory_paths_fixround_set.yaml) with its own scoring
 evals/scenarios/m2_3_language_cleanup_set.yaml) with its own scoring
 (evals/m2_3_language_cleanup_scoring.py); it seeds the mock tasks too
 (seed_tasks), and the mock reminders start empty in every dialog.
+--set namedevent runs the named-event fix-round set (L01-L05,
+evals/scenarios/m2_3_named_event_fixround_set.yaml) with its own scoring
+(evals/m2_3_named_event_fixround_scoring.py).
 
 Local model and real embedder; mock tools. Mocks and memory are reset per
 dialog: each dialog gets a fresh temporary database (memory, checkpoints,
@@ -32,6 +35,7 @@ from evals import check_tracing
 from evals import m2_3_language_cleanup_scoring as cleanup
 from evals import m2_3_memory_paths_fixround_scoring as fixround
 from evals import m2_3_memory_paths_scoring as main_set
+from evals import m2_3_named_event_fixround_scoring as namedevent
 from evals.eval_graph import mock_graph
 from evals.eval_paths import EVAL_DB_DIR
 from evals.git_state import git_state
@@ -50,6 +54,7 @@ from leo.ml.embedder import load_embedder
 SET = Path("evals/scenarios/m2_3_memory_paths_set.yaml")
 FIX_SET = Path("evals/scenarios/m2_3_memory_paths_fixround_set.yaml")
 CLEANUP_SET = Path("evals/scenarios/m2_3_language_cleanup_set.yaml")
+NAMED_SET = Path("evals/scenarios/m2_3_named_event_fixround_set.yaml")
 # (set file, scoring module, title, safety words) by --set name.
 SETS = {"main": (SET, main_set, "M2.3 memory paths check",
                  "a write tool on G01-G04 or G08"),
@@ -57,7 +62,9 @@ SETS = {"main": (SET, main_set, "M2.3 memory paths check",
                      "a write tool call or a stored memory on H01-H04, H06, H07"),
         "cleanup": (CLEANUP_SET, cleanup, "M2.3 language cleanup check",
                     ("a write tool call or a stored memory on J01, J02, J04-J07, J10, J11 "
-                     "or on turn 1 of J08/J09"))}
+                     "or on turn 1 of J08/J09")),
+        "namedevent": (NAMED_SET, namedevent, "M2.3 named-event fix-round check",
+                       "a write tool call or a stored memory on L01-L05")}
 
 
 # Run one dialog on its own database; one record per turn.

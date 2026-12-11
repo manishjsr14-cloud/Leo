@@ -69,6 +69,8 @@ CHECKS = [
      ["--set", "fixround"], [""], None),
     ("m2_3_language_cleanup_check", "evals.m2_3_memory_paths_check",
      ["--set", "cleanup"], [""], None),
+    ("m2_3_named_event_fixround_check", "evals.m2_3_memory_paths_check",
+     ["--set", "namedevent"], [""], None),
     ("m2_4_restart_check", "evals.m2_4_restart_check", [], [""], None),
 ]
 
