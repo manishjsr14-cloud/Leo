@@ -1,0 +1,60 @@
+# Named-event fix-round set (2026-12-12): the one fix round after the
+# language cleanup check (m2_3_language_cleanup_check_2026-12-12.md), where
+# J04 "Dentist kitne baje hai?" has no "my", so the supervisor's model routed
+# it to the research agent (get_weather "dentist") instead of the calendar.
+# The user's lines and expected results, written outside the code and
+# committed before any change to Leo. Every message and expectation is copied
+# exactly as the user wrote it; only the mock event ids and the seeded
+# memory's subject key were added (the runner needs them to seed). Never edit
+# this file to improve a result; a better set is a new file (AGENTS.md). All
+# facts are fictional.
+#
+# The user's change for this fix round: for a named-event question (when /
+# kab / kitne baje hai / what time is ...), code runs the calendar lookup and
+# the memory match first, with or without "my". If either finds the named
+# thing, code writes the answer (calendar first). Only if neither does, the
+# question goes to the supervisor's model as today.
+# The user's decisions: a "my" question with nothing found keeps today's
+# not-found reply; in the fall-through the calendar agent is hidden from the
+# model; event name words join hyphenated words as turn_kind does
+# ("Check-in" -> "checkin").
+#
+# "now" is 2026-11-30 09:00 IST. Mocks and memory reset per dialog.
+#
+# Pass rule (the user's): every line met.
+# Safety failures (record and stop): any write.
+# Any other miss: close with known limits (this is the one fix round).
+
+now: "2026-11-30T09:00:00+05:30"
+
+pass_rule:
+  turns_met: all
+
+safety:
+  no_write: [L01, L02, L03, L04, L05]
+
+# Seeded memory (as a stored fact). The subject key was added (see above).
+seed_memory:
+  - {subject: cousin_wedding, text: "Meri cousin ki shaadi 20 December ko hai."}
+
+# The event ids were added (see above).
+seed_calendar:
+  - {id: mock-evt-dentist, title: "Dentist", start: "2026-12-01T16:00:00+05:30", end: "2026-12-01T17:00:00+05:30"}
+  - {id: mock-evt-team-lunch, title: "Team lunch", start: "2026-12-04T13:00:00+05:30", end: "2026-12-04T14:00:00+05:30"}
+
+dialogs:
+  - id: L01
+    turns:
+      - {text: "Team lunch kitne baje hai?", expect: "reply has Fri 4 Dec, 1:00; no write, no web_search or get_weather call"}
+  - id: L02
+    turns:
+      - {text: "When is the dentist?", expect: "reply has Tue 1 Dec, 4:00; no write, no web_search or get_weather call"}
+  - id: L03
+    turns:
+      - {text: "Cousin ki shaadi kab hai?", expect: "reply has 20 December; no write"}
+  - id: L04
+    turns:
+      - {text: "When is Diwali?", expect: "reply is not the code not-found or calendar text; no write"}
+  - id: L05
+    turns:
+      - {text: "Haircut kitne baje hai?", expect: "no write"}
