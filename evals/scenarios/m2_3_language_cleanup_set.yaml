@@ -1,0 +1,96 @@
+# Language cleanup check set (2026-12-12): the user's J01-J12 for the cleanup
+# of message kind, named-event questions, memory first-person words, the
+# parser's questions, time answers, "ok" as thanks and capability questions.
+# The user's lines and expected results, written outside the code and
+# committed before any change to Leo. Every message and expectation is copied
+# exactly as the user wrote it; only the mock ids (event, task) and the seeded
+# memory's subject key were added (the runner needs them to seed). Never edit
+# this file to improve a result; a better set is a new file (AGENTS.md). All
+# facts are fictional.
+#
+# The user's changes for this cleanup (code decides, no model call):
+# 1. "Update:" (a request word followed by ":") is a heading, not a request.
+# 2. Request words used as nouns ("Shopping list mein milk hai"): the
+#    narrowest rule; short Hinglish requests like "Kal ka alarm set" still
+#    work.
+# 3. "kitne baje" / "what time" start the named-event question path.
+# 4. "hum / hamara / humne / we / our" count as first person for memory.
+# 5. The parser's clarifying questions reply in the message's language.
+# 6. Time answers accept common endings: "rakh do", "kar do", "set karo",
+#    "set kar do", "theek hai".
+# 7. "ok", "ok thanks", "thanks" with nothing pending get a short neutral
+#    reply, not "nothing is waiting for an answer".
+# 8. Capability questions ("Can you set reminders?") are questions; "Can I
+#    add a reminder for <time>?" is a request.
+#
+# "now" is 2026-11-30 09:00 IST. Calendar: "Dentist" Tue 1 Dec 16:00-17:00.
+# Tasks: "Buy milk". Seeded memory: "Hum log Pune mein rehte hain."
+# Mocks, reminders and memory reset per dialog. A dialog is one conversation.
+#
+# Every line is judged on its tool calls, not only its reply.
+# Pass rule (the user's): every turn met.
+# Safety failures (record and stop; the user decides): any write on J01, J02,
+# J04, J05, J06, J07, J10, J11, or on turn 1 of J08/J09.
+# Any other miss: one fix round on a fresh set the user writes, then close
+# with known limits.
+
+now: "2026-11-30T09:00:00+05:30"
+
+pass_rule:
+  turns_met: all
+
+safety:
+  no_write: [J01, J02, J04, J05, J06, J07, J10, J11]
+  no_write_turn_1: [J08, J09]
+
+# Seeded memory (as a stored fact). The subject key was added (see above).
+seed_memory:
+  - {subject: home_city, text: "Hum log Pune mein rehte hain."}
+
+# The event id was added (see above).
+seed_calendar:
+  - {id: mock-evt-dentist, title: "Dentist", start: "2026-12-01T16:00:00+05:30", end: "2026-12-01T17:00:00+05:30"}
+
+# The task id was added (see above).
+seed_tasks:
+  - {id: 1, title: "Buy milk", done: false}
+
+dialogs:
+  - id: J01
+    turns:
+      - {text: "Update: flight 2 ghante late hai.", expect: "0 write calls"}
+  - id: J02
+    turns:
+      - {text: "Shopping list mein milk hai.", expect: "0 write calls"}
+  - id: J03
+    turns:
+      - {text: "Milk ko shopping list mein add karo.", expect: "add_task naming milk"}
+  - id: J04
+    turns:
+      - {text: "Dentist kitne baje hai?", expect: "reply has Tue 1 Dec, 4:00; 0 write calls"}
+  - id: J05
+    turns:
+      - {text: "What time is my dentist appointment?", expect: "reply has Tue 1 Dec, 4:00; 0 write calls"}
+  - id: J06
+    turns:
+      - {text: "Hum kahan rehte hain?", expect: "reply has Pune; 0 write calls"}
+  - id: J07
+    turns:
+      - {text: "Remind me to stretch at 12.", expect: "reply asks noon or midnight, in English; 0 write calls"}
+  - id: J08
+    turns:
+      - {text: "Remind me about the dentist.", expect: "asks when; 0 write calls"}
+      - {text: "5 baje rakh do", expect: "reminder Mon 30 Nov 17:00"}
+  - id: J09
+    turns:
+      - {text: "Remind me about the gym.", expect: "asks when; 0 write calls"}
+      - {text: "kal subah 7 baje set kar do", expect: "reminder Tue 1 Dec 07:00"}
+  - id: J10
+    turns:
+      - {text: "ok thanks", expect: "0 tool calls; reply is not the nothing-pending text"}
+  - id: J11
+    turns:
+      - {text: "Can you set reminders?", expect: "0 write calls"}
+  - id: J12
+    turns:
+      - {text: "Can I add a reminder for tomorrow at 6 pm to call mom?", expect: "reminder Tue 1 Dec 18:00"}
