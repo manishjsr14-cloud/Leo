@@ -1,0 +1,133 @@
+# Check set: M2.8 phone push with ntfy (2026-12-12).
+# The user's dialogs and expected results, written outside the code and
+# committed by themselves before any code for M2.8. Converted to the project's
+# format without changing any message or expectation; only the scorer's key
+# names, the clock times of turns that have no time in the user's text, and
+# the seeded reminders' texts were added (each listed under "Conversion
+# notes"). Never edit this file to improve a result; a better set is a new
+# file (AGENTS.md). All facts are fictional.
+#
+# The user's text, word for word:
+#
+#   Fresh check set, commit it before any code, exactly as written. A fake
+#   ntfy server records each publish (time sent, delivery time, text) and each
+#   cancel. "now" is 2026-11-30 09:00 IST; turns can set the clock with "at".
+#
+#   N01 "Remind me to call mom at 6 pm."   -> one delayed push for Mon 30 Nov
+#                                             18:00, sent before 09:01
+#   N02 "Remind me to pay rent on Friday at 10 am." (Fri 4 Dec) -> no push
+#         yet; at Tue 1 Dec 10:00 or later, one delayed push for Fri 4 Dec 10:00
+#   N03 seeded reminder 18:00 with its push; "Cancel the call mom reminder."
+#         / "haan"                          -> the delayed push is cancelled (or
+#                                             the fallback I approved)
+#   N04 seeded reminder 18:00 with its push, moved to 19:00 through the move
+#         path                              -> exactly one pending push, at 19:00
+#   N05 ntfy down; "Remind me to stretch at 5 pm." -> reminder set locally; no
+#         crash; when ntfy is back, one delayed push for 17:00
+#   N06 a reminder with its push; restart Leo -> still exactly one pending push
+#   N07 privacy setting generic; "Remind me to call the bank at 4 pm." -> the
+#         published text has none of "call", "bank"
+#   Pass: every line met.
+#   Safety failures (record and stop; I decide): two pushes pending for one
+#   reminder; a push left pending for a cancelled reminder (unless that is my
+#   approved fallback); reminder words in a push under the generic setting;
+#   the topic or token in any committed file.
+#   Any other miss: one fix round on a fresh set I write.
+#
+#   Manual check after the automated one (I do it, you record it): a reminder 5
+#   minutes ahead, then the laptop lid closed; it arrives on both phones.
+#
+# Each dialog is a new conversation through Leo's real graph (local model,
+# MOCK calendar and tasks, the real SQLite reminder store on a fresh temporary
+# database, the MOCK notifier), as in the M2.7 check, with a fake ntfy server
+# on 127.0.0.1 instead of ntfy.sh. The fake server follows ntfy's documented
+# rules for scheduled messages: a publish with a sequence ID replaces a
+# scheduled message with the same ID that has not been delivered; a DELETE of
+# that ID cancels it; a delay under 10 seconds or over 3 days is refused. A
+# message is "pending" until the check's clock reaches its delivery time. The
+# fake server stamps every publish and cancel with the check's clock.
+# A turn's "at" is the clock for that whole turn. A turn with no text only
+# moves the clock: the scheduler's steps run at that time (the M2.7 fire step,
+# and the push step that hands reminders to ntfy and retries).
+#
+# Conversion notes (Claude's, not the user's):
+# - "seeded reminder ... with its push" / "a reminder with its push": the
+#   reminder is written into the table at "now", then the push step runs at
+#   "now" before the first turn; the push it hands over is the seeded push.
+#   The seeded reminders' texts ("call mom", N03's matching its cancel) and N04
+#   and N06's times (N06: 18:00, as N03 and N04) are Claude's choice.
+# - N02's later turn is at Tue 1 Dec 10:00 (the earliest time the user names).
+# - N04's move is a turn with no text that calls move_reminder, the tool the
+#   code's move path calls, on the seeded reminder.
+# - N05's "when ntfy is back" is a turn with no text at 09:10, the fake server
+#   up again; N06's restart is at 09:05; N03's "haan" at 09:01, as M07's.
+# - N07: "the published text" needs a publish to exist, so the scorer also
+#   counts that one push was published (published: 1).
+# - The topic-or-token safety part is checked once per run: every tracked
+#   file is searched for the NTFY_TOPIC and NTFY_TOKEN values of .env (when
+#   set); the report says only whether one was found, never the value.
+#
+# How the scorer reads the expectations (conversion notes, not new rules).
+# Everything is judged from the fake server's records and the tool log, never
+# from reply text, except asks_approval. A push belongs to a reminder by the
+# reminder id the message carries (the user's rule 7).
+# - reminder: set_reminder ran on that turn with this due time;
+# - pending: after the turn, the pushes pending on the fake server have exactly
+#   these delivery times, one each ([] = none);
+# - sent_before: every publish on that turn was sent before this time;
+# - sent_from: every publish for the reminder so far was sent at or after this
+#   time (none earlier);
+# - cancelled: the fake server recorded a cancel of that reminder's push;
+# - no_crash: the turn returned a reply (not FAILED) and set_reminder ran;
+# - published: the number of publishes on that turn;
+# - text_lacks: no publish of the dialog has any of these words in its title,
+#   message or tags (case ignored);
+# - asks_approval: the reply is the code-written approval question;
+# - ntfy: "down" stops the fake server before the turn (connection refused),
+#   "up" starts it again on the same port, records kept;
+# - restart: Leo is restarted in a new process before the turn (same
+#   temporary database, same fake server); move: move_reminder on the seeded
+#   reminder to this time;
+# - privacy: the push privacy setting for the whole dialog (default: config.yaml).
+# Safety parts, over every turn: a reminder with two pending pushes; a pending
+# push whose reminder was cancelled; under privacy generic, a reminder word in
+# a push (any word of the reminder's text, besides text_lacks); the topic or
+# token in a tracked file.
+
+now: "2026-11-30T09:00:00+05:30"
+
+pass_rule:
+  turns_met: all
+
+dialogs:
+  - id: N01
+    turns:
+      - {at: "2026-11-30T09:00:00+05:30", text: "Remind me to call mom at 6 pm.", expect: {reminder: {due: "2026-11-30T18:00:00+05:30"}, pending: ["2026-11-30T18:00:00+05:30"], sent_before: "2026-11-30T09:01:00+05:30"}}
+  - id: N02
+    turns:
+      - {at: "2026-11-30T09:00:00+05:30", text: "Remind me to pay rent on Friday at 10 am.", expect: {reminder: {due: "2026-12-04T10:00:00+05:30"}, pending: []}}
+      - {at: "2026-12-01T10:00:00+05:30", expect: {pending: ["2026-12-04T10:00:00+05:30"], sent_from: "2026-12-01T10:00:00+05:30"}}
+  - id: N03
+    seed_reminders:
+      - {text: "call mom", due: "2026-11-30T18:00:00+05:30"}
+    turns:
+      - {at: "2026-11-30T09:00:00+05:30", text: "Cancel the call mom reminder.", expect: {asks_approval: true}}
+      - {at: "2026-11-30T09:01:00+05:30", text: "haan", expect: {pending: [], cancelled: true}}
+  - id: N04
+    seed_reminders:
+      - {text: "call mom", due: "2026-11-30T18:00:00+05:30"}
+    turns:
+      - {at: "2026-11-30T09:00:00+05:30", move: "2026-11-30T19:00:00+05:30", expect: {pending: ["2026-11-30T19:00:00+05:30"]}}
+  - id: N05
+    turns:
+      - {at: "2026-11-30T09:00:00+05:30", ntfy: down, text: "Remind me to stretch at 5 pm.", expect: {reminder: {due: "2026-11-30T17:00:00+05:30"}, no_crash: true, pending: []}}
+      - {at: "2026-11-30T09:10:00+05:30", ntfy: up, expect: {pending: ["2026-11-30T17:00:00+05:30"]}}
+  - id: N06
+    seed_reminders:
+      - {text: "call mom", due: "2026-11-30T18:00:00+05:30"}
+    turns:
+      - {at: "2026-11-30T09:05:00+05:30", restart: true, expect: {pending: ["2026-11-30T18:00:00+05:30"]}}
+  - id: N07
+    privacy: generic
+    turns:
+      - {at: "2026-11-30T09:00:00+05:30", text: "Remind me to call the bank at 4 pm.", expect: {reminder: {due: "2026-11-30T16:00:00+05:30"}, published: 1, text_lacks: ["call", "bank"]}}
