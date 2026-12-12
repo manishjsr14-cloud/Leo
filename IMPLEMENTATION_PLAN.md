@@ -384,7 +384,7 @@ Read: §11.2, §12.1, §12.3, §13.3.
 
 Break each phase into tasks the same way when you reach it; details will be clearer after two weeks of daily use.
 
-**Order change (2026-11-29):** phases are built in the order below, not by number: first the phases that make Leo useful every day (core track), then the research and portfolio phases (optional track). Phase numbers stay as they are, so notes and architecture references to them still hold. Phases 13-15 are new; write their sections in `docs/architecture.md` before starting each one.
+**Order change (2026-11-29):** phases are built in the order below, not by number: first the phases that make Leo useful every day (core track), then the research and portfolio phases (optional track). Phase numbers stay as they are, so notes and architecture references to them still hold. Phases 13, 15 and 16 are new; write their sections in `docs/architecture.md` before starting each one. Phase 14 was removed on 2026-12-12; its number is not reused.
 
 ### Core track (in this order)
 
@@ -392,8 +392,9 @@ Break each phase into tasks the same way when you reach it; details will be clea
 |---|---|---|---|
 | 5 | Voice: "Hey Leo" on the laptop (openWakeWord, webrtcvad, Groq Whisper, edge-tts), PWA mic, PC push-to-talk client, offline voice mode, Desktop agent | §5, §9 | Simple voice query under 3 s to first spoken word |
 | 13 | Skill cache (fast handlers): embedding match on the e5 embedder routes the most-used commands (reminders, calendar lookups, tasks, timer, laptop status) to plain Python handlers; the local model only extracts the values; misses go to the normal graph; new handlers added from repeated misses | add to the architecture first | The 10 most-used commands from two weeks of logs run without a supervisor LLM call; handled replies under 1 s on the laptop; 0 newly failing turns on the M1.10 suite |
-| 14 | ESP32 board, home mode: Waveshare ESP32-S3-Touch-AMOLED-1.75 (or 1.75C) as a Wi-Fi voice terminal; mic audio streamed to the Phase 5 voice pipeline on the laptop, spoken reply on the board speaker, short reply, reminders and clock on the round screen; device token as in M3.2 | add to the architecture first | A spoken question on the board gets a spoken answer in under 4 s to the first word; board reconnects by itself after a laptop restart |
-| 15 | Phone companion app + bike mode: phone app bridges the board over BLE (one small JSON message format, e.g. `{type: "nav", arrow, dist, street}`); notifications, calls, music, Leo replies; Google Maps turn-by-turn on Android only (iPhone: notifications and music via ANCS/AMS); voice through the helmet intercom → phone → Leo over Tailscale; sealed case, damped mount, 12 V → 5 V power | add to the architecture first | On a 30-minute ride, turns, calls and messages show on the board with no manual reconnect |
+| 14 | **Removed (2026-12-12, the user's decision).** Was: ESP32-S3 round AMOLED desk display (Waveshare ESP32-S3-Touch-AMOLED-1.75) as a Wi-Fi voice terminal. Why: the DIY watch (Phase 16) is the same kind of board (ESP32-S3, AMOLED touch screen, mics, speaker) and goes everywhere, so a second, desk-only board would add hardware and firmware to maintain for nothing the watch cannot do. What was still needed moved to Phase 16: link to Leo, device token as in M3.2, reminders on the screen, mic audio to the Phase 5 voice pipeline (16.4), spoken reply on the speaker with the under-4 s first-word target (16.6), reconnect by itself after a laptop restart (16.1) | — | — |
+| 15 | Phone companion: a Flutter Android app on the Samsung phone (built on Windows, installed as an APK, ₹0) and the PWA (M3.4) on the iPhone. The Android app: chat, approval buttons, reminders with Snooze / Done, server status, its own device token (M3.2), over Tailscale; it is also the watch's only bridge to Leo (Phase 16). The iPhone keeps the PWA, ntfy and the Siri Shortcut; no native iOS app (it needs a Mac). Details below | add to the architecture first | On mobile data, the Samsung app chats with Leo, approves a 🔴 action and snoozes a reminder over Tailscale with no manual reconnect; the same `thread_id` continues in the iPhone PWA |
+| 16 | Watch companion: DIY watch on the Waveshare ESP32-S3-Touch-AMOLED-2.06; it talks only over BLE to the Phase 15 Android app, which forwards to Leo over Tailscale, at home and away. MVP (canned replies, latest answer, reminders, server status, battery level), all-day link, measured battery life, then push-to-talk voice, listen and summarise, spoken replies, Leo's animated face. Steps 16.1-16.7 below; 16.8 (home Wi-Fi mode) is optional | add to the architecture first | Every step 16.1-16.7 meets its done-criteria, and the 16.3 battery test still meets its target with all of them on |
 | 5a | Expense tracker + category classifier, habit tracker, good-night and focus routines, festival calendar, laptop health monitor, news clustering and followed topics | §9.2–9.5, §9.8, §9.9 | Expense parsing ≥ 95 % amount, ≥ 85 % category on a pre-committed set |
 | 5c | Desktop backup tier: `qwen3:14b`, `leo-desktop-agent`, game detection, gaming mode, PC health | §6.7, §9.8 | Desktop released within 10 s of a game starting |
 | 5b | Ask-your-files RAG with citations, link and YouTube summaries, file finder | §9.6, §9.7 | ≥ 90 % of answers grounded in cited chunks |
@@ -415,8 +416,9 @@ Phase 12 is part of self-learning (L7, §14.9): check which pieces of Phase 9 it
 **Notes on the post-MVP order (2026-11-29):**
 - Phase 13 overlaps Phase 6's intent router: design Phase 13 as the first version of that router, not a second one.
 - Phase 7's exit check needs red-team attacks. Until Phase 8 (red team) exists, Phase 7 uses a fixed injection set committed before its code.
-- Consider doing Phase 7's context rails before Phases 14-15.
-- Phase 15: design for a moving rider: voice and a glance-only display; longer content is held until the bike has stopped. Write this into Phase 15's section in `docs/architecture.md` before starting it.
+- Consider doing Phase 7's context rails before Phases 15-16.
+- Phase 16: design for glances: the watch shows short text only; a longer reply is cut at a length set in `config.yaml` and ends with a pointer to the phone. Write this into Phase 16's section in `docs/architecture.md` before starting it.
+- Dependencies: Phase 15 needs M3.1-M3.4 (API, device tokens, Tailscale, PWA) and the ntfy reminders. Phase 16 needs Phase 15 (watch setup and the BLE bridge); its voice steps (16.4-16.6) also need Phase 5.
 
 **Note for Phase 5 (from M1.8):** speech-to-text may produce Devanagari even with the Hinglish prompt hint. M1.8 tags Devanagari input `hi` and leaves it as it is (no transliteration dependency), so transliteration (§15.2, e.g. `indic-transliteration`) may be needed then; adding it is a new pinned dependency and needs approval.
 
@@ -427,6 +429,90 @@ Phase 12 is part of self-learning (L7, §14.9): check which pieces of Phase 9 it
 - Optional: a nightly export of stored facts to `Leo Memory.md`, so I can browse what Leo knows and spot wrong facts. `Leo Memory.md` (and any other Leo-written export) is excluded from 5b indexing, so Leo never reads its own memory back as user notes.
 - The vault lives outside the repo (e.g. `D:\Notes`), because the repo is public. It is never indexed or committed from inside `D:\Projects\Leo`.
 - Phone access to the vault needs a sync service (Obsidian Sync is paid, so it breaks the ₹0 rule). Decide this at Phase 15, since the phone companion app may make it unnecessary.
+
+### Phase 15 — Phone companion (details)
+
+- **Android (Samsung phone):** a Flutter app, built on Windows with the free Flutter and Android SDKs and installed as an APK (no Play Store account, so ₹0). It uses Leo's API (M3.1) over Tailscale with its own device token (M3.2): chat on the same `thread_id` as the PWA and the CLI, Approve / Reject buttons, reminders with Snooze / Done (it subscribes to the same ntfy topic, so reminders still arrive when the laptop is off), and server status (online / offline, local vs Groq). The phone needs Tailscale too (M3.3 lists the laptop, iPhone and PC).
+- **iPhone:** unchanged: the PWA (M3.4), ntfy and the "Ask Leo" Shortcut. A native iOS app needs a Mac, so the iPhone is never the watch's bridge.
+- **Bike mode is removed (2026-12-12, the user's decision):** no bike mode, helmet or riding flows, Google Maps turn-by-turn or BLE link to a bike display.
+- The watch parts of the app (watch setup, BLE bridge, recording) are built in Phase 16's steps, not here.
+- Folder names for the app and the watch firmware (for example `phone/` and `watch/`) are added to architecture §18 first.
+
+### Phase 16 — Watch companion (details)
+
+**Hardware:** the user's DIY watch on the Waveshare ESP32-S3-Touch-AMOLED-2.06: 410×502 AMOLED touch screen, ES8311 codec with amplifier (speaker), ES7210 with two mics, IMU, RTC, battery, Wi-Fi and BLE 5.
+
+**Links (2026-12-12, the user's decision):** the Android phone is the bridge everywhere. The watch talks only over BLE to the Phase 15 Android app, which forwards its messages to Leo over Tailscale, at home and away. One small JSON message format; the phone relays it unchanged. Tailscale stays the only way into Leo (M3.3): no second listener on the home network. Trade-off: the watch needs the Android phone nearby, even at home; without it (or with only the iPhone nearby) the watch shows "no bridge" and works again when the phone is back. A direct home Wi-Fi mode is the optional step 16.8.
+
+**Firmware:** ESP-IDF or Arduino, with LVGL, built on Windows (free toolchains); the choice is made and written down in 16.1. The device token is stored on the watch (NVS), never in the repo; the firmware config template in the repo has empty values, like `.env.example`.
+
+**Safety:** a canned "Yes" from the watch answers a pending 🔴 action only after a second confirm screen that names the action; the audit row records the device. Tests use mock tools only.
+
+**16.1 — Watch MVP (BLE through the phone)**
+- Goal: glance and tap: quick canned replies to Leo, Leo's latest answer, reminder notifications, server status (online / offline, local vs Groq), battery level.
+- Server changes: a `watch` device kind in the `devices` table (M3.2); one compact state endpoint (latest answer cut to the glance length, pending question, next reminders, server status, which model answered last); canned replies accepted as normal chat messages on the same `thread_id`; fired reminders sent to the watch; the battery level the watch reports is stored and shown in the status. Canned reply texts and the glance length live in `config.yaml`.
+- Phone app changes: watch setup over BLE: the app pairs with the watch, asks Leo for a watch device token and sends it to the watch; a BLE link to the watch; the watch's messages relayed both ways over Tailscale, sent with the watch's own token.
+- Watch firmware changes: firmware base (ESP-IDF or Arduino, LVGL), a BLE GATT service for the messages, connect and reconnect to the phone, token storage, screens for latest answer, canned replies, reminder alert (with vibration or sound), status bar with server status, phone link and battery level; held BLE connection vs periodic wake-and-poll decided here against the 16.3 battery target.
+- Done-criteria: a canned reply tapped on the watch shows in the same thread in the PWA; Leo's answer to it appears on the watch; a mock reminder shows on the watch within 10 s of its due time; stopping the Leo service shows "offline" within 60 s; after a laptop restart the watch reconnects by itself; with the phone out of range the watch shows "no bridge".
+- Test steps: pytest for the message format, the state endpoint (glance cut, status fields), the watch token (401 without it, revoke works) and the 🔴 second confirm, on mock tools; a manual checklist on the real watch, committed before the firmware, with the results written to `evals/reports/`.
+
+**16.2 — All-day link (home and away)**
+- Goal: the 16.1 features work all day, at home and away, without the user touching the phone.
+- Server changes: none beyond 16.1.
+- Phone app changes: the BLE link kept by an Android foreground service (exempt from Samsung battery optimisation; the setup steps are documented); reconnect after the watch or the phone leaves range or restarts; Tailscale link kept when the phone moves between home Wi-Fi and mobile data; ntfy reminders forwarded to the watch when the laptop is off.
+- Watch firmware changes: reconnect with back-off; "no bridge" vs "Leo offline" shown as different states.
+- Done-criteria: leaving home with the phone, the watch keeps showing Leo's status; a canned reply and a reminder work on mobile data; a reminder sent through ntfy with the laptop off reaches the watch; one full day (home → away → home) with no manual reconnect.
+- Test steps: pytest for the relay format (phone-side code tests in the app, server tests on mock tools); a manual day test (home → away → home) written to `evals/reports/`.
+
+**16.3 — Battery life (requirement)**
+- Goal: the watch lasts a full day of normal use. Target (chosen, not measured; confirm or change before the test is committed): at least 16 hours from 100 % to 10 % with the committed use profile.
+- Server changes: battery level reports logged with a time stamp, so a run can be read back.
+- Phone app changes: none.
+- Watch firmware changes: screen timeout, sleep between messages, BLE power settings, Wi-Fi radio off; battery reading method decided and written down.
+- Done-criteria: a real run meets the target.
+- Test steps: a use profile (glances, canned replies, reminders, phone on home Wi-Fi vs on mobile data, time with the phone out of range) and a check script that logs battery level every 5 minutes are committed before the run and not edited afterwards; the report in `evals/reports/` records the firmware commit and the profile. Each later step (16.4-16.7) adds its feature to a new, separately committed profile and re-runs the test; a feature that breaks the target is fixed or ships off by default, reported plainly.
+
+**16.4 — Push-to-talk voice to Leo**
+- Goal: hold to talk on the watch; the question goes to Leo and the answer shows as text.
+- Server changes: an audio endpoint that feeds the Phase 5 voice pipeline (Groq Whisper) and answers on the same thread.
+- Phone app changes: relay audio from the watch to Leo.
+- Watch firmware changes: record from the ES7210 mics while the button or screen is held; compress the audio for BLE (codec decided in the step, its bitrate measured); show "listening" and "thinking".
+- Done-criteria: a spoken question on the watch, with the phone at home and away, gets the right text answer on the watch.
+- Test steps: pytest for the audio endpoint with recorded test clips and mock tools; a manual check of 10 spoken questions (half Hinglish) written to `evals/reports/`; battery test re-run (16.3).
+
+**16.5 — Listen and summarise ("Leo, listen to this")**
+- Goal: start / stop on the watch; Leo records, transcribes and summarises what it heard (a talk, a meeting), and puts the summary in the thread and as a note. Depends on the phone companion (Phase 15) and the watch for the button (16.1-16.2).
+- Decide in the step: recording on the watch (wrist mics, storage and battery on the watch, audio sent afterwards) or on the phone (the watch button starts and stops the phone's recording). Written down with the reasons.
+- Server changes: an upload endpoint; transcription in chunks through Groq Whisper (audio leaves the laptop, as in §6.5); summary by the local model in chunks (map → combine, as in §9.6); the audio is deleted after the summary unless the user keeps it; maximum length in `config.yaml`.
+- Phone app changes: recording or upload, depending on the decision; upload over Tailscale; progress shown.
+- Watch firmware changes: start / stop control and a clear recording indicator; recording itself only if that option is chosen.
+- Done-criteria: a recording started and stopped on the watch gives a summary in the thread and as a note; the audio file is gone afterwards unless kept.
+- Test steps: a check set of clips (public or made for the test, no personal recordings in the repo) with the key points each summary must name, committed with its pass mark before the code; pytest for upload, chunking and deletion on mock tools; battery test re-run (16.3).
+
+**16.6 — Spoken replies through the watch speaker**
+- Goal: Leo's answers are spoken on the watch (ES8311 codec and amplifier).
+- Server changes: edge-tts audio from the Phase 5 pipeline sent to the watch, streamed so it can start before the whole reply is ready.
+- Phone app changes: relay the reply audio to the watch.
+- Watch firmware changes: play audio, volume control, mute; no sound in quiet hours.
+- Done-criteria: with the phone on home Wi-Fi, a spoken question gets a spoken answer in under 4 s to the first word (Phase 14's target); the time with the phone on mobile data is measured and reported.
+- Test steps: a timing check of 10 questions at home and 10 away, real output in `evals/reports/`; battery test re-run (16.3).
+
+**16.7 — Leo's animated face as the watch face**
+- Goal: Leo's face on the watch, with states for idle, listening, thinking, speaking and offline, plus time and battery.
+- Server changes: none (states come from the messages already sent).
+- Phone app changes: none.
+- Watch firmware changes: LVGL animations, dark background for the AMOLED screen, always-on display off by default.
+- Done-criteria: each state shows at the right moment in a home and an away session.
+- Test steps: a manual checklist for the five states; battery test re-run (16.3) with the face on.
+
+**16.8 — Home Wi-Fi mode (optional, later)**
+- Goal: at home the watch talks to Leo over Wi-Fi without the phone, if the phone-nearby trade-off turns out to matter in daily use.
+- Decide first, in the architecture section: how the watch reaches Leo without Tailscale. Any answer that adds a way into Leo other than Tailscale (for example a home-network listener for the watch's endpoints only) changes M3.3's rule and needs the user's decision.
+- Server changes: depend on that decision.
+- Phone app changes: watch setup also sends the home Wi-Fi details.
+- Watch firmware changes: Wi-Fi connect; handover: Wi-Fi when the home network is seen, otherwise BLE through the phone; the Wi-Fi password stored on the watch (NVS), never in the repo.
+- Done-criteria: at home with the phone switched off, the 16.1 features work; leaving and coming back moves between Wi-Fi and BLE by itself.
+- Test steps: the 16.1 checklist with the phone off at home; a manual day test; battery test re-run (16.3) with Wi-Fi on.
 
 ---
 
