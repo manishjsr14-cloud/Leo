@@ -110,6 +110,42 @@ def test_guard_blocks_real_servers():
         ntfy.publish("s1", T + timedelta(hours=1), "Leo reminder", "x")
 
 
+# A connection reset mid-answer (httpx.ReadError, e.g. WinError 10053) counts as
+# "unreachable": PushFailed, the sync lists it as failed, and the next sync sends it.
+def test_read_error_is_retried(fake, tmp_path, monkeypatch):
+    import httpx
+
+    from leo.config import load_config
+    from leo.memory.guarded import guarded
+    from leo.memory.store import open_db
+    from leo.reminders import push
+    from leo.reminders.push_sync import push_syncer
+
+    real_send, reset = push.send_request, [True]
+
+    # Fail with a reset while `reset` is set, else send for real (to the fake).
+    def flaky(method, url, timeout, **kwargs):
+        if reset[0]:
+            raise httpx.ReadError("[WinError 10053] connection aborted")
+        return real_send(method, url, timeout, **kwargs)
+
+    monkeypatch.setattr(push, "send_request", flaky)
+    ntfy = ntfy_client(fake.url, TOPIC, "", 5)
+    with pytest.raises(PushFailed, match="ReadError"):
+        ntfy.publish("s1", T + timedelta(hours=1), "Leo reminder", "x")
+    with pytest.raises(PushFailed, match="ReadError"):
+        ntfy.cancel("s1")
+    db = guarded(open_db(tmp_path / "leo.db"))
+    with db.write() as c:
+        c.execute("INSERT INTO reminders (text, due_at, created_at) VALUES (?, ?, ?)",
+                  ("x", "2026-11-30T18:00:00+05:30", T.isoformat()))
+    sync = push_syncer(db, ntfy, load_config().push)
+    first = sync(T)
+    assert len(first["failed"]) == 1 and first["published"] == [] and fake.publishes == []
+    reset[0] = False
+    assert sync(T)["published"] == first["failed"] and len(fake.publishes) == 1
+
+
 # A token is sent as a Bearer login when given.
 def test_token_header(monkeypatch):
     from leo.reminders import push

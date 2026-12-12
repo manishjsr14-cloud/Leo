@@ -10,7 +10,9 @@ notifications", server v2.16.0 and later):
 Every publish and cancel is recorded with the time from `clock` (the check's
 clock, not the real one): publishes [{sent, deliver, sequence, title, message,
 tags}], cancels [{sent, sequence, found}]. A message is pending until the clock
-reaches its delivery time. stop() closes the port (connection refused: "ntfy
+reaches its delivery time. Every request's body is read before the answer, as
+real ntfy does (an unread body made Windows reset the connection: WinError
+10053 in test_fake_ntfy_rules). stop() closes the port (connection refused: "ntfy
 down"); start() opens it again on the same port, records kept.
 """
 
@@ -103,6 +105,13 @@ def handler_for(fake: FakeNtfy) -> type[BaseHTTPRequestHandler]:
             parts = self.path.strip("/").split("/")
             return parts[1] if len(parts) == 2 and parts[0] == fake.topic else None
 
+        # Read the request body (empty when there is none). Every handler reads it
+        # before answering: a socket closed with unread data sends a reset, which on
+        # Windows can throw away the answer before the client reads it (httpx.ReadError,
+        # WinError 10053). Real ntfy (Go's net/http) reads leftover body before closing.
+        def body(self) -> bytes:
+            return self.rfile.read(int(self.headers.get("Content-Length", 0)))
+
         # Send a status with a small JSON body.
         def answer(self, status: int, sequence: str | None) -> None:
             body = json.dumps({"sequence_id": sequence}).encode()
@@ -115,16 +124,16 @@ def handler_for(fake: FakeNtfy) -> type[BaseHTTPRequestHandler]:
         # Publish a scheduled message.
         def do_POST(self) -> None:
             sequence = self.sequence()
-            length = int(self.headers.get("Content-Length", 0))
-            message = self.rfile.read(length).decode("utf-8")
+            message = self.body().decode("utf-8")
             if sequence is None or "At" not in self.headers:
                 self.answer(404 if sequence is None else 400, sequence)
                 return
             self.answer(fake.publish(sequence, self.headers["At"], self.headers.get("Title", ""),
                                      self.headers.get("Tags", ""), message), sequence)
 
-        # Cancel a scheduled message.
+        # Cancel a scheduled message (a body, if any, is read and ignored).
         def do_DELETE(self) -> None:
+            self.body()
             sequence = self.sequence()
             self.answer(404 if sequence is None else fake.cancel(sequence), sequence)
 
