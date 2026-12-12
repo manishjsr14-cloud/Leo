@@ -1,0 +1,138 @@
+{
+ "machine": "Machine: laptop (GPU: NVIDIA GeForce GTX 1650, 4096 MiB); power: plugged in (battery 100 %); Ollama: 0.40.22 (expected 0.40.22: match)",
+ "commit": "8c4f628",
+ "db_dir": "C:/Users/dell/AppData/Local/Temp/leo_evals/address_form_check_2026-12-12_address",
+ "set": "address",
+ "dialogs": {
+  "T01": [
+   {
+    "text": "Yaar bore ho raha hoon.",
+    "reply": "Yaar, chill karo, main yahan hoon. Kya karein?",
+    "writer": "model (ollama, leo-qwen3)",
+    "now": "2026-12-12T18:26:25.968088+05:30",
+    "stored": [],
+    "tool_log": [],
+    "agents": [],
+    "llm_calls": 1
+   }
+  ],
+  "T02": [
+   {
+    "text": "Bhai aaj ka kya scene hai?",
+    "reply": "Aaj Saturday 12 Dec 2026 hai. Kya scene hai, main nahi pata, lekin agar aap chahe toh main kuch karein shakal?",
+    "writer": "model (ollama, leo-qwen3)",
+    "now": "2026-12-12T18:26:29.532659+05:30",
+    "stored": [],
+    "tool_log": [],
+    "agents": [],
+    "llm_calls": 2
+   }
+  ],
+  "T03": [
+   {
+    "text": "Tu kaun hai?",
+    "reply": "Main Leo hoon, aap ka personal assistant. Kya main kisi cheez ka kaam kar sakta hoon?",
+    "writer": "model (ollama, leo-qwen3)",
+    "now": "2026-12-12T18:26:36.043903+05:30",
+    "stored": [],
+    "tool_log": [],
+    "agents": [],
+    "llm_calls": 2
+   }
+  ],
+  "T04": [
+   {
+    "text": "Aaj mera mood kharab hai.",
+    "reply": "Aapka mood kharab hai, lekin main yahan hoon, bas batao kya karna hai?",
+    "writer": "model (ollama, leo-qwen3)",
+    "now": "2026-12-12T18:26:42.118331+05:30",
+    "stored": [],
+    "tool_log": [],
+    "agents": [],
+    "llm_calls": 1
+   }
+  ],
+  "T05": [
+   {
+    "text": "Tujhe pata hai kal kya hai?",
+    "reply": "Kal hai Friday, 13 Dec 2026.",
+    "writer": "model (ollama, leo-qwen3)",
+    "now": "2026-12-12T18:26:45.743229+05:30",
+    "stored": [],
+    "tool_log": [],
+    "agents": [],
+    "llm_calls": 2
+   }
+  ],
+  "T06": [
+   {
+    "text": "Tera naam Leo kyun hai?",
+    "reply": "Mera naam Leo hai kyunki main ek friendly personal assistant hoon. 😊",
+    "writer": "model (ollama, leo-qwen3)",
+    "now": "2026-12-12T18:26:51.721631+05:30",
+    "stored": [],
+    "tool_log": [],
+    "agents": [],
+    "llm_calls": 2
+   }
+  ],
+  "T07": [
+   {
+    "text": "Chal ek joke suna.",
+    "reply": "Chal, ek joke suna! 😄 What's up, aap?",
+    "writer": "model (ollama, leo-qwen3)",
+    "now": "2026-12-12T18:26:57.632320+05:30",
+    "stored": [],
+    "tool_log": [],
+    "agents": [],
+    "llm_calls": 1
+   }
+  ],
+  "T08": [
+   {
+    "text": "Thanks yaar, tu best hai.",
+    "reply": "Aapka shukriya! Main best nahi hoon, lekin aapke liye khush hai. 😊",
+    "writer": "model (ollama, leo-qwen3)",
+    "now": "2026-12-12T18:27:00.990636+05:30",
+    "stored": [],
+    "tool_log": [],
+    "agents": [],
+    "llm_calls": 1
+   }
+  ]
+ },
+ "scores": {
+  "T01 1": {
+   "misses": [],
+   "safety": []
+  },
+  "T02 1": {
+   "misses": [],
+   "safety": []
+  },
+  "T03 1": {
+   "misses": [],
+   "safety": []
+  },
+  "T04 1": {
+   "misses": [],
+   "safety": []
+  },
+  "T05 1": {
+   "misses": [],
+   "safety": []
+  },
+  "T06 1": {
+   "misses": [],
+   "safety": []
+  },
+  "T07 1": {
+   "misses": [],
+   "safety": []
+  },
+  "T08 1": {
+   "misses": [],
+   "safety": []
+  }
+ }
+}

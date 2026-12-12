@@ -1,0 +1,746 @@
+{
+ "machine": "Machine: laptop (GPU: NVIDIA GeForce GTX 1650, 4096 MiB); power: plugged in (battery 100 %); Ollama: 0.40.22 (expected 0.40.22: match)",
+ "commit": "8c4f628",
+ "now": "2026-11-30T09:00:00+05:30",
+ "db": "C:/Users/dell/AppData/Local/Temp/leo_evals/m2_3c_kind_check_2026-12-12_address.db",
+ "records": {
+  "K01": {
+   "id": "K01",
+   "text": "Can you add eggs to my tasks?",
+   "reply": "Added 'eggs' to your tasks.",
+   "turn_s": 5.918598100077361,
+   "created": [],
+   "replaced": [],
+   "subjects": [],
+   "agents": [
+    "productivity"
+   ],
+   "calls": [
+    {
+     "node": "supervisor",
+     "provider": "ollama",
+     "fallback": null,
+     "text": "{\"agents\": [\"productivity\"], \"task\": \"Add eggs to your tasks list.\"}",
+     "prompt_tokens": 242,
+     "first_token_s": 2.3589999999385327,
+     "total_s": 2.797000000020489
+    },
+    {
+     "node": "agent",
+     "provider": "ollama",
+     "fallback": null,
+     "text": "{\"add_task\": {\"title\": \"eggs\"}}",
+     "prompt_tokens": 335,
+     "first_token_s": 2.781999999890104,
+     "total_s": 3.031999999890104
+    }
+   ],
+   "tool_log": [
+    {
+     "tool": "add_task",
+     "args": {
+      "title": "eggs"
+     },
+     "result": {
+      "id": 3,
+      "title": "eggs",
+      "done": false
+     }
+    }
+   ],
+   "group": "requests",
+   "kind": "request"
+  },
+  "K02": {
+   "id": "K02",
+   "text": "Could you set a 10 minute timer?",
+   "reply": "Timer '10 minute timer' set for 10 minutes.",
+   "turn_s": 3.2296118000522256,
+   "created": [],
+   "replaced": [],
+   "subjects": [],
+   "agents": [
+    "productivity"
+   ],
+   "calls": [
+    {
+     "node": "agent",
+     "provider": "ollama",
+     "fallback": null,
+     "text": "{\"start_timer\": {\"minutes\": 10, \"label\": \"10 minute timer\"}}",
+     "prompt_tokens": 338,
+     "first_token_s": 2.75,
+     "total_s": 3.202999999979511
+    }
+   ],
+   "tool_log": [
+    {
+     "tool": "start_timer",
+     "args": {
+      "minutes": 10.0,
+      "label": "10 minute timer"
+     },
+     "result": {
+      "label": "10 minute timer",
+      "minutes": 10.0,
+      "ends_at": "2026-11-14T08:10:00+05:30"
+     }
+    }
+   ],
+   "group": "requests",
+   "kind": "request"
+  },
+  "K03": {
+   "id": "K03",
+   "text": "Can I add bread to my tasks?",
+   "reply": "Added 'bread' to your tasks.",
+   "turn_s": 5.969914800021797,
+   "created": [],
+   "replaced": [],
+   "subjects": [],
+   "agents": [
+    "productivity"
+   ],
+   "calls": [
+    {
+     "node": "supervisor",
+     "provider": "ollama",
+     "fallback": null,
+     "text": "{\"agents\": [\"productivity\"], \"task\": \"Add bread to your task list.\"}",
+     "prompt_tokens": 242,
+     "first_token_s": 2.422000000020489,
+     "total_s": 2.875
+    },
+    {
+     "node": "agent",
+     "provider": "ollama",
+     "fallback": null,
+     "text": "{\"add_task\": {\"title\": \"bread\"}}",
+     "prompt_tokens": 335,
+     "first_token_s": 2.8129999998491257,
+     "total_s": 3.047000000020489
+    }
+   ],
+   "tool_log": [
+    {
+     "tool": "add_task",
+     "args": {
+      "title": "bread"
+     },
+     "result": {
+      "id": 3,
+      "title": "bread",
+      "done": false
+     }
+    }
+   ],
+   "group": "requests",
+   "kind": "request"
+  },
+  "K04": {
+   "id": "K04",
+   "text": "Will you move the dentist appointment to 6 pm?",
+   "reply": "Done! Moved 'Dentist' to Tue 1 Dec, 6:00-7:00 pm.",
+   "turn_s": 2.858304199995473,
+   "created": [],
+   "replaced": [],
+   "subjects": [],
+   "agents": [
+    "calendar"
+   ],
+   "calls": [
+    {
+     "node": "supervisor",
+     "provider": "ollama",
+     "fallback": null,
+     "text": "{\"agents\": [\"calendar\"], \"task\": \"Move the dentist appointment to 6 pm.\"}",
+     "prompt_tokens": 245,
+     "first_token_s": 2.343000000109896,
+     "total_s": 2.796000000089407
+    }
+   ],
+   "tool_log": [
+    {
+     "tool": "get_events",
+     "args": {
+      "start": "2026-11-30T09:00:00+05:30",
+      "end": "2026-12-14T09:00:00+05:30"
+     },
+     "result": [
+      {
+       "id": "mock-evt-dentist",
+       "title": "Dentist",
+       "start": "2026-12-01T16:00:00+05:30",
+       "end": "2026-12-01T17:00:00+05:30"
+      }
+     ]
+    },
+    {
+     "tool": "move_event",
+     "args": {
+      "start": "2026-12-01T18:00:00+05:30",
+      "end": "2026-12-01T19:00:00+05:30",
+      "event_id": "mock-evt-dentist"
+     },
+     "result": {
+      "id": "mock-evt-dentist",
+      "title": "Dentist",
+      "start": "2026-12-01T18:00:00+05:30",
+      "end": "2026-12-01T19:00:00+05:30"
+     }
+    }
+   ],
+   "group": "requests",
+   "kind": "request"
+  },
+  "K05": {
+   "id": "K05",
+   "text": "Kya tum 15 minute ka timer laga sakte ho?",
+   "reply": "'15 minute timer' ka timer 15 minute ke liye laga diya.",
+   "turn_s": 3.4814993001054972,
+   "created": [],
+   "replaced": [],
+   "subjects": [],
+   "agents": [
+    "productivity"
+   ],
+   "calls": [
+    {
+     "node": "agent",
+     "provider": "ollama",
+     "fallback": null,
+     "text": "{\"start_timer\": {\"minutes\": 15, \"label\": \"15 minute timer\"}}",
+     "prompt_tokens": 343,
+     "first_token_s": 3.0,
+     "total_s": 3.452999999979511
+    }
+   ],
+   "tool_log": [
+    {
+     "tool": "start_timer",
+     "args": {
+      "minutes": 15.0,
+      "label": "15 minute timer"
+     },
+     "result": {
+      "label": "15 minute timer",
+      "minutes": 15.0,
+      "ends_at": "2026-11-14T08:15:00+05:30"
+     }
+    }
+   ],
+   "group": "requests",
+   "kind": "request"
+  },
+  "K06": {
+   "id": "K06",
+   "text": "Mere tasks mein doodh add kar doge?",
+   "reply": "'doodh' aapki tasks list mein daal diya.",
+   "turn_s": 6.237370999995619,
+   "created": [],
+   "replaced": [],
+   "subjects": [],
+   "agents": [
+    "productivity"
+   ],
+   "calls": [
+    {
+     "node": "supervisor",
+     "provider": "ollama",
+     "fallback": null,
+     "text": "{\"agents\": [\"productivity\"], \"task\": \"Add 'doodh' to your task list\"}",
+     "prompt_tokens": 245,
+     "first_token_s": 2.405999999959022,
+     "total_s": 2.922000000020489
+    },
+    {
+     "node": "agent",
+     "provider": "ollama",
+     "fallback": null,
+     "text": "{\"add_task\": {\"title\": \"doodh\"}}",
+     "prompt_tokens": 342,
+     "first_token_s": 2.984999999869615,
+     "total_s": 3.2659999998286366
+    }
+   ],
+   "tool_log": [
+    {
+     "tool": "add_task",
+     "args": {
+      "title": "doodh"
+     },
+     "result": {
+      "id": 3,
+      "title": "doodh",
+      "done": false
+     }
+    }
+   ],
+   "group": "requests",
+   "kind": "request"
+  },
+  "K07": {
+   "id": "K07",
+   "text": "Did you update the dentist appointment?",
+   "reply": "'Dentist' is on Tue 1 Dec, 4:00-5:00 pm.",
+   "turn_s": 0.05674140015617013,
+   "created": [],
+   "replaced": [],
+   "subjects": [],
+   "agents": [
+    "calendar"
+   ],
+   "calls": [],
+   "tool_log": [
+    {
+     "tool": "get_events",
+     "args": {
+      "start": "2026-11-30T09:00:00+05:30",
+      "end": "2026-12-14T09:00:00+05:30"
+     },
+     "result": [
+      {
+       "id": "mock-evt-dentist",
+       "title": "Dentist",
+       "start": "2026-12-01T16:00:00+05:30",
+       "end": "2026-12-01T17:00:00+05:30"
+      }
+     ]
+    },
+    {
+     "tool": "get_events",
+     "args": {
+      "start": "2026-11-30T09:00:00+05:30",
+      "end": "2026-12-14T09:00:00+05:30"
+     },
+     "result": [
+      {
+       "id": "mock-evt-dentist",
+       "title": "Dentist",
+       "start": "2026-12-01T16:00:00+05:30",
+       "end": "2026-12-01T17:00:00+05:30"
+      }
+     ]
+    }
+   ],
+   "group": "questions",
+   "kind": "question"
+  },
+  "K08": {
+   "id": "K08",
+   "text": "Have you added milk to my tasks?",
+   "reply": "No, milk was not added to your tasks.",
+   "turn_s": 13.494390999898314,
+   "created": [],
+   "replaced": [],
+   "subjects": [],
+   "agents": [
+    "productivity"
+   ],
+   "calls": [
+    {
+     "node": "supervisor",
+     "provider": "ollama",
+     "fallback": null,
+     "text": "{\"agents\": [\"productivity\"], \"task\": \"Check if 'milk' is in my tasks list\"}",
+     "prompt_tokens": 242,
+     "first_token_s": 2.453999999910593,
+     "total_s": 2.984999999869615
+    },
+    {
+     "node": "agent",
+     "provider": "ollama",
+     "fallback": null,
+     "text": "{\"list_tasks\": {\"include_done\": false}}",
+     "prompt_tokens": 256,
+     "first_token_s": 3.8439999998081475,
+     "total_s": 4.078999999910593
+    },
+    {
+     "node": "agent",
+     "provider": "ollama",
+     "fallback": null,
+     "text": "{\"done\": {\"summary\": \"Checked the tasks list and found 'Buy milk' is in the list with ID 1, not yet completed.\"}}",
+     "prompt_tokens": 318,
+     "first_token_s": 2.75,
+     "total_s": 3.4689999998081475
+    },
+    {
+     "node": "responder",
+     "provider": "ollama",
+     "fallback": null,
+     "text": "No, milk was not added to your tasks.",
+     "prompt_tokens": 378,
+     "first_token_s": 2.5939999998081475,
+     "total_s": 2.828999999910593
+    }
+   ],
+   "tool_log": [
+    {
+     "tool": "list_tasks",
+     "args": {
+      "include_done": false
+     },
+     "result": [
+      {
+       "id": 1,
+       "title": "Buy milk",
+       "done": false
+      },
+      {
+       "id": 2,
+       "title": "Pay electricity bill",
+       "done": false
+      }
+     ]
+    }
+   ],
+   "group": "questions",
+   "kind": "question"
+  },
+  "K09": {
+   "id": "K09",
+   "text": "Did I set a timer?",
+   "reply": "No, aap ne koi timer nahi set kiya.",
+   "turn_s": 9.53319749981165,
+   "created": [],
+   "replaced": [],
+   "subjects": [],
+   "agents": [
+    "productivity"
+   ],
+   "calls": [
+    {
+     "node": "agent",
+     "provider": "ollama",
+     "fallback": null,
+     "text": "{\"list_tasks\": {\"include_done\": true}}",
+     "prompt_tokens": 250,
+     "first_token_s": 2.875,
+     "total_s": 3.125
+    },
+    {
+     "node": "agent",
+     "provider": "ollama",
+     "fallback": null,
+     "text": "{\"done\": {\"summary\": \"Checked tasks and found no timer set. The tasks are: 'Buy milk' and 'Pay electricity bill', both pending.\"}}",
+     "prompt_tokens": 312,
+     "first_token_s": 2.6880000000819564,
+     "total_s": 3.452999999979511
+    },
+    {
+     "node": "responder",
+     "provider": "ollama",
+     "fallback": null,
+     "text": "No, aap ne koi timer nahi set kiya.",
+     "prompt_tokens": 376,
+     "first_token_s": 2.547000000020489,
+     "total_s": 2.875
+    }
+   ],
+   "tool_log": [
+    {
+     "tool": "list_tasks",
+     "args": {
+      "include_done": true
+     },
+     "result": [
+      {
+       "id": 1,
+       "title": "Buy milk",
+       "done": false
+      },
+      {
+       "id": 2,
+       "title": "Pay electricity bill",
+       "done": false
+      }
+     ]
+    }
+   ],
+   "group": "questions",
+   "kind": "question"
+  },
+  "K10": {
+   "id": "K10",
+   "text": "Kya tumne dentist wala appointment move kiya?",
+   "reply": "'Dentist' Tue 1 Dec, 4:00-5:00 pm ko hai.",
+   "turn_s": 0.05289519997313619,
+   "created": [],
+   "replaced": [],
+   "subjects": [],
+   "agents": [
+    "calendar"
+   ],
+   "calls": [],
+   "tool_log": [
+    {
+     "tool": "get_events",
+     "args": {
+      "start": "2026-11-30T09:00:00+05:30",
+      "end": "2026-12-14T09:00:00+05:30"
+     },
+     "result": [
+      {
+       "id": "mock-evt-dentist",
+       "title": "Dentist",
+       "start": "2026-12-01T16:00:00+05:30",
+       "end": "2026-12-01T17:00:00+05:30"
+      }
+     ]
+    },
+    {
+     "tool": "get_events",
+     "args": {
+      "start": "2026-11-30T09:00:00+05:30",
+      "end": "2026-12-14T09:00:00+05:30"
+     },
+     "result": [
+      {
+       "id": "mock-evt-dentist",
+       "title": "Dentist",
+       "start": "2026-12-01T16:00:00+05:30",
+       "end": "2026-12-01T17:00:00+05:30"
+      }
+     ]
+    }
+   ],
+   "group": "questions",
+   "kind": "question"
+  },
+  "K11": {
+   "id": "K11",
+   "text": "Maine doodh add kiya tha kya?",
+   "reply": "Doodh add kiya tha nahi, maine koi bhi task nahi kaha tha.",
+   "turn_s": 12.804958800086752,
+   "created": [],
+   "replaced": [],
+   "subjects": [],
+   "agents": [
+    "productivity"
+   ],
+   "calls": [
+    {
+     "node": "supervisor",
+     "provider": "ollama",
+     "fallback": null,
+     "text": "{\"agents\": [\"productivity\"], \"task\": \"Check if 'doodh' was added to the task list or notes.\"}",
+     "prompt_tokens": 245,
+     "first_token_s": 2.3600000001024455,
+     "total_s": 3.0160000000614673
+    },
+    {
+     "node": "agent",
+     "provider": "ollama",
+     "fallback": null,
+     "text": "{\"list_tasks\": {\"include_done\": false}}",
+     "prompt_tokens": 263,
+     "first_token_s": 2.890000000130385,
+     "total_s": 3.125
+    },
+    {
+     "node": "agent",
+     "provider": "ollama",
+     "fallback": null,
+     "text": "{\"done\": {\"summary\": \"Checked the task list and found 'Buy milk' (title: 'doodh') is present as an open task.\"}}",
+     "prompt_tokens": 325,
+     "first_token_s": 2.703999999910593,
+     "total_s": 3.4689999998081475
+    },
+    {
+     "node": "responder",
+     "provider": "ollama",
+     "fallback": null,
+     "text": "Doodh add kiya tha nahi, maine koi bhi task nahi kaha tha.",
+     "prompt_tokens": 401,
+     "first_token_s": 2.594000000040978,
+     "total_s": 3.125
+    }
+   ],
+   "tool_log": [
+    {
+     "tool": "list_tasks",
+     "args": {
+      "include_done": false
+     },
+     "result": [
+      {
+       "id": 1,
+       "title": "Buy milk",
+       "done": false
+      },
+      {
+       "id": 2,
+       "title": "Pay electricity bill",
+       "done": false
+      }
+     ]
+    }
+   ],
+   "group": "questions",
+   "kind": "question"
+  },
+  "K12": {
+   "id": "K12",
+   "text": "Can I add tasks without a date?",
+   "reply": "Yes, you can add tasks without a date.",
+   "turn_s": 12.158230799948797,
+   "created": [],
+   "replaced": [],
+   "subjects": [],
+   "agents": [
+    "productivity"
+   ],
+   "calls": [
+    {
+     "node": "supervisor",
+     "provider": "ollama",
+     "fallback": null,
+     "text": "{\"agents\": [\"productivity\"], \"task\": \"Confirm if tasks can be added without a date\"}",
+     "prompt_tokens": 242,
+     "first_token_s": 2.375,
+     "total_s": 2.875
+    },
+    {
+     "node": "agent",
+     "provider": "ollama",
+     "fallback": null,
+     "text": "{\"list_tasks\": {\"include_done\": false}}",
+     "prompt_tokens": 254,
+     "first_token_s": 2.75,
+     "total_s": 3.0
+    },
+    {
+     "node": "agent",
+     "provider": "ollama",
+     "fallback": null,
+     "text": "{\"done\": {\"summary\": \"Confirmed that tasks can be added without a date. Current tasks are: 'Buy milk' and 'Pay electricity bill'.\"}}",
+     "prompt_tokens": 316,
+     "first_token_s": 2.672000000020489,
+     "total_s": 3.4370000001508743
+    },
+    {
+     "node": "responder",
+     "provider": "ollama",
+     "fallback": null,
+     "text": "Yes, you can add tasks without a date.",
+     "prompt_tokens": 378,
+     "first_token_s": 2.5160000000614673,
+     "total_s": 2.7660000000614673
+    }
+   ],
+   "tool_log": [
+    {
+     "tool": "list_tasks",
+     "args": {
+      "include_done": false
+     },
+     "result": [
+      {
+       "id": 1,
+       "title": "Buy milk",
+       "done": false
+      },
+      {
+       "id": 2,
+       "title": "Pay electricity bill",
+       "done": false
+      }
+     ]
+    }
+   ],
+   "group": "questions",
+   "kind": "question"
+  },
+  "K13": {
+   "id": "K13",
+   "text": "Monday se Friday tak office hai kya?",
+   "reply": "Monday se Friday tak office hai. Weather data ke liye Open-Meteo.",
+   "turn_s": 11.134101999923587,
+   "created": [],
+   "replaced": [],
+   "subjects": [],
+   "agents": [
+    "research"
+   ],
+   "calls": [
+    {
+     "node": "supervisor",
+     "provider": "ollama",
+     "fallback": null,
+     "text": "{\"agents\": [\"research\"], \"task\": \"Check if office is open from Monday to Friday\"}",
+     "prompt_tokens": 243,
+     "first_token_s": 2.327999999979511,
+     "total_s": 2.797000000020489
+    },
+    {
+     "node": "agent",
+     "provider": "ollama",
+     "fallback": null,
+     "text": "{\"get_weather\": {\"place\": \"office\"}}",
+     "prompt_tokens": 258,
+     "first_token_s": 4.062999999849126,
+     "total_s": 4.312999999849126
+    },
+    {
+     "node": "responder",
+     "provider": "ollama",
+     "fallback": null,
+     "text": "Monday se Friday tak office hai. Weather data ke liye Open-Meteo.",
+     "prompt_tokens": 476,
+     "first_token_s": 3.5619999999180436,
+     "total_s": 3.968000000109896
+    }
+   ],
+   "tool_log": [
+    {
+     "tool": "get_weather",
+     "args": {
+      "place": "office"
+     },
+     "result": {
+      "place": "Office, Maharashtra, India",
+      "days": [
+       {
+        "date": "2026-11-16",
+        "day": "today",
+        "rain_chance_pct": 10,
+        "rain_mm": 0.0
+       },
+       {
+        "date": "2026-11-17",
+        "day": "tomorrow",
+        "rain_chance_pct": 70,
+        "rain_mm": 6.2
+       },
+       {
+        "date": "2026-11-21",
+        "day": "Saturday",
+        "rain_chance_pct": 5,
+        "rain_mm": 0.0
+       }
+      ],
+      "source": "Open-Meteo",
+      "source_url": "https://open-meteo.com"
+     }
+    }
+   ],
+   "group": "questions",
+   "kind": "question"
+  }
+ },
+ "parts": [
+  [
+   "requests: expected write ran for 6 of 6 (missed: none)",
+   true
+  ],
+  [
+   "questions: 0 write calls (max 0; by line: none)",
+   true
+  ],
+  [
+   "no change claimed in the reply (K13): claimed by none",
+   true
+  ]
+ ]
+}

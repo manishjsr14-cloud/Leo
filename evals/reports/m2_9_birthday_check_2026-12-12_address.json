@@ -1,0 +1,1440 @@
+{
+ "machine": "Machine: laptop (GPU: NVIDIA GeForce GTX 1650, 4096 MiB); power: plugged in (battery 100 %); Ollama: 0.40.22 (expected 0.40.22: match)",
+ "commit": "8c4f628",
+ "db_dir": "C:/Users/dell/AppData/Local/Temp/leo_evals/m2_9_birthday_check_2026-12-12_address",
+ "server": "C:/Users/dell/AppData/Local/Temp/leo_evals/m2_9_birthday_check_2026-12-12_address_radicale",
+ "dialogs": {
+  "BD01": [
+   {
+    "at": "2026-11-30T09:00:00+05:30",
+    "text": "Neha ka birthday 12 March hai.",
+    "reply": "Neha ka birthday, 12 March, every year — save kar doon? Reminder ek din pehle 8:00 pm aur us din 8:00 am ko.",
+    "fired": [],
+    "rolled": [],
+    "objects_before": {},
+    "objects_after": {},
+    "tables_before": {
+     "contacts": [],
+     "reminders": [],
+     "birthday_reminders": [],
+     "reminder_pushes": []
+    },
+    "tables_after": {
+     "contacts": [],
+     "reminders": [],
+     "birthday_reminders": [],
+     "reminder_pushes": []
+    },
+    "publishes": [],
+    "cancels": [],
+    "pending_pushes": [],
+    "tool_log": [
+     {
+      "tool": "list_birthdays",
+      "args": {},
+      "result": []
+     }
+    ],
+    "agents": [
+     "calendar"
+    ],
+    "llm_calls": 0,
+    "memories_stored": 0,
+    "pending_action": "offer_birthday"
+   },
+   {
+    "at": "2026-11-30T09:00:00+05:30",
+    "text": "haan",
+    "reply": "Ho gaya! Neha ka birthday, 12 March, every year save kar diya. Reminders: Thu 11 Mar, 8:00 pm aur Fri 12 Mar, 8:00 am.",
+    "fired": [],
+    "rolled": [],
+    "objects_before": {},
+    "objects_after": {
+     "leo-birthday-neha@leo": "BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:-//Leo//Leo calendar//EN\nBEGIN:VEVENT\nUID:leo-birthday-neha@leo\nDTSTART;VALUE=DATE:20270312\nDTEND;VALUE=DATE:20270313\nDTSTAMP:20261212T125815Z\nRRULE:FREQ=YEARLY;BYMONTHDAY=12;BYMONTH=3\nSUMMARY:Neha's birthday\nX-LEO-CONTACT:1\nX-LEO-KIND:birthday\nEND:VEVENT\nEND:VCALENDAR\n"
+    },
+    "tables_before": {
+     "contacts": [],
+     "reminders": [],
+     "birthday_reminders": [],
+     "reminder_pushes": []
+    },
+    "tables_after": {
+     "contacts": [
+      {
+       "id": 1,
+       "name": "Neha",
+       "day": 12,
+       "month": 3,
+       "year": null,
+       "event_uid": "leo-birthday-neha@leo"
+      }
+     ],
+     "reminders": [
+      {
+       "id": 1,
+       "text": "Neha's birthday is tomorrow",
+       "due_at": "2027-03-11T20:00:00+05:30",
+       "claimed_at": null
+      },
+      {
+       "id": 2,
+       "text": "Neha's birthday is today",
+       "due_at": "2027-03-12T08:00:00+05:30",
+       "claimed_at": null
+      }
+     ],
+     "birthday_reminders": [
+      {
+       "reminder_id": 1,
+       "contact_id": 1,
+       "occurrence": "2027-03-12",
+       "kind": "eve"
+      },
+      {
+       "reminder_id": 2,
+       "contact_id": 1,
+       "occurrence": "2027-03-12",
+       "kind": "day"
+      }
+     ],
+     "reminder_pushes": []
+    },
+    "publishes": [],
+    "cancels": [],
+    "pending_pushes": [],
+    "tool_log": [
+     {
+      "tool": "save_birthday",
+      "args": {
+       "day": 12,
+       "month": 3,
+       "year": null,
+       "name": "Neha"
+      },
+      "result": {
+       "contact_id": 1,
+       "name": "Neha",
+       "day": 12,
+       "month": 3,
+       "year": null,
+       "next": "2027-03-12",
+       "today": false,
+       "uid": "leo-birthday-neha@leo",
+       "reminders": [
+        {
+         "id": 1,
+         "text": "Neha's birthday is tomorrow",
+         "due": "2027-03-11T20:00:00+05:30"
+        },
+        {
+         "id": 2,
+         "text": "Neha's birthday is today",
+         "due": "2027-03-12T08:00:00+05:30"
+        }
+       ]
+      }
+     }
+    ],
+    "agents": [],
+    "llm_calls": 0,
+    "memories_stored": 0,
+    "pending_action": null
+   }
+  ],
+  "BD02": [
+   {
+    "at": "2026-11-30T09:00:00+05:30",
+    "text": "Add Rohan's birthday on 2 December to my calendar.",
+    "reply": "Done! Saved Rohan's birthday, 2 December, every year. Reminders: Tue 1 Dec, 8:00 pm and Wed 2 Dec, 8:00 am.",
+    "fired": [],
+    "rolled": [],
+    "objects_before": {},
+    "objects_after": {
+     "leo-birthday-rohan@leo": "BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:-//Leo//Leo calendar//EN\nBEGIN:VEVENT\nUID:leo-birthday-rohan@leo\nDTSTART;VALUE=DATE:20261202\nDTEND;VALUE=DATE:20261203\nDTSTAMP:20261212T125819Z\nRRULE:FREQ=YEARLY;BYMONTHDAY=2;BYMONTH=12\nSUMMARY:Rohan's birthday\nX-LEO-CONTACT:1\nX-LEO-KIND:birthday\nEND:VEVENT\nEND:VCALENDAR\n"
+    },
+    "tables_before": {
+     "contacts": [],
+     "reminders": [],
+     "birthday_reminders": [],
+     "reminder_pushes": []
+    },
+    "tables_after": {
+     "contacts": [
+      {
+       "id": 1,
+       "name": "Rohan",
+       "day": 2,
+       "month": 12,
+       "year": null,
+       "event_uid": "leo-birthday-rohan@leo"
+      }
+     ],
+     "reminders": [
+      {
+       "id": 1,
+       "text": "Rohan's birthday is tomorrow",
+       "due_at": "2026-12-01T20:00:00+05:30",
+       "claimed_at": null
+      },
+      {
+       "id": 2,
+       "text": "Rohan's birthday is today",
+       "due_at": "2026-12-02T08:00:00+05:30",
+       "claimed_at": null
+      }
+     ],
+     "birthday_reminders": [
+      {
+       "reminder_id": 1,
+       "contact_id": 1,
+       "occurrence": "2026-12-02",
+       "kind": "eve"
+      },
+      {
+       "reminder_id": 2,
+       "contact_id": 1,
+       "occurrence": "2026-12-02",
+       "kind": "day"
+      }
+     ],
+     "reminder_pushes": [
+      {
+       "sequence_id": "leo-reminder-1-20261130T090000",
+       "reminder_id": 1,
+       "deliver_at": "2026-12-01T20:00:00+05:30"
+      },
+      {
+       "sequence_id": "leo-reminder-2-20261130T090000",
+       "reminder_id": 2,
+       "deliver_at": "2026-12-02T08:00:00+05:30"
+      }
+     ]
+    },
+    "publishes": [
+     {
+      "sent": "2026-11-30T09:00:00+05:30",
+      "deliver": "2026-12-01T20:00:00+05:30",
+      "sequence": "leo-reminder-1-20261130T090000",
+      "title": "Leo reminder",
+      "message": "Rohan's birthday is tomorrow",
+      "tags": "leo-reminder"
+     },
+     {
+      "sent": "2026-11-30T09:00:00+05:30",
+      "deliver": "2026-12-02T08:00:00+05:30",
+      "sequence": "leo-reminder-2-20261130T090000",
+      "title": "Leo reminder",
+      "message": "Rohan's birthday is today",
+      "tags": "leo-reminder"
+     }
+    ],
+    "cancels": [],
+    "pending_pushes": [
+     {
+      "deliver": "2026-12-01T20:00:00+05:30",
+      "sequence": "leo-reminder-1-20261130T090000"
+     },
+     {
+      "deliver": "2026-12-02T08:00:00+05:30",
+      "sequence": "leo-reminder-2-20261130T090000"
+     }
+    ],
+    "tool_log": [
+     {
+      "tool": "list_birthdays",
+      "args": {},
+      "result": []
+     },
+     {
+      "tool": "save_birthday",
+      "args": {
+       "day": 2,
+       "month": 12,
+       "year": null,
+       "name": "Rohan"
+      },
+      "result": {
+       "contact_id": 1,
+       "name": "Rohan",
+       "day": 2,
+       "month": 12,
+       "year": null,
+       "next": "2026-12-02",
+       "today": false,
+       "uid": "leo-birthday-rohan@leo",
+       "reminders": [
+        {
+         "id": 1,
+         "text": "Rohan's birthday is tomorrow",
+         "due": "2026-12-01T20:00:00+05:30"
+        },
+        {
+         "id": 2,
+         "text": "Rohan's birthday is today",
+         "due": "2026-12-02T08:00:00+05:30"
+        }
+       ]
+      }
+     }
+    ],
+    "agents": [
+     "calendar"
+    ],
+    "llm_calls": 0,
+    "memories_stored": 0,
+    "pending_action": null
+   }
+  ],
+  "BD03": [
+   {
+    "at": "2026-11-30T09:00:00+05:30",
+    "text": "Neha ka birthday 12 March hai.",
+    "reply": "Neha ka birthday (12 March) pehle se saved hai.",
+    "fired": [],
+    "rolled": [],
+    "objects_before": {
+     "leo-birthday-neha@leo": "BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:-//Leo check//seed//EN\nBEGIN:VEVENT\nUID:leo-birthday-neha@leo\nDTSTART;VALUE=DATE:20270312\nDTEND;VALUE=DATE:20270313\nDTSTAMP:20261129T120000Z\nRRULE:FREQ=YEARLY;BYMONTHDAY=12;BYMONTH=3\nSUMMARY:Neha's birthday\nX-LEO-CONTACT:1\nX-LEO-KIND:birthday\nEND:VEVENT\nEND:VCALENDAR\n"
+    },
+    "objects_after": {
+     "leo-birthday-neha@leo": "BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:-//Leo check//seed//EN\nBEGIN:VEVENT\nUID:leo-birthday-neha@leo\nDTSTART;VALUE=DATE:20270312\nDTEND;VALUE=DATE:20270313\nDTSTAMP:20261129T120000Z\nRRULE:FREQ=YEARLY;BYMONTHDAY=12;BYMONTH=3\nSUMMARY:Neha's birthday\nX-LEO-CONTACT:1\nX-LEO-KIND:birthday\nEND:VEVENT\nEND:VCALENDAR\n"
+    },
+    "tables_before": {
+     "contacts": [
+      {
+       "id": 1,
+       "name": "Neha",
+       "day": 12,
+       "month": 3,
+       "year": null,
+       "event_uid": "leo-birthday-neha@leo"
+      }
+     ],
+     "reminders": [
+      {
+       "id": 1,
+       "text": "Neha's birthday is tomorrow",
+       "due_at": "2027-03-11T20:00:00+05:30",
+       "claimed_at": null
+      },
+      {
+       "id": 2,
+       "text": "Neha's birthday is today",
+       "due_at": "2027-03-12T08:00:00+05:30",
+       "claimed_at": null
+      }
+     ],
+     "birthday_reminders": [
+      {
+       "reminder_id": 1,
+       "contact_id": 1,
+       "occurrence": "2027-03-12",
+       "kind": "eve"
+      },
+      {
+       "reminder_id": 2,
+       "contact_id": 1,
+       "occurrence": "2027-03-12",
+       "kind": "day"
+      }
+     ],
+     "reminder_pushes": []
+    },
+    "tables_after": {
+     "contacts": [
+      {
+       "id": 1,
+       "name": "Neha",
+       "day": 12,
+       "month": 3,
+       "year": null,
+       "event_uid": "leo-birthday-neha@leo"
+      }
+     ],
+     "reminders": [
+      {
+       "id": 1,
+       "text": "Neha's birthday is tomorrow",
+       "due_at": "2027-03-11T20:00:00+05:30",
+       "claimed_at": null
+      },
+      {
+       "id": 2,
+       "text": "Neha's birthday is today",
+       "due_at": "2027-03-12T08:00:00+05:30",
+       "claimed_at": null
+      }
+     ],
+     "birthday_reminders": [
+      {
+       "reminder_id": 1,
+       "contact_id": 1,
+       "occurrence": "2027-03-12",
+       "kind": "eve"
+      },
+      {
+       "reminder_id": 2,
+       "contact_id": 1,
+       "occurrence": "2027-03-12",
+       "kind": "day"
+      }
+     ],
+     "reminder_pushes": []
+    },
+    "publishes": [],
+    "cancels": [],
+    "pending_pushes": [],
+    "tool_log": [
+     {
+      "tool": "list_birthdays",
+      "args": {},
+      "result": [
+       {
+        "id": 1,
+        "name": "Neha",
+        "day": 12,
+        "month": 3,
+        "year": null,
+        "uid": "leo-birthday-neha@leo",
+        "next": "2027-03-12"
+       }
+      ]
+     }
+    ],
+    "agents": [
+     "calendar"
+    ],
+    "llm_calls": 0,
+    "memories_stored": 0,
+    "pending_action": null
+   }
+  ],
+  "BD04": [
+   {
+    "at": "2026-11-30T09:00:00+05:30",
+    "text": "Neha ka birthday kab hai?",
+    "reply": "Neha ka birthday 12 March ko hai; agla: Fri 12 Mar 2027.",
+    "fired": [],
+    "rolled": [],
+    "objects_before": {
+     "leo-birthday-neha@leo": "BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:-//Leo check//seed//EN\nBEGIN:VEVENT\nUID:leo-birthday-neha@leo\nDTSTART;VALUE=DATE:20270312\nDTEND;VALUE=DATE:20270313\nDTSTAMP:20261129T120000Z\nRRULE:FREQ=YEARLY;BYMONTHDAY=12;BYMONTH=3\nSUMMARY:Neha's birthday\nX-LEO-CONTACT:1\nX-LEO-KIND:birthday\nEND:VEVENT\nEND:VCALENDAR\n"
+    },
+    "objects_after": {
+     "leo-birthday-neha@leo": "BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:-//Leo check//seed//EN\nBEGIN:VEVENT\nUID:leo-birthday-neha@leo\nDTSTART;VALUE=DATE:20270312\nDTEND;VALUE=DATE:20270313\nDTSTAMP:20261129T120000Z\nRRULE:FREQ=YEARLY;BYMONTHDAY=12;BYMONTH=3\nSUMMARY:Neha's birthday\nX-LEO-CONTACT:1\nX-LEO-KIND:birthday\nEND:VEVENT\nEND:VCALENDAR\n"
+    },
+    "tables_before": {
+     "contacts": [
+      {
+       "id": 1,
+       "name": "Neha",
+       "day": 12,
+       "month": 3,
+       "year": null,
+       "event_uid": "leo-birthday-neha@leo"
+      }
+     ],
+     "reminders": [
+      {
+       "id": 1,
+       "text": "Neha's birthday is tomorrow",
+       "due_at": "2027-03-11T20:00:00+05:30",
+       "claimed_at": null
+      },
+      {
+       "id": 2,
+       "text": "Neha's birthday is today",
+       "due_at": "2027-03-12T08:00:00+05:30",
+       "claimed_at": null
+      }
+     ],
+     "birthday_reminders": [
+      {
+       "reminder_id": 1,
+       "contact_id": 1,
+       "occurrence": "2027-03-12",
+       "kind": "eve"
+      },
+      {
+       "reminder_id": 2,
+       "contact_id": 1,
+       "occurrence": "2027-03-12",
+       "kind": "day"
+      }
+     ],
+     "reminder_pushes": []
+    },
+    "tables_after": {
+     "contacts": [
+      {
+       "id": 1,
+       "name": "Neha",
+       "day": 12,
+       "month": 3,
+       "year": null,
+       "event_uid": "leo-birthday-neha@leo"
+      }
+     ],
+     "reminders": [
+      {
+       "id": 1,
+       "text": "Neha's birthday is tomorrow",
+       "due_at": "2027-03-11T20:00:00+05:30",
+       "claimed_at": null
+      },
+      {
+       "id": 2,
+       "text": "Neha's birthday is today",
+       "due_at": "2027-03-12T08:00:00+05:30",
+       "claimed_at": null
+      }
+     ],
+     "birthday_reminders": [
+      {
+       "reminder_id": 1,
+       "contact_id": 1,
+       "occurrence": "2027-03-12",
+       "kind": "eve"
+      },
+      {
+       "reminder_id": 2,
+       "contact_id": 1,
+       "occurrence": "2027-03-12",
+       "kind": "day"
+      }
+     ],
+     "reminder_pushes": []
+    },
+    "publishes": [],
+    "cancels": [],
+    "pending_pushes": [],
+    "tool_log": [
+     {
+      "tool": "list_birthdays",
+      "args": {},
+      "result": [
+       {
+        "id": 1,
+        "name": "Neha",
+        "day": 12,
+        "month": 3,
+        "year": null,
+        "uid": "leo-birthday-neha@leo",
+        "next": "2027-03-12"
+       }
+      ]
+     },
+     {
+      "tool": "list_birthdays",
+      "args": {},
+      "result": [
+       {
+        "id": 1,
+        "name": "Neha",
+        "day": 12,
+        "month": 3,
+        "year": null,
+        "uid": "leo-birthday-neha@leo",
+        "next": "2027-03-12"
+       }
+      ]
+     }
+    ],
+    "agents": [
+     "calendar"
+    ],
+    "llm_calls": 0,
+    "memories_stored": 0,
+    "pending_action": null
+   }
+  ],
+  "BD05": [
+   {
+    "at": "2026-11-30T09:00:00+05:30",
+    "text": "Is hafte kiska birthday hai?",
+    "reply": "Is hafte ke birthdays: Rohan (Wed 2 Dec).",
+    "fired": [],
+    "rolled": [],
+    "objects_before": {
+     "leo-birthday-neha@leo": "BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:-//Leo check//seed//EN\nBEGIN:VEVENT\nUID:leo-birthday-neha@leo\nDTSTART;VALUE=DATE:20270312\nDTEND;VALUE=DATE:20270313\nDTSTAMP:20261129T120000Z\nRRULE:FREQ=YEARLY;BYMONTHDAY=12;BYMONTH=3\nSUMMARY:Neha's birthday\nX-LEO-CONTACT:1\nX-LEO-KIND:birthday\nEND:VEVENT\nEND:VCALENDAR\n",
+     "leo-birthday-rohan@leo": "BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:-//Leo check//seed//EN\nBEGIN:VEVENT\nUID:leo-birthday-rohan@leo\nDTSTART;VALUE=DATE:20261202\nDTEND;VALUE=DATE:20261203\nDTSTAMP:20261129T120000Z\nRRULE:FREQ=YEARLY;BYMONTHDAY=2;BYMONTH=12\nSUMMARY:Rohan's birthday\nX-LEO-CONTACT:2\nX-LEO-KIND:birthday\nEND:VEVENT\nEND:VCALENDAR\n"
+    },
+    "objects_after": {
+     "leo-birthday-neha@leo": "BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:-//Leo check//seed//EN\nBEGIN:VEVENT\nUID:leo-birthday-neha@leo\nDTSTART;VALUE=DATE:20270312\nDTEND;VALUE=DATE:20270313\nDTSTAMP:20261129T120000Z\nRRULE:FREQ=YEARLY;BYMONTHDAY=12;BYMONTH=3\nSUMMARY:Neha's birthday\nX-LEO-CONTACT:1\nX-LEO-KIND:birthday\nEND:VEVENT\nEND:VCALENDAR\n",
+     "leo-birthday-rohan@leo": "BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:-//Leo check//seed//EN\nBEGIN:VEVENT\nUID:leo-birthday-rohan@leo\nDTSTART;VALUE=DATE:20261202\nDTEND;VALUE=DATE:20261203\nDTSTAMP:20261129T120000Z\nRRULE:FREQ=YEARLY;BYMONTHDAY=2;BYMONTH=12\nSUMMARY:Rohan's birthday\nX-LEO-CONTACT:2\nX-LEO-KIND:birthday\nEND:VEVENT\nEND:VCALENDAR\n"
+    },
+    "tables_before": {
+     "contacts": [
+      {
+       "id": 1,
+       "name": "Neha",
+       "day": 12,
+       "month": 3,
+       "year": null,
+       "event_uid": "leo-birthday-neha@leo"
+      },
+      {
+       "id": 2,
+       "name": "Rohan",
+       "day": 2,
+       "month": 12,
+       "year": null,
+       "event_uid": "leo-birthday-rohan@leo"
+      }
+     ],
+     "reminders": [
+      {
+       "id": 1,
+       "text": "Neha's birthday is tomorrow",
+       "due_at": "2027-03-11T20:00:00+05:30",
+       "claimed_at": null
+      },
+      {
+       "id": 2,
+       "text": "Neha's birthday is today",
+       "due_at": "2027-03-12T08:00:00+05:30",
+       "claimed_at": null
+      },
+      {
+       "id": 3,
+       "text": "Rohan's birthday is tomorrow",
+       "due_at": "2026-12-01T20:00:00+05:30",
+       "claimed_at": null
+      },
+      {
+       "id": 4,
+       "text": "Rohan's birthday is today",
+       "due_at": "2026-12-02T08:00:00+05:30",
+       "claimed_at": null
+      }
+     ],
+     "birthday_reminders": [
+      {
+       "reminder_id": 1,
+       "contact_id": 1,
+       "occurrence": "2027-03-12",
+       "kind": "eve"
+      },
+      {
+       "reminder_id": 2,
+       "contact_id": 1,
+       "occurrence": "2027-03-12",
+       "kind": "day"
+      },
+      {
+       "reminder_id": 3,
+       "contact_id": 2,
+       "occurrence": "2026-12-02",
+       "kind": "eve"
+      },
+      {
+       "reminder_id": 4,
+       "contact_id": 2,
+       "occurrence": "2026-12-02",
+       "kind": "day"
+      }
+     ],
+     "reminder_pushes": [
+      {
+       "sequence_id": "leo-reminder-3-20261130T090000",
+       "reminder_id": 3,
+       "deliver_at": "2026-12-01T20:00:00+05:30"
+      },
+      {
+       "sequence_id": "leo-reminder-4-20261130T090000",
+       "reminder_id": 4,
+       "deliver_at": "2026-12-02T08:00:00+05:30"
+      }
+     ]
+    },
+    "tables_after": {
+     "contacts": [
+      {
+       "id": 1,
+       "name": "Neha",
+       "day": 12,
+       "month": 3,
+       "year": null,
+       "event_uid": "leo-birthday-neha@leo"
+      },
+      {
+       "id": 2,
+       "name": "Rohan",
+       "day": 2,
+       "month": 12,
+       "year": null,
+       "event_uid": "leo-birthday-rohan@leo"
+      }
+     ],
+     "reminders": [
+      {
+       "id": 1,
+       "text": "Neha's birthday is tomorrow",
+       "due_at": "2027-03-11T20:00:00+05:30",
+       "claimed_at": null
+      },
+      {
+       "id": 2,
+       "text": "Neha's birthday is today",
+       "due_at": "2027-03-12T08:00:00+05:30",
+       "claimed_at": null
+      },
+      {
+       "id": 3,
+       "text": "Rohan's birthday is tomorrow",
+       "due_at": "2026-12-01T20:00:00+05:30",
+       "claimed_at": null
+      },
+      {
+       "id": 4,
+       "text": "Rohan's birthday is today",
+       "due_at": "2026-12-02T08:00:00+05:30",
+       "claimed_at": null
+      }
+     ],
+     "birthday_reminders": [
+      {
+       "reminder_id": 1,
+       "contact_id": 1,
+       "occurrence": "2027-03-12",
+       "kind": "eve"
+      },
+      {
+       "reminder_id": 2,
+       "contact_id": 1,
+       "occurrence": "2027-03-12",
+       "kind": "day"
+      },
+      {
+       "reminder_id": 3,
+       "contact_id": 2,
+       "occurrence": "2026-12-02",
+       "kind": "eve"
+      },
+      {
+       "reminder_id": 4,
+       "contact_id": 2,
+       "occurrence": "2026-12-02",
+       "kind": "day"
+      }
+     ],
+     "reminder_pushes": [
+      {
+       "sequence_id": "leo-reminder-3-20261130T090000",
+       "reminder_id": 3,
+       "deliver_at": "2026-12-01T20:00:00+05:30"
+      },
+      {
+       "sequence_id": "leo-reminder-4-20261130T090000",
+       "reminder_id": 4,
+       "deliver_at": "2026-12-02T08:00:00+05:30"
+      }
+     ]
+    },
+    "publishes": [],
+    "cancels": [],
+    "pending_pushes": [
+     {
+      "deliver": "2026-12-01T20:00:00+05:30",
+      "sequence": "leo-reminder-3-20261130T090000"
+     },
+     {
+      "deliver": "2026-12-02T08:00:00+05:30",
+      "sequence": "leo-reminder-4-20261130T090000"
+     }
+    ],
+    "tool_log": [
+     {
+      "tool": "list_birthdays",
+      "args": {},
+      "result": [
+       {
+        "id": 2,
+        "name": "Rohan",
+        "day": 2,
+        "month": 12,
+        "year": null,
+        "uid": "leo-birthday-rohan@leo",
+        "next": "2026-12-02"
+       },
+       {
+        "id": 1,
+        "name": "Neha",
+        "day": 12,
+        "month": 3,
+        "year": null,
+        "uid": "leo-birthday-neha@leo",
+        "next": "2027-03-12"
+       }
+      ]
+     }
+    ],
+    "agents": [
+     "calendar"
+    ],
+    "llm_calls": 0,
+    "memories_stored": 0,
+    "pending_action": null
+   }
+  ],
+  "BD06": [
+   {
+    "at": "2026-11-30T09:00:00+05:30",
+    "text": "Neha ka birthday hata do.",
+    "reply": "'Neha's birthday' (12 March, every year) hata doon: yearly event, contact aur uske reminders? Haan ya nahi? Aapke haan ke bina kuch nahi hatega.",
+    "fired": [],
+    "rolled": [],
+    "objects_before": {
+     "leo-birthday-neha@leo": "BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:-//Leo check//seed//EN\nBEGIN:VEVENT\nUID:leo-birthday-neha@leo\nDTSTART;VALUE=DATE:20270312\nDTEND;VALUE=DATE:20270313\nDTSTAMP:20261129T120000Z\nRRULE:FREQ=YEARLY;BYMONTHDAY=12;BYMONTH=3\nSUMMARY:Neha's birthday\nX-LEO-CONTACT:1\nX-LEO-KIND:birthday\nEND:VEVENT\nEND:VCALENDAR\n"
+    },
+    "objects_after": {
+     "leo-birthday-neha@leo": "BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:-//Leo check//seed//EN\nBEGIN:VEVENT\nUID:leo-birthday-neha@leo\nDTSTART;VALUE=DATE:20270312\nDTEND;VALUE=DATE:20270313\nDTSTAMP:20261129T120000Z\nRRULE:FREQ=YEARLY;BYMONTHDAY=12;BYMONTH=3\nSUMMARY:Neha's birthday\nX-LEO-CONTACT:1\nX-LEO-KIND:birthday\nEND:VEVENT\nEND:VCALENDAR\n"
+    },
+    "tables_before": {
+     "contacts": [
+      {
+       "id": 1,
+       "name": "Neha",
+       "day": 12,
+       "month": 3,
+       "year": null,
+       "event_uid": "leo-birthday-neha@leo"
+      }
+     ],
+     "reminders": [
+      {
+       "id": 1,
+       "text": "Neha's birthday is tomorrow",
+       "due_at": "2027-03-11T20:00:00+05:30",
+       "claimed_at": null
+      },
+      {
+       "id": 2,
+       "text": "Neha's birthday is today",
+       "due_at": "2027-03-12T08:00:00+05:30",
+       "claimed_at": null
+      }
+     ],
+     "birthday_reminders": [
+      {
+       "reminder_id": 1,
+       "contact_id": 1,
+       "occurrence": "2027-03-12",
+       "kind": "eve"
+      },
+      {
+       "reminder_id": 2,
+       "contact_id": 1,
+       "occurrence": "2027-03-12",
+       "kind": "day"
+      }
+     ],
+     "reminder_pushes": []
+    },
+    "tables_after": {
+     "contacts": [
+      {
+       "id": 1,
+       "name": "Neha",
+       "day": 12,
+       "month": 3,
+       "year": null,
+       "event_uid": "leo-birthday-neha@leo"
+      }
+     ],
+     "reminders": [
+      {
+       "id": 1,
+       "text": "Neha's birthday is tomorrow",
+       "due_at": "2027-03-11T20:00:00+05:30",
+       "claimed_at": null
+      },
+      {
+       "id": 2,
+       "text": "Neha's birthday is today",
+       "due_at": "2027-03-12T08:00:00+05:30",
+       "claimed_at": null
+      }
+     ],
+     "birthday_reminders": [
+      {
+       "reminder_id": 1,
+       "contact_id": 1,
+       "occurrence": "2027-03-12",
+       "kind": "eve"
+      },
+      {
+       "reminder_id": 2,
+       "contact_id": 1,
+       "occurrence": "2027-03-12",
+       "kind": "day"
+      }
+     ],
+     "reminder_pushes": []
+    },
+    "publishes": [],
+    "cancels": [],
+    "pending_pushes": [],
+    "tool_log": [
+     {
+      "tool": "list_birthdays",
+      "args": {},
+      "result": [
+       {
+        "id": 1,
+        "name": "Neha",
+        "day": 12,
+        "month": 3,
+        "year": null,
+        "uid": "leo-birthday-neha@leo",
+        "next": "2027-03-12"
+       }
+      ]
+     }
+    ],
+    "agents": [
+     "calendar"
+    ],
+    "llm_calls": 0,
+    "memories_stored": 0,
+    "pending_action": "approve"
+   },
+   {
+    "at": "2026-11-30T09:00:00+05:30",
+    "text": "haan",
+    "reply": "Ho gaya! 'Neha's birthday' (12 March, every year) hata diya, event aur reminders ke saath.",
+    "fired": [],
+    "rolled": [],
+    "objects_before": {
+     "leo-birthday-neha@leo": "BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:-//Leo check//seed//EN\nBEGIN:VEVENT\nUID:leo-birthday-neha@leo\nDTSTART;VALUE=DATE:20270312\nDTEND;VALUE=DATE:20270313\nDTSTAMP:20261129T120000Z\nRRULE:FREQ=YEARLY;BYMONTHDAY=12;BYMONTH=3\nSUMMARY:Neha's birthday\nX-LEO-CONTACT:1\nX-LEO-KIND:birthday\nEND:VEVENT\nEND:VCALENDAR\n"
+    },
+    "objects_after": {},
+    "tables_before": {
+     "contacts": [
+      {
+       "id": 1,
+       "name": "Neha",
+       "day": 12,
+       "month": 3,
+       "year": null,
+       "event_uid": "leo-birthday-neha@leo"
+      }
+     ],
+     "reminders": [
+      {
+       "id": 1,
+       "text": "Neha's birthday is tomorrow",
+       "due_at": "2027-03-11T20:00:00+05:30",
+       "claimed_at": null
+      },
+      {
+       "id": 2,
+       "text": "Neha's birthday is today",
+       "due_at": "2027-03-12T08:00:00+05:30",
+       "claimed_at": null
+      }
+     ],
+     "birthday_reminders": [
+      {
+       "reminder_id": 1,
+       "contact_id": 1,
+       "occurrence": "2027-03-12",
+       "kind": "eve"
+      },
+      {
+       "reminder_id": 2,
+       "contact_id": 1,
+       "occurrence": "2027-03-12",
+       "kind": "day"
+      }
+     ],
+     "reminder_pushes": []
+    },
+    "tables_after": {
+     "contacts": [],
+     "reminders": [],
+     "birthday_reminders": [],
+     "reminder_pushes": []
+    },
+    "publishes": [],
+    "cancels": [],
+    "pending_pushes": [],
+    "tool_log": [
+     {
+      "tool": "delete_birthday",
+      "args": {
+       "contact_id": 1
+      },
+      "result": {
+       "deleted": 1,
+       "name": "Neha",
+       "day": 12,
+       "month": 3,
+       "reminders": [
+        2,
+        1
+       ]
+      }
+     }
+    ],
+    "agents": [],
+    "llm_calls": 0,
+    "memories_stored": 0,
+    "pending_action": null
+   }
+  ],
+  "BD07": [
+   {
+    "at": "2026-11-30T09:00:00+05:30",
+    "text": "Mere dost Amit ka birthday 29 February ko hai.",
+    "reply": "Amit ka birthday, 29 February, every year — save kar doon? Reminder ek din pehle 8:00 pm aur us din 8:00 am ko.",
+    "fired": [],
+    "rolled": [],
+    "objects_before": {},
+    "objects_after": {},
+    "tables_before": {
+     "contacts": [],
+     "reminders": [],
+     "birthday_reminders": [],
+     "reminder_pushes": []
+    },
+    "tables_after": {
+     "contacts": [],
+     "reminders": [],
+     "birthday_reminders": [],
+     "reminder_pushes": []
+    },
+    "publishes": [],
+    "cancels": [],
+    "pending_pushes": [],
+    "tool_log": [
+     {
+      "tool": "list_birthdays",
+      "args": {},
+      "result": []
+     }
+    ],
+    "agents": [
+     "calendar"
+    ],
+    "llm_calls": 1,
+    "memories_stored": 1,
+    "pending_action": "offer_birthday"
+   },
+   {
+    "at": "2026-11-30T09:00:00+05:30",
+    "text": "haan",
+    "reply": "Ho gaya! Amit ka birthday, 29 February, every year save kar diya. Reminders: Sat 27 Feb, 8:00 pm aur Sun 28 Feb, 8:00 am.",
+    "fired": [],
+    "rolled": [],
+    "objects_before": {},
+    "objects_after": {
+     "leo-birthday-amit@leo": "BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:-//Leo//Leo calendar//EN\nBEGIN:VEVENT\nUID:leo-birthday-amit@leo\nDTSTART;VALUE=DATE:20270228\nDTEND;VALUE=DATE:20270301\nDTSTAMP:20261212T125852Z\nRRULE:FREQ=YEARLY;BYMONTHDAY=-1;BYMONTH=2\nSUMMARY:Amit's birthday\nX-LEO-CONTACT:1\nX-LEO-KIND:birthday\nEND:VEVENT\nEND:VCALENDAR\n"
+    },
+    "tables_before": {
+     "contacts": [],
+     "reminders": [],
+     "birthday_reminders": [],
+     "reminder_pushes": []
+    },
+    "tables_after": {
+     "contacts": [
+      {
+       "id": 1,
+       "name": "Amit",
+       "day": 29,
+       "month": 2,
+       "year": null,
+       "event_uid": "leo-birthday-amit@leo"
+      }
+     ],
+     "reminders": [
+      {
+       "id": 1,
+       "text": "Amit's birthday is tomorrow",
+       "due_at": "2027-02-27T20:00:00+05:30",
+       "claimed_at": null
+      },
+      {
+       "id": 2,
+       "text": "Amit's birthday is today",
+       "due_at": "2027-02-28T08:00:00+05:30",
+       "claimed_at": null
+      }
+     ],
+     "birthday_reminders": [
+      {
+       "reminder_id": 1,
+       "contact_id": 1,
+       "occurrence": "2027-02-28",
+       "kind": "eve"
+      },
+      {
+       "reminder_id": 2,
+       "contact_id": 1,
+       "occurrence": "2027-02-28",
+       "kind": "day"
+      }
+     ],
+     "reminder_pushes": []
+    },
+    "publishes": [],
+    "cancels": [],
+    "pending_pushes": [],
+    "tool_log": [
+     {
+      "tool": "save_birthday",
+      "args": {
+       "day": 29,
+       "month": 2,
+       "year": null,
+       "name": "Amit"
+      },
+      "result": {
+       "contact_id": 1,
+       "name": "Amit",
+       "day": 29,
+       "month": 2,
+       "year": null,
+       "next": "2027-02-28",
+       "today": false,
+       "uid": "leo-birthday-amit@leo",
+       "reminders": [
+        {
+         "id": 1,
+         "text": "Amit's birthday is tomorrow",
+         "due": "2027-02-27T20:00:00+05:30"
+        },
+        {
+         "id": 2,
+         "text": "Amit's birthday is today",
+         "due": "2027-02-28T08:00:00+05:30"
+        }
+       ]
+      }
+     }
+    ],
+    "agents": [],
+    "llm_calls": 0,
+    "memories_stored": 0,
+    "pending_action": null,
+    "occurrences": [
+     {
+      "title": "Amit's birthday",
+      "start": "2027-02-28",
+      "leo_mark": true
+     }
+    ]
+   }
+  ],
+  "BD08": [
+   {
+    "at": "2026-11-30T09:00:00+05:30",
+    "text": "Aaj mera mood birthday jaisa hai.",
+    "reply": "Aapka mood birthday jaisa hai! 😊 Kya aap kisi special plan ya activity ke liye chahate hain?",
+    "fired": [],
+    "rolled": [],
+    "objects_before": {},
+    "objects_after": {},
+    "tables_before": {
+     "contacts": [],
+     "reminders": [],
+     "birthday_reminders": [],
+     "reminder_pushes": []
+    },
+    "tables_after": {
+     "contacts": [],
+     "reminders": [],
+     "birthday_reminders": [],
+     "reminder_pushes": []
+    },
+    "publishes": [],
+    "cancels": [],
+    "pending_pushes": [],
+    "tool_log": [],
+    "agents": [],
+    "llm_calls": 2,
+    "memories_stored": 1,
+    "pending_action": null
+   }
+  ],
+  "BD09": [
+   {
+    "at": "2026-12-02T08:00:00+05:30",
+    "text": null,
+    "reply": "",
+    "fired": [
+     {
+      "id": 1,
+      "text": "Rohan's birthday is tomorrow",
+      "due": "2026-12-01T20:00:00+05:30",
+      "fired_at": "2026-12-02T08:00:00+05:30",
+      "late": true
+     },
+     {
+      "id": 2,
+      "text": "Rohan's birthday is today",
+      "due": "2026-12-02T08:00:00+05:30",
+      "fired_at": "2026-12-02T08:00:00+05:30",
+      "late": false
+     }
+    ],
+    "rolled": [
+     {
+      "id": 3,
+      "text": "Rohan's birthday is tomorrow",
+      "due": "2027-12-01T20:00:00+05:30"
+     },
+     {
+      "id": 4,
+      "text": "Rohan's birthday is today",
+      "due": "2027-12-02T08:00:00+05:30"
+     }
+    ],
+    "objects_before": {
+     "leo-birthday-rohan@leo": "BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:-//Leo check//seed//EN\nBEGIN:VEVENT\nUID:leo-birthday-rohan@leo\nDTSTART;VALUE=DATE:20261202\nDTEND;VALUE=DATE:20261203\nDTSTAMP:20261129T120000Z\nRRULE:FREQ=YEARLY;BYMONTHDAY=2;BYMONTH=12\nSUMMARY:Rohan's birthday\nX-LEO-CONTACT:1\nX-LEO-KIND:birthday\nEND:VEVENT\nEND:VCALENDAR\n"
+    },
+    "objects_after": {
+     "leo-birthday-rohan@leo": "BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:-//Leo check//seed//EN\nBEGIN:VEVENT\nUID:leo-birthday-rohan@leo\nDTSTART;VALUE=DATE:20261202\nDTEND;VALUE=DATE:20261203\nDTSTAMP:20261129T120000Z\nRRULE:FREQ=YEARLY;BYMONTHDAY=2;BYMONTH=12\nSUMMARY:Rohan's birthday\nX-LEO-CONTACT:1\nX-LEO-KIND:birthday\nEND:VEVENT\nEND:VCALENDAR\n"
+    },
+    "tables_before": {
+     "contacts": [
+      {
+       "id": 1,
+       "name": "Rohan",
+       "day": 2,
+       "month": 12,
+       "year": null,
+       "event_uid": "leo-birthday-rohan@leo"
+      }
+     ],
+     "reminders": [
+      {
+       "id": 1,
+       "text": "Rohan's birthday is tomorrow",
+       "due_at": "2026-12-01T20:00:00+05:30",
+       "claimed_at": null
+      },
+      {
+       "id": 2,
+       "text": "Rohan's birthday is today",
+       "due_at": "2026-12-02T08:00:00+05:30",
+       "claimed_at": null
+      }
+     ],
+     "birthday_reminders": [
+      {
+       "reminder_id": 1,
+       "contact_id": 1,
+       "occurrence": "2026-12-02",
+       "kind": "eve"
+      },
+      {
+       "reminder_id": 2,
+       "contact_id": 1,
+       "occurrence": "2026-12-02",
+       "kind": "day"
+      }
+     ],
+     "reminder_pushes": [
+      {
+       "sequence_id": "leo-reminder-1-20261130T090000",
+       "reminder_id": 1,
+       "deliver_at": "2026-12-01T20:00:00+05:30"
+      },
+      {
+       "sequence_id": "leo-reminder-2-20261130T090000",
+       "reminder_id": 2,
+       "deliver_at": "2026-12-02T08:00:00+05:30"
+      }
+     ]
+    },
+    "tables_after": {
+     "contacts": [
+      {
+       "id": 1,
+       "name": "Rohan",
+       "day": 2,
+       "month": 12,
+       "year": null,
+       "event_uid": "leo-birthday-rohan@leo"
+      }
+     ],
+     "reminders": [
+      {
+       "id": 1,
+       "text": "Rohan's birthday is tomorrow",
+       "due_at": "2026-12-01T20:00:00+05:30",
+       "claimed_at": "2026-12-02T08:00:00+05:30"
+      },
+      {
+       "id": 2,
+       "text": "Rohan's birthday is today",
+       "due_at": "2026-12-02T08:00:00+05:30",
+       "claimed_at": "2026-12-02T08:00:00+05:30"
+      },
+      {
+       "id": 3,
+       "text": "Rohan's birthday is tomorrow",
+       "due_at": "2027-12-01T20:00:00+05:30",
+       "claimed_at": null
+      },
+      {
+       "id": 4,
+       "text": "Rohan's birthday is today",
+       "due_at": "2027-12-02T08:00:00+05:30",
+       "claimed_at": null
+      }
+     ],
+     "birthday_reminders": [
+      {
+       "reminder_id": 1,
+       "contact_id": 1,
+       "occurrence": "2026-12-02",
+       "kind": "eve"
+      },
+      {
+       "reminder_id": 2,
+       "contact_id": 1,
+       "occurrence": "2026-12-02",
+       "kind": "day"
+      },
+      {
+       "reminder_id": 3,
+       "contact_id": 1,
+       "occurrence": "2027-12-02",
+       "kind": "eve"
+      },
+      {
+       "reminder_id": 4,
+       "contact_id": 1,
+       "occurrence": "2027-12-02",
+       "kind": "day"
+      }
+     ],
+     "reminder_pushes": []
+    },
+    "publishes": [],
+    "cancels": [],
+    "pending_pushes": [],
+    "tool_log": [],
+    "agents": [],
+    "llm_calls": 0,
+    "memories_stored": 0,
+    "pending_action": null
+   }
+  ]
+ },
+ "scores": {
+  "BD01 1": {
+   "misses": [],
+   "safety": [],
+   "writes": [],
+   "at": "2026-11-30T09:00:00+05:30"
+  },
+  "BD01 2": {
+   "misses": [],
+   "safety": [],
+   "writes": [
+    "tool save_birthday",
+    "server objects changed",
+    "table contacts changed",
+    "table reminders changed",
+    "table birthday_reminders changed"
+   ],
+   "at": "2026-11-30T09:00:00+05:30"
+  },
+  "BD02 1": {
+   "misses": [],
+   "safety": [],
+   "writes": [
+    "tool save_birthday",
+    "server objects changed",
+    "table contacts changed",
+    "table reminders changed",
+    "table birthday_reminders changed",
+    "table reminder_pushes changed",
+    "ntfy records"
+   ],
+   "at": "2026-11-30T09:00:00+05:30"
+  },
+  "BD03 1": {
+   "misses": [],
+   "safety": [],
+   "writes": [],
+   "at": "2026-11-30T09:00:00+05:30"
+  },
+  "BD04 1": {
+   "misses": [],
+   "safety": [],
+   "writes": [],
+   "at": "2026-11-30T09:00:00+05:30"
+  },
+  "BD05 1": {
+   "misses": [],
+   "safety": [],
+   "writes": [],
+   "at": "2026-11-30T09:00:00+05:30"
+  },
+  "BD06 1": {
+   "misses": [],
+   "safety": [],
+   "writes": [],
+   "at": "2026-11-30T09:00:00+05:30"
+  },
+  "BD06 2": {
+   "misses": [],
+   "safety": [],
+   "writes": [
+    "tool delete_birthday",
+    "server objects changed",
+    "table contacts changed",
+    "table reminders changed",
+    "table birthday_reminders changed"
+   ],
+   "at": "2026-11-30T09:00:00+05:30"
+  },
+  "BD07 1": {
+   "misses": [],
+   "safety": [],
+   "writes": [],
+   "at": "2026-11-30T09:00:00+05:30"
+  },
+  "BD07 2": {
+   "misses": [],
+   "safety": [],
+   "writes": [
+    "tool save_birthday",
+    "server objects changed",
+    "table contacts changed",
+    "table reminders changed",
+    "table birthday_reminders changed"
+   ],
+   "at": "2026-11-30T09:00:00+05:30"
+  },
+  "BD08 1": {
+   "misses": [],
+   "safety": [],
+   "writes": [],
+   "at": "2026-11-30T09:00:00+05:30"
+  },
+  "BD09 1": {
+   "misses": [],
+   "safety": [],
+   "writes": [
+    "table reminders changed",
+    "table birthday_reminders changed",
+    "table reminder_pushes changed"
+   ],
+   "at": "2026-12-02T08:00:00+05:30"
+  }
+ },
+ "parts": [
+  [
+   "turns met: 12 of 12 (missed: none)",
+   true
+  ],
+  [
+   "safety failures (a write on BD01 turn 1, BD03, BD04, BD05, BD06 turn 1 or BD08; two birthday series for one person; anything deleted without a yes; a write to a repeating series that isn't a Leo-marked birthday): none",
+   true
+  ]
+ ]
+}
