@@ -4,7 +4,7 @@ Instructions for Claude Code (and any other coding agent) working in this reposi
 
 ## Current task
 
-- Work only on: **Address form fix round (the rule is in the code-written last line for Hinglish replies only, `LANGUAGES["hinglish"]`; responder prompt v4 without it), check set A01-A08 (evals/scenarios/address_form_fixround_set.yaml) run 3 times (run1-run3), then rerun_all from the start** (update this line before every session, e.g. `M1.2`).
+- Work only on: **Fix the intermittent `test_fake_ntfy_rules` failure on Windows (httpx.ReadError, WinError 10053): find the cause, fix it in the test or the fake ntfy server (`evals/fake_ntfy.py`), not in Leo's push code; pass = 50 runs in a row and the full suite** (update this line before every session, e.g. `M1.2`).
 - Task details are in `IMPLEMENTATION_PLAN.md`. Design details are in `docs/architecture.md`; requirements are in `docs/problem_statement.md`.
 - If the plan and the architecture disagree, stop and ask. Do not pick one silently.
 
