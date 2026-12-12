@@ -51,6 +51,7 @@ def recall_standing(line: str) -> bool:
 
 # (name, module, extra args, report .md suffixes, standing-miss test) in run order.
 CHECKS = [
+    ("m2_8_push_check", "evals.m2_8_push_check", [], [""], None),
     ("m2_7_reminder_check", "evals.m2_7_reminder_check", [], [""], None),
     ("m2_6_radicale_check", "evals.m2_6_radicale_check", [], [""], radicale_standing),
     ("m2_5_approval_check", "evals.m2_5_approval_check", [], [""], None),
