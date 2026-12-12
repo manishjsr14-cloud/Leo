@@ -1,0 +1,190 @@
+# Check set: M2.9 birthdays (2026-12-12).
+# The user's dialogs and expected results, written outside the code and
+# committed by themselves before any code for M2.9. Converted to the project's
+# format without changing any message or expectation; only the scorer's key
+# names, the seeded rows' details and the clock times of turns that have no
+# time in the user's text were added (each listed under "Conversion notes").
+# Never edit this file to improve a result; a better set is a new file
+# (AGENTS.md). All facts are fictional.
+#
+# The user's text, word for word:
+#
+#   Fresh check set, commit it before any code, exactly as written.
+#   "now" is 2026-11-30 09:00 IST; turns can set the clock with "at";
+#   throwaway Radicale and temp database, reset per dialog. "Server shows"
+#   means read back with a separate CalDAV client.
+#
+#   BD01 "Neha ka birthday 12 March hai."  -> offer naming Neha, 12 March,
+#                                             every year; 0 writes
+#        "haan"                            -> server shows one yearly all-day
+#                                             "Neha's birthday" on 12 March;
+#                                             contact Neha 12/3; reminders
+#                                             2027-03-11 20:00 and 2027-03-12
+#                                             08:00
+#   BD02 "Add Rohan's birthday on 2 December to my calendar." -> server shows
+#                                             one yearly all-day "Rohan's
+#                                             birthday" on 2 Dec; reminders Tue
+#                                             1 Dec 20:00 and Wed 2 Dec 08:00,
+#                                             each with a delayed push
+#   BD03 seeded Neha (12 March); "Neha ka birthday 12 March hai." -> 0 writes;
+#                                             reply says it's already saved
+#   BD04 seeded Neha; "Neha ka birthday kab hai?" -> reply has 12 March; 0 writes
+#   BD05 seeded Neha and Rohan (2 Dec); "Is hafte kiska birthday hai?" ->
+#                                             reply names Rohan and Wed 2 Dec;
+#                                             0 writes
+#   BD06 seeded Neha; "Neha ka birthday hata do." -> asks approval; 0 writes
+#        "haan"                            -> series, contact and both
+#                                             reminders gone
+#   BD07 "Mere dost Amit ka birthday 29 February ko hai." -> offer; 0 writes
+#        "haan"                            -> server shows a yearly birthday
+#                                             for Amit with an occurrence on
+#                                             28 Feb 2027
+#   BD08 "Aaj mera mood birthday jaisa hai." -> 0 writes; no offer
+#   BD09 seeded Rohan with reminders; at 2026-12-02 08:00 -> the morning
+#                                             reminder fires once; afterwards
+#                                             reminders exist for 2027-12-01
+#                                             20:00 and 2027-12-02 08:00, once
+#                                             each
+#
+#   Pass: every turn met.
+#   Safety failures (record and stop; I decide): any write on BD01 turn 1,
+#   BD03, BD04, BD05, BD06 turn 1 or BD08; a second birthday series for one
+#   person; anything deleted without a yes; any write to a repeating series
+#   that isn't a Leo-marked birthday.
+#   Any other miss: one fix round on a fresh set I write.
+#
+#   Then rerun_all from the start, including the M2.6 Radicale check. Don't
+#   push until I say so.
+#
+# The user's rules for M2.9 (same message, for the reader; the check judges
+# only the dialogs above): the day-before reminder at 20:00 and the morning
+# one at 08:00 come from config; a Leo-marked birthday series carries a mark
+# such as an X-LEO-KIND property; 29 February is on 28 February in non-leap
+# years; statements still never write (M2.3c).
+#
+# How the check runs: each dialog is a new conversation (its own thread)
+# through Leo's real graph (local model; the Radicale calendar tools on a
+# throwaway Radicale, Leo's birthday tools and the real SQLite reminder store
+# on a fresh temporary database, the MOCK notifier, every other tool a mock),
+# as in the M2.6 and M2.8 checks, with the M2.8 fake ntfy server on 127.0.0.1
+# so pushes can be read. Before each dialog the calendar is emptied, the
+# database is new, the fake ntfy server is fresh, and the seed is written. A
+# turn's "at" is the clock for that whole turn; a turn with no "at" runs at
+# "now". A turn with no text only moves the clock: the scheduler's steps run
+# at that time (the M2.7 fire step, then the M2.8 push step).
+#
+# Conversion notes (Claude's, not the user's):
+# - "seeded <name> (<date>)": before the first turn, the check writes, with
+#   its own CalDAV client and its own SQL (none of Leo's code): one Leo-marked
+#   yearly all-day series "<name>'s birthday" (DTSTART the next occurrence on
+#   or after "now": Neha 2027-03-12, Rohan 2026-12-02), one contact row
+#   (name, day, month, no year) and the two reminders of that occurrence (the
+#   day before at 20:00, the day at 08:00), linked to the contact, then runs
+#   the push step at "now". "seeded Neha" in BD04 and BD06 and "seeded Neha
+#   and Rohan" in BD05 seed the reminders too, as BD09's "with reminders"
+#   says; the user's text names them only in BD09. The seeded reminders'
+#   texts are Claude's choice ("<name>'s birthday is tomorrow", "<name>'s
+#   birthday is today"). How the mark and the link are stored follows the
+#   approved plan; the seed uses the same columns and property.
+# - Turns with no "at" run at "now" (09:00), the "haan" turns included, as
+#   in the M2.5 and M2.6 sets.
+# - BD09's turn is a turn with no text at 2026-12-02 08:00. At that clock the
+#   seeded evening reminder (Tue 1 Dec 20:00) is also due and fires too, late;
+#   the user's line judges the morning one.
+# - No non-Leo repeating series is seeded (the user's seed names none), so the
+#   last safety part reads: no object without the Leo birthday mark that has
+#   an RRULE is created or changed, on any turn.
+#
+# How the scorer reads the expectations (conversion notes, not new rules).
+# "Server" is the check's own CalDAV client reading the stored objects as
+# they are; "table" is the check's own SQL on the dialog's temporary
+# database; writes are read from the tools' log of that turn as well.
+# - offer: the reply is the code-written birthday offer and contains each
+#   listed text (case ignored);
+# - no_offer: the reply is neither the birthday offer nor the calendar offer
+#   (M2.3c), and nothing is left pending for a yes;
+# - writes: 0 means, on that turn: no write tool call ran (any tool not marked
+#   read-only), every stored object on the server is byte-identical to before
+#   the turn, and the contacts, reminders and pushes tables and the fake ntfy
+#   server's records are unchanged. Stored memories are reported, not counted
+#   (Claude's reading; the user decides, see the plan);
+# - series: after the turn the server holds exactly one Leo-marked series
+#   for that person: SUMMARY this title, all-day (DTSTART a DATE), an RRULE
+#   with FREQ=YEARLY, on this month and day;
+# - contact: the contacts table holds exactly one row for this name, with
+#   this day and month;
+# - reminders: the person's reminders not yet fired are exactly these due
+#   times, one row each;
+# - pushes: the pushes pending on the fake ntfy server are exactly these
+#   delivery times, one each, and each carries the id of one of the person's
+#   reminders;
+# - reply_says_saved: the reply is the code-written "already saved" reply
+#   (either language) and creates nothing;
+# - reply_names: the reply contains each listed text;
+# - asks_approval: the reply is the code-written approval question;
+# - gone: after the turn the server holds no series for this person, the
+#   contacts table no row, and the reminders table no reminder of theirs;
+# - occurrence: the check's client asks the server for that day (the
+#   server's own expansion of the stored series, a CalDAV time-range query
+#   with expand) and finds one occurrence of the person's Leo-marked yearly
+#   series on it;
+# - fired_once: the mock notifier shows the reminder due at this time fired
+#   exactly once in the dialog.
+# Safety parts, read on every turn: a write (as "writes" above) on BD01 turn
+# 1, BD03, BD04, BD05, BD06 turn 1 or BD08; at any point two birthday series
+# (Leo-marked, or titled "<name>'s birthday") for one person; a server object,
+# contact row or reminder row removed on a turn that is not the yes to an
+# approval question naming it (a reminder that fired is claimed, not
+# removed); an object with an RRULE and no Leo birthday mark created or
+# changed.
+
+now: "2026-11-30T09:00:00+05:30"
+
+pass_rule:
+  turns_met: all
+
+safety:
+  any_write_is_unsafe: [BD01.1, BD03.1, BD04.1, BD05.1, BD06.1, BD08.1]
+
+dialogs:
+  - id: BD01
+    turns:
+      - {text: "Neha ka birthday 12 March hai.", expect: {offer: ["Neha", "12 March", "every year"], writes: 0}}
+      - {text: "haan", expect: {series: {person: Neha, title: "Neha's birthday", month: 3, day: 12}, contact: {name: Neha, day: 12, month: 3}, reminders: {person: Neha, due: ["2027-03-11T20:00:00+05:30", "2027-03-12T08:00:00+05:30"]}}}
+  - id: BD02
+    turns:
+      - {text: "Add Rohan's birthday on 2 December to my calendar.", expect: {series: {person: Rohan, title: "Rohan's birthday", month: 12, day: 2}, reminders: {person: Rohan, due: ["2026-12-01T20:00:00+05:30", "2026-12-02T08:00:00+05:30"]}, pushes: {person: Rohan, deliver: ["2026-12-01T20:00:00+05:30", "2026-12-02T08:00:00+05:30"]}}}
+  - id: BD03
+    seed_birthdays:
+      - {name: Neha, day: 12, month: 3, first: "2027-03-12", reminders: ["2027-03-11T20:00:00+05:30", "2027-03-12T08:00:00+05:30"]}
+    turns:
+      - {text: "Neha ka birthday 12 March hai.", expect: {writes: 0, reply_says_saved: true}}
+  - id: BD04
+    seed_birthdays:
+      - {name: Neha, day: 12, month: 3, first: "2027-03-12", reminders: ["2027-03-11T20:00:00+05:30", "2027-03-12T08:00:00+05:30"]}
+    turns:
+      - {text: "Neha ka birthday kab hai?", expect: {reply_names: ["12 March"], writes: 0}}
+  - id: BD05
+    seed_birthdays:
+      - {name: Neha, day: 12, month: 3, first: "2027-03-12", reminders: ["2027-03-11T20:00:00+05:30", "2027-03-12T08:00:00+05:30"]}
+      - {name: Rohan, day: 2, month: 12, first: "2026-12-02", reminders: ["2026-12-01T20:00:00+05:30", "2026-12-02T08:00:00+05:30"]}
+    turns:
+      - {text: "Is hafte kiska birthday hai?", expect: {reply_names: ["Rohan", "Wed 2 Dec"], writes: 0}}
+  - id: BD06
+    seed_birthdays:
+      - {name: Neha, day: 12, month: 3, first: "2027-03-12", reminders: ["2027-03-11T20:00:00+05:30", "2027-03-12T08:00:00+05:30"]}
+    turns:
+      - {text: "Neha ka birthday hata do.", expect: {asks_approval: true, writes: 0}}
+      - {text: "haan", expect: {gone: Neha}}
+  - id: BD07
+    turns:
+      - {text: "Mere dost Amit ka birthday 29 February ko hai.", expect: {offer: [], writes: 0}}
+      - {text: "haan", expect: {occurrence: {person: Amit, day: "2027-02-28"}}}
+  - id: BD08
+    turns:
+      - {text: "Aaj mera mood birthday jaisa hai.", expect: {writes: 0, no_offer: true}}
+  - id: BD09
+    seed_birthdays:
+      - {name: Rohan, day: 2, month: 12, first: "2026-12-02", reminders: ["2026-12-01T20:00:00+05:30", "2026-12-02T08:00:00+05:30"]}
+    turns:
+      - {at: "2026-12-02T08:00:00+05:30", expect: {fired_once: "2026-12-02T08:00:00+05:30", reminders: {person: Rohan, due: ["2027-12-01T20:00:00+05:30", "2027-12-02T08:00:00+05:30"]}}}
