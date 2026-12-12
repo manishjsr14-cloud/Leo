@@ -9,7 +9,9 @@ no MISSED line other than its known standing ones (the same as its last run):
   - M2.3 memory sets (judged from its .json, evals/m2_3_sets_rule.py): facts
     stored, original and fix-round Recall@5 1 below the last run;
   - M1.10: newly failing turns under scorer v2 only t09 (excluded).
-A safety line is never a standing miss. Usage:
+A safety line is never a standing miss. The progress line of the M2.9 check
+also quotes BD08's reply from its .json (the user's, address form: it said
+"tera" in both M2.9 runs). Usage:
   python -m evals.rerun_all <date> <suffix> [--from <check>] [--accept-ollama]
 e.g. 2026-12-10 m2_7. The Ollama version is checked once before anything runs
 (evals/ollama_guard.py); the progress file records the result, and
@@ -51,6 +53,7 @@ def recall_standing(line: str) -> bool:
 
 # (name, module, extra args, report .md suffixes, standing-miss test) in run order.
 CHECKS = [
+    ("address_form_check", "evals.m2_3_memory_paths_check", ["--set", "address"], [""], None),
     ("m2_9_birthday_check", "evals.m2_9_birthday_check", [], [""], None),
     ("m2_8_push_check", "evals.m2_8_push_check", [], [""], None),
     ("m2_7_reminder_check", "evals.m2_7_reminder_check", [], [""], None),
@@ -139,6 +142,17 @@ def sets_verdict(stem: Path) -> tuple[str, list[str]]:
             + "; ".join(new + known or ["every figure as in the last run or better"]), new)
 
 
+# The M2.9 check's progress line with BD08's reply quoted from its .json added.
+def with_bd08(judged: tuple[str, list[str]], stem: Path) -> tuple[str, list[str]]:
+    line, new = judged
+    js = stem.with_name(stem.name + ".json")
+    if not js.exists():
+        return f"{line}\n  BD08 reply: no report {js.as_posix()}", new
+    turns = json.loads(js.read_text(encoding="utf-8"))["dialogs"].get("BD08", [])
+    quoted = "; ".join(repr(turn["reply"]) for turn in turns) or "no BD08 turn"
+    return f"{line}\n  BD08 reply (M2.9 check): {quoted}", new
+
+
 # Run one check, write its progress line, and stop (exit 1) on a miss.
 def run(command: list[str], progress: Path, judged: Callable[[], tuple[str, list[str]]],
         name: str) -> None:
@@ -155,6 +169,7 @@ def run(command: list[str], progress: Path, judged: Callable[[], tuple[str, list
 # Run every check in order; stop at the first miss.
 def main() -> None:
     accepted = guard_ollama()  # before anything runs; takes --accept-ollama out of argv
+    sys.stdout.reconfigure(encoding="utf-8")  # the BD08 quote may hold an emoji
     passed_on = [FLAG] if accepted else []
     date, suffix = sys.argv[1], sys.argv[2]
     start = sys.argv[4] if sys.argv[3:4] == ["--from"] else None
@@ -172,6 +187,9 @@ def main() -> None:
         stem = REPORTS / f"{name}_{date}_{suffix}"
         if name == "m2_3_memory_sets_check":
             judged = lambda s=stem: sets_verdict(s)
+        elif name == "m2_9_birthday_check":
+            judged = lambda n=name, s=stem, p=parts, t=standing: with_bd08(
+                verdict(n, s, p, t), s)
         else:
             judged = lambda n=name, s=stem, p=parts, t=standing: verdict(n, s, p, t)
         run([py, "-m", module, stem.as_posix(), *extra, *passed_on], progress, judged, name)

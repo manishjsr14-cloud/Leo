@@ -4,7 +4,7 @@ Instructions for Claude Code (and any other coding agent) working in this reposi
 
 ## Current task
 
-- Work only on: **M2.9 birthdays (a statement gets a code-written offer, a request saves; contact row, one Leo-marked yearly all-day series in Radicale, day-before 20:00 and morning 08:00 reminders through the M2.8 push, the yearly roll exactly once, delete and date change only after a yes, 29 February on 28 February in non-leap years), check set BD01-BD09, then rerun_all from the start** (update this line before every session, e.g. `M1.2`).
+- Work only on: **Address form (Leo addresses the user as "aap" or "tum", never "tu" forms: tu, tera, tere, teri, tujhe, tujhse; one line in the responder prompt, v3), check set T01-T08 (evals/scenarios/address_form_set.yaml) run 3 times (run1-run3), then rerun_all from the start** (update this line before every session, e.g. `M1.2`).
 - Task details are in `IMPLEMENTATION_PLAN.md`. Design details are in `docs/architecture.md`; requirements are in `docs/problem_statement.md`.
 - If the plan and the architecture disagree, stop and ask. Do not pick one silently.
 

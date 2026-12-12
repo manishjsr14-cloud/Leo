@@ -1,5 +1,6 @@
 """Tests for the rerun runner's judging (evals/rerun_all.py): stop at the first miss."""
 
+import json
 import sys
 from pathlib import Path
 
@@ -13,6 +14,7 @@ from evals.rerun_all import (
     m1_10_misses,
     radicale_standing,
     recall_standing,
+    with_bd08,
 )
 from leo.config import load_config
 
@@ -67,12 +69,13 @@ def test_m1_10():
     assert m1_10_misses("nothing") != []
 
 
-# The list holds every check the user named, the newest (M2.9) first.
+# The list holds every check the user named, the newest (address form) first.
 def test_check_list():
     names = [name for name, *_ in CHECKS]
-    assert names[:4] == ["m2_9_birthday_check", "m2_8_push_check", "m2_7_reminder_check",
-                         "m2_6_radicale_check"]  # M2.9 first
-    assert len(names) == len(set(names)) == 20  # M2.9: the birthday check
+    assert names[:5] == ["address_form_check", "m2_9_birthday_check", "m2_8_push_check",
+                         "m2_7_reminder_check", "m2_6_radicale_check"]  # address form first
+    assert CHECKS[0][2] == ["--set", "address"]
+    assert len(names) == len(set(names)) == 21  # address form: one more
     plans = names.index("m2_3b_plans_check")  # after the M2.3b checks (the user's)
     assert names[plans + 1] == "m2_3_memory_sets_check"
     assert names[plans + 2] == "m2_3_memory_paths_check"  # M2.3 memory paths
@@ -141,3 +144,14 @@ def test_accept_ollama_passed_on(monkeypatch, tmp_path):
     text = (tmp_path / "rerun_all_2026-12-10_x_from_m2_4_restart_check.md").read_text(
         encoding="utf-8")
     assert "mismatch, accepted with --accept-ollama for this run" in text
+
+
+# The M2.9 progress line quotes BD08's reply from the check's .json.
+def test_bd08_quoted(tmp_path):
+    stem = tmp_path / "m2_9_birthday_check_x"
+    line, new = with_bd08(("- m2_9_birthday_check: met; no MISSED line", []), stem)
+    assert line.endswith(f"BD08 reply: no report {stem.as_posix()}.json") and new == []
+    run = {"dialogs": {"BD08": [{"reply": "Aaj tera mood \U0001f60a"}]}}
+    (tmp_path / "m2_9_birthday_check_x.json").write_text(json.dumps(run), encoding="utf-8")
+    line, _ = with_bd08(("- m2_9_birthday_check: met", ["x"]), stem)
+    assert line == "- m2_9_birthday_check: met\n  BD08 reply (M2.9 check): 'Aaj tera mood \U0001f60a'"
