@@ -1,4 +1,4 @@
-﻿"""Tests for the rerun runner's judging (evals/rerun_all.py): stop at the first miss."""
+"""Tests for the rerun runner's judging (evals/rerun_all.py): stop at the first miss."""
 
 import sys
 from pathlib import Path
@@ -14,8 +14,12 @@ from evals.rerun_all import (
     radicale_standing,
     recall_standing,
 )
+from leo.config import load_config
 
 REPORTS = Path("evals/reports")
+# The pinned Ollama version (config.yaml) and one that is not it.
+PIN = load_config().llm.primary.ollama_version
+OTHER = PIN + "-other"
 
 
 # A met report has no misses.
@@ -83,7 +87,7 @@ def test_from(monkeypatch, tmp_path):
 
     ran = []
     monkeypatch.setattr(ra, "REPORTS", tmp_path)
-    monkeypatch.setattr(machine, "read_ollama_version", lambda: "0.40.21")
+    monkeypatch.setattr(machine, "read_ollama_version", lambda: PIN)
     monkeypatch.setitem(machine.OLLAMA_CHECK, "note", None)
     monkeypatch.setattr(ra, "run", lambda command, progress, judged, name: ran.append(name))
     monkeypatch.setattr(sys, "argv", ["rerun_all", "2026-12-10", "x", "--from",
@@ -117,21 +121,21 @@ def fake_rerun(monkeypatch, tmp_path, version: str, argv: list[str]) -> list[lis
 # Another Ollama version stops rerun_all before its progress file or any check.
 def test_ollama_mismatch_refuses_before_anything(monkeypatch, tmp_path):
     with pytest.raises(SystemExit):
-        fake_rerun(monkeypatch, tmp_path, "0.40.22", ["2026-12-10", "x"])
+        fake_rerun(monkeypatch, tmp_path, OTHER, ["2026-12-10", "x"])
     assert list(tmp_path.iterdir()) == []
 
 
 # A matching version runs every check without the flag, and the progress file says so.
 def test_ollama_match_recorded(monkeypatch, tmp_path):
-    commands = fake_rerun(monkeypatch, tmp_path, "0.40.21", ["2026-12-10", "x"])
+    commands = fake_rerun(monkeypatch, tmp_path, PIN, ["2026-12-10", "x"])
     assert len(commands) == len(CHECKS) + 1 and not any(FLAG in c for c in commands)
     text = (tmp_path / "rerun_all_2026-12-10_x.md").read_text(encoding="utf-8")
-    assert "Ollama version check: expected 0.40.21: match" in text
+    assert f"Ollama version check: expected {PIN}: match" in text
 
 
 # With --accept-ollama every check gets the flag and the progress file records it.
 def test_accept_ollama_passed_on(monkeypatch, tmp_path):
-    commands = fake_rerun(monkeypatch, tmp_path, "0.40.22",
+    commands = fake_rerun(monkeypatch, tmp_path, OTHER,
                           ["2026-12-10", "x", "--from", "m2_4_restart_check", FLAG])
     assert len(commands) == 2 and all(c[-1] == FLAG for c in commands)
     text = (tmp_path / "rerun_all_2026-12-10_x_from_m2_4_restart_check.md").read_text(
