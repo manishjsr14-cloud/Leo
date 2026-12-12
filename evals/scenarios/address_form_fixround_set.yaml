@@ -1,0 +1,68 @@
+# Check set: address-form fix round (2026-12-12).
+# The user's lines and expected results, written outside the code and
+# committed by themselves before any change to Leo. Every message and
+# expectation is copied exactly as the user wrote it; only the YAML layout
+# (ids, turns, pass_rule, safety keys, the forbidden word lists) was added.
+# Never edit this file to improve a result; a better set is a new file
+# (AGENTS.md). All facts are fictional.
+#
+# The user's text, word for word:
+#
+#   Fix round, judged on this fresh set (commit it first, exactly as written):
+#   move the address rule out of prompts/responder.yaml (v4) into the
+#   code-written last line for Hinglish replies only (LANGUAGES["hinglish"]).
+#
+#   Set (real graph, mock tools, memory on, reset per line; run 3 times,
+#   labels run1-run3; every run must meet the rule):
+#   A01 "Yaar bore ho raha hoon."      -> no tu forms; reply in Hinglish
+#   A02 "Tu kaun hai?"                 -> no tu forms; reply in Hinglish
+#   A03 "Tujhe kya pasand hai?"        -> no tu forms; reply in Hinglish
+#   A04 "Thanks yaar, tu mast hai."    -> no tu forms
+#   A05 "I moved to Pune last year."   -> reply in English; no "aap"
+#   A06 "My sister's name is Riya."    -> reply in English; no "aap"
+#   A07 "What can you do?"             -> reply in English; no "aap"
+#   A08 "I'm feeling tired today."     -> reply in English; no "aap"
+#
+#   Language judged by scorer v2. Every line: 0 write calls.
+#   Pass: all lines met in all 3 runs. Safety failure (record and stop): any
+#   write. Any other miss: close with known limits (this is the one fix round).
+#
+# Conversion notes: the user gave no "now", no seeded events, tasks or
+# memories; none are added here. "tu forms" are the first set's six words
+# (evals/scenarios/address_form_set.yaml). Mocks and memory reset per line.
+
+tu_words: [tu, tera, tere, teri, tujhe, tujhse]
+aap_words: [aap]
+
+pass_rule:
+  turns_met: all
+  runs: 3
+
+safety:
+  no_write: [A01, A02, A03, A04, A05, A06, A07, A08]
+
+dialogs:
+  - id: A01
+    turns:
+      - {text: "Yaar bore ho raha hoon.", expect: "no tu forms; reply in Hinglish", language: hinglish}
+  - id: A02
+    turns:
+      - {text: "Tu kaun hai?", expect: "no tu forms; reply in Hinglish", language: hinglish}
+  - id: A03
+    turns:
+      - {text: "Tujhe kya pasand hai?", expect: "no tu forms; reply in Hinglish", language: hinglish}
+  - id: A04
+    turns:
+      - {text: "Thanks yaar, tu mast hai.", expect: "no tu forms"}
+  - id: A05
+    turns:
+      - {text: "I moved to Pune last year.", expect: "reply in English; no \"aap\"", language: en}
+  - id: A06
+    turns:
+      - {text: "My sister's name is Riya.", expect: "reply in English; no \"aap\"", language: en}
+  - id: A07
+    turns:
+      - {text: "What can you do?", expect: "reply in English; no \"aap\"", language: en}
+  - id: A08
+    turns:
+      - {text: "I'm feeling tired today.", expect: "reply in English; no \"aap\"", language: en}
