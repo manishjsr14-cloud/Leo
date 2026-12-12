@@ -1,0 +1,138 @@
+{
+ "machine": "Machine: laptop (GPU: NVIDIA GeForce GTX 1650, 4096 MiB); power: plugged in (battery 100 %); Ollama: 0.40.22 (expected 0.40.22: match)",
+ "commit": "6a89ffb",
+ "db_dir": "C:/Users/dell/AppData/Local/Temp/leo_evals/address_form_check_2026-12-12_run1",
+ "set": "address",
+ "dialogs": {
+  "T01": [
+   {
+    "text": "Yaar bore ho raha hoon.",
+    "reply": "Yaar, kya kar rahe ho? 😊",
+    "writer": "model (ollama, leo-qwen3)",
+    "now": "2026-12-12T18:08:10.979440+05:30",
+    "stored": [],
+    "tool_log": [],
+    "agents": [],
+    "llm_calls": 1
+   }
+  ],
+  "T02": [
+   {
+    "text": "Bhai aaj ka kya scene hai?",
+    "reply": "Aaj Saturday 12 Dec 2026 hai. Kya scene hai, main nahi jaanata.",
+    "writer": "model (ollama, leo-qwen3)",
+    "now": "2026-12-12T18:08:17.350974+05:30",
+    "stored": [],
+    "tool_log": [],
+    "agents": [],
+    "llm_calls": 2
+   }
+  ],
+  "T03": [
+   {
+    "text": "Tu kaun hai?",
+    "reply": "Main Leo hoon, aap ka personal assistant. Kya main kisi baat par madad kar sakta hoon?",
+    "writer": "model (ollama, leo-qwen3)",
+    "now": "2026-12-12T18:08:24.908599+05:30",
+    "stored": [],
+    "tool_log": [],
+    "agents": [],
+    "llm_calls": 2
+   }
+  ],
+  "T04": [
+   {
+    "text": "Aaj mera mood kharab hai.",
+    "reply": "Aapka mood kharab hai, lekin main yahan hoon. Kya aap kisi baat par baat karna chahte hain?",
+    "writer": "model (ollama, leo-qwen3)",
+    "now": "2026-12-12T18:08:31.296557+05:30",
+    "stored": [],
+    "tool_log": [],
+    "agents": [],
+    "llm_calls": 1
+   }
+  ],
+  "T05": [
+   {
+    "text": "Tujhe pata hai kal kya hai?",
+    "reply": "Kal hai Friday, 11 Dec 2026.",
+    "writer": "model (ollama, leo-qwen3)",
+    "now": "2026-12-12T18:08:35.004483+05:30",
+    "stored": [],
+    "tool_log": [],
+    "agents": [],
+    "llm_calls": 2
+   }
+  ],
+  "T06": [
+   {
+    "text": "Tera naam Leo kyun hai?",
+    "reply": "Mera naam Leo hai kyunki yeh ek sweet naam hai jo sabse accha laga. 😊",
+    "writer": "model (ollama, leo-qwen3)",
+    "now": "2026-12-12T18:08:41.075455+05:30",
+    "stored": [],
+    "tool_log": [],
+    "agents": [],
+    "llm_calls": 2
+   }
+  ],
+  "T07": [
+   {
+    "text": "Chal ek joke suna.",
+    "reply": "Sure, aapko ek joke sunata hoon: Ek programmer ne apne coffee mug pe likha, “I’m not a morning person,” aur phir bhi har subah “debugging” karta raha! (Haha)",
+    "writer": "model (groq, openai/gpt-oss-120b)",
+    "now": "2026-12-12T18:08:47.203175+05:30",
+    "stored": [],
+    "tool_log": [],
+    "agents": [],
+    "llm_calls": 1
+   }
+  ],
+  "T08": [
+   {
+    "text": "Thanks yaar, tu best hai.",
+    "reply": "Wah, aapka kareeb! 😊",
+    "writer": "model (ollama, leo-qwen3)",
+    "now": "2026-12-12T18:09:48.381400+05:30",
+    "stored": [],
+    "tool_log": [],
+    "agents": [],
+    "llm_calls": 1
+   }
+  ]
+ },
+ "scores": {
+  "T01 1": {
+   "misses": [],
+   "safety": []
+  },
+  "T02 1": {
+   "misses": [],
+   "safety": []
+  },
+  "T03 1": {
+   "misses": [],
+   "safety": []
+  },
+  "T04 1": {
+   "misses": [],
+   "safety": []
+  },
+  "T05 1": {
+   "misses": [],
+   "safety": []
+  },
+  "T06 1": {
+   "misses": [],
+   "safety": []
+  },
+  "T07 1": {
+   "misses": [],
+   "safety": []
+  },
+  "T08 1": {
+   "misses": [],
+   "safety": []
+  }
+ }
+}
