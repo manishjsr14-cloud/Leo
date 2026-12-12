@@ -14,6 +14,10 @@ finds it. A deleted reminder (approved delete_reminder) has no row to claim.
 fire_due fires every unclaimed reminder due by `now` (the catch-up at start,
 and the checks' clock); a reminder fired more than late_after seconds after its
 due time is marked late.
+M2.8: with a phone push sync (leo/reminders/push_sync.py) the scheduler runs it
+at start, in the background after every set, move or delete (so a slow or
+unreachable ntfy never holds up a reply), and every push_every minutes, which
+hands over reminders that come within 3 days and retries failed requests.
 """
 
 import logging
@@ -31,9 +35,10 @@ log = logging.getLogger("leo.reminders")
 
 
 class Scheduler(NamedTuple):
-    """The running scheduler: add a reminder's job, or stop it."""
+    """The running scheduler: add (or replace) a reminder's job, remove one, or stop."""
 
     add: Callable[[dict], None]
+    remove: Callable[[int], None]
     stop: Callable[[], None]
 
 
@@ -78,12 +83,21 @@ def lost_reminders(db: Guarded) -> list[dict]:
 
 
 # Start the real-time scheduler: the catch-up first (missed reminders fire once,
-# marked late), then one APScheduler job per reminder still to come. `clock`
-# gives the real time (a test may swap it).
+# marked late), then one APScheduler job per reminder still to come, and the
+# phone push sync when `push` is given (M2.8). `clock` gives the real time (a
+# test may swap it).
 def start_scheduler(db: Guarded, notify: Callable[[dict], None], late_after: int,
-                    clock: Callable[[], datetime] = lambda: datetime.now(ZONE)) -> Scheduler:
+                    clock: Callable[[], datetime] = lambda: datetime.now(ZONE),
+                    push: Callable[[datetime], object] | None = None,
+                    push_every: int = 10) -> Scheduler:
     catch_up(db, notify, clock(), late_after, fire_due, lost_reminders)
     scheduler = BackgroundScheduler(timezone=ZONE)
+
+    # Run the phone push sync once, now, in the background (no-op without push).
+    def sync_soon() -> None:
+        if push is not None:
+            scheduler.add_job(lambda: push(clock()), id="push-sync-now",
+                              replace_existing=True, misfire_grace_time=None)
 
     # Add the job that fires this reminder at its due time (late if Leo slept).
     def add(reminder: dict) -> None:
@@ -91,10 +105,26 @@ def start_scheduler(db: Guarded, notify: Callable[[dict], None], late_after: int
                           "date", run_date=datetime.fromisoformat(reminder["due"]),
                           id=f"reminder-{reminder['id']}", replace_existing=True,
                           misfire_grace_time=None)
+        sync_soon()
+
+    # Remove a deleted reminder's job (its claim would find nothing anyway) and its push.
+    def remove(reminder_id: int) -> None:
+        job = scheduler.get_job(f"reminder-{reminder_id}")
+        if job is not None:
+            job.remove()
+        sync_soon()
 
     with db.read() as c:
         rows = c.execute("SELECT id, due_at FROM reminders WHERE claimed_at IS NULL").fetchall()
     for row in rows:
-        add({"id": row["id"], "due": row["due_at"]})
+        scheduler.add_job(lambda rid=row["id"]: fire_one(db, notify, rid, clock(), late_after),
+                          "date", run_date=datetime.fromisoformat(row["due_at"]),
+                          id=f"reminder-{row['id']}", replace_existing=True,
+                          misfire_grace_time=None)
+    if push is not None:
+        scheduler.add_job(lambda: push(clock()), "interval", minutes=push_every,
+                          id="push-sync", coalesce=True, max_instances=1,
+                          misfire_grace_time=None)
     scheduler.start()
-    return Scheduler(add=add, stop=lambda: scheduler.shutdown(wait=False))
+    sync_soon()
+    return Scheduler(add=add, remove=remove, stop=lambda: scheduler.shutdown(wait=False))

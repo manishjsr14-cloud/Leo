@@ -56,6 +56,17 @@ class RemindersConfig(Strict):
     late_after_seconds: int = Field(ge=1)  # fired later than this after due: marked late
 
 
+class PushConfig(Strict):
+    """Phone push through ntfy (M2.8): the server, the text sent, and when to hand pushes over."""
+
+    ntfy_url: str
+    privacy: Literal["full", "generic"]  # full: the reminder text; generic: no reminder words
+    ahead_days: int = Field(ge=1, le=3)  # ntfy's delayed messages go at most 3 days ahead
+    min_delay_seconds: int = Field(ge=10)  # ntfy's shortest delay
+    sync_minutes: int = Field(ge=1)
+    timeout_seconds: float = Field(gt=0)
+
+
 class StorageConfig(Strict):
     """Where Leo's SQLite file lives. A relative path is under the project folder."""
 

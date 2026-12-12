@@ -5,7 +5,8 @@ stubbed, so nothing heavy loads and nothing touches leo_data/. M2.6: the
 secrets are a fixed test login (the Radicale tools connect only when used),
 so the test does not depend on the developer's .env. M2.7: the reminder
 scheduler's connection is opened on the temporary file too, and the notifier is
-the mock, so no toast is shown and leo_data/ is never opened."""
+the mock, so no toast is shown and leo_data/ is never opened. M2.8: the test
+secrets have no NTFY_TOPIC, so phone push is off and says so."""
 
 from leo import cli_setup
 from leo.config import Secrets
@@ -31,7 +32,9 @@ def test_default_graph_uses_leo_graph_with_every_tool_and_the_audit(tmp_path, mo
         return "graph"
 
     monkeypatch.setattr(cli_setup, "leo_graph", fake_leo_graph)
-    assert cli_setup.default_graph(lambda line: None) == "graph"
+    lines = []
+    assert cli_setup.default_graph(lines.append) == "graph"
+    assert "Phone push: off (NTFY_TOPIC is not set in .env)." in lines
     assert set(seen["tools"]) == {"productivity", "research", "calendar", "reminders"}
     assert sum(len(t) for t in seen["tools"].values()) == 20  # M2.7 follow-up: move_reminder
     assert "delete_task" in seen["tools"]["productivity"]

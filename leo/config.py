@@ -22,6 +22,7 @@ from leo.config_sections import (
     EmbedderConfig,
     GraphConfig,
     MemoryConfig,
+    PushConfig,
     RemindersConfig,
     ServerConfig,
     StorageConfig,
@@ -52,6 +53,7 @@ __all__ = [
     "LeoConfig",
     "MemoryConfig",
     "PrimaryLLM",
+    "PushConfig",
     "RadicaleConfig",
     "RemindersConfig",
     "ResearchConfig",
@@ -78,6 +80,7 @@ class LeoConfig(Strict):
     conversation: ConversationConfig
     approval: ApprovalConfig
     reminders: RemindersConfig
+    push: PushConfig
     storage: StorageConfig
     embedder: EmbedderConfig
     memory: MemoryConfig
@@ -100,6 +103,8 @@ class Secrets(BaseSettings):
     langfuse_host: str = ""
     radicale_user: str = ""             # the calendar login (M2.6)
     radicale_password: SecretStr = SecretStr("")
+    ntfy_topic: SecretStr = SecretStr("")   # the phone push topic (M2.8); works as a password
+    ntfy_token: SecretStr = SecretStr("")   # only if the ntfy server needs a login
 
 
 # Read config.yaml (or another YAML file) and return the checked settings.

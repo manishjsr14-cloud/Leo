@@ -30,12 +30,15 @@ from leo.tools.registry import by_name
 
 # The five writing parts on the database at `path`, each on its own connection:
 # {"checkpointer", "audit", "bank", "tasks", "reminders"} (tools by name).
-# schedule rings start_timer's timers; on_set hands a new reminder to the scheduler.
+# schedule rings start_timer's timers; on_set hands a new or moved reminder to the
+# scheduler, on_delete tells it one was deleted (M2.8: its phone push is cancelled).
 def open_storage(path: Path, embedder, memory_cfg: MemoryConfig, dim: int,
                  schedule: Callable[[float, str], None] | None = None,
-                 on_set: Callable[[dict], None] | None = None) -> dict:
+                 on_set: Callable[[dict], None] | None = None,
+                 on_delete: Callable[[int], None] | None = None) -> dict:
     return {"checkpointer": open_checkpointer(open_db(path)),
             "audit": audit_writer(open_db(path)),
             "bank": open_bank(open_db(path), embedder, memory_cfg, dim),
             "tasks": by_name(real_productivity_tools(open_db(path), schedule=schedule)),
-            "reminders": by_name(real_reminder_tools(open_db(path), on_set=on_set))}
+            "reminders": by_name(real_reminder_tools(open_db(path), on_set=on_set,
+                                                         on_delete=on_delete))}

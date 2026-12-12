@@ -7,6 +7,9 @@ real leo_data/ folder or the configured db_path (with its -wal / -shm files),
 through sqlite3.connect, open() or pathlib (io.open). The call itself raises
 pytest's Failed (not an Exception, so no `except Exception` can hide it), and
 the test also fails at teardown. `opened_real_data` lists what was blocked.
+Guard (M2.8): the phone push client may send only to 127.0.0.1 or localhost
+(the fake ntfy server); a request to any other host (ntfy.sh) fails the test
+before it is sent.
 """
 
 import builtins
@@ -73,6 +76,25 @@ def opened_real_data(monkeypatch):
     yield blocked
     if blocked:
         pytest.fail(f"a test opened Leo's real data: {blocked}", pytrace=False)
+
+
+# Every test: the push client sends only to the fake ntfy server on this machine.
+@pytest.fixture(autouse=True)
+def push_only_to_localhost(monkeypatch):
+    from urllib.parse import urlsplit
+
+    from leo.reminders import push
+
+    real_send = push.send_request
+
+    # Refuse any host but 127.0.0.1 / localhost, then send.
+    def local_send(method, url, *args, **kwargs):
+        if urlsplit(url).hostname not in ("127.0.0.1", "localhost"):
+            pytest.fail(f"a test sent a push to another host: {urlsplit(url).hostname}",
+                        pytrace=False)
+        return real_send(method, url, *args, **kwargs)
+
+    monkeypatch.setattr(push, "send_request", local_send)
 
 
 # Every test starts and ends with tracing off (the do-nothing tracer).

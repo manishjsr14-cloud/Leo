@@ -52,3 +52,16 @@ CREATE TABLE IF NOT EXISTS reminders (
     notified_at TEXT,
     late        INTEGER NOT NULL DEFAULT 0 CHECK (late IN (0, 1))
 );
+
+-- Phone pushes handed to ntfy (M2.8, leo/reminders/push_sync.py): one row per
+-- delayed message ntfy holds for a reminder. sequence_id is the reminder's id
+-- and creation time (ids can be reused after a delete), so a new publish with
+-- it replaces the pending message and a DELETE cancels it. No foreign key: the
+-- row of a deleted reminder stays until its push is cancelled; a row whose
+-- deliver_at has passed is dropped (ntfy has delivered it).
+CREATE TABLE IF NOT EXISTS reminder_pushes (
+    sequence_id TEXT    PRIMARY KEY,
+    reminder_id INTEGER NOT NULL,
+    deliver_at  TEXT    NOT NULL,
+    sent_at     TEXT    NOT NULL
+);

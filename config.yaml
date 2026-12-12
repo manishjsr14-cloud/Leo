@@ -63,6 +63,14 @@ reminders:                         # reminder scheduler (M2.7, section 9.1)
   notifier: windows                # windows: a toast (deploy/windows/toast.py); mock: only logged
   late_after_seconds: 60           # a reminder fired more than this after its due time is marked late
 
+push:                              # phone push through ntfy (M2.8, section 9.1); topic and token in .env
+  ntfy_url: https://ntfy.sh        # the ntfy server (free public server)
+  privacy: full                    # full: the reminder text; generic: "Leo reminder, 6:00 pm" only (M3: generic)
+  ahead_days: 3                    # a reminder is handed to ntfy once it is due within this many days (ntfy's limit: 3)
+  min_delay_seconds: 10            # ntfy refuses a delay shorter than this; such a reminder gets no push
+  sync_minutes: 10                 # how often Leo hands over new pushes and retries failed ones
+  timeout_seconds: 5               # one request to ntfy gives up after this
+
 storage:
   db_path: leo_data/leo.db         # relative to the project folder; git-ignored (section 7)
 

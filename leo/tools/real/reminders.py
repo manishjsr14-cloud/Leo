@@ -10,7 +10,8 @@ refused (code moves "8 am" to tomorrow before it gets here). move_reminder
 on_set again, so the scheduler's job (same id) is replaced; a claimed
 (already fired) reminder or a past time is refused. delete_reminder
 (🔴) deletes the row: the scheduler's claim then finds nothing, so it never
-fires. Every call is appended to `log` when one is given, as the mock does.
+fires; it then calls on_delete(id) (M2.8: the scheduler drops the job and
+cancels the phone push). Every call is appended to `log` when one is given, as the mock does.
 """
 
 import sqlite3
@@ -38,7 +39,8 @@ def reminder_of(row: sqlite3.Row) -> dict:
 def real_reminder_tools(conn: sqlite3.Connection | Guarded,
                         now: Callable[[], datetime] = local_now,
                         on_set: Callable[[dict], None] | None = None,
-                        log: list[ToolCall] | None = None) -> list[Tool]:
+                        log: list[ToolCall] | None = None,
+                        on_delete: Callable[[int], None] | None = None) -> list[Tool]:
     db = guarded(conn)
 
     # Save a new reminder and hand it to the scheduler.
@@ -87,6 +89,8 @@ def real_reminder_tools(conn: sqlite3.Connection | Guarded,
             if row is None:
                 raise ToolError(f"no reminder with id {args.reminder_id}")
             c.execute("DELETE FROM reminders WHERE id = ?", (args.reminder_id,))
+        if on_delete is not None:
+            on_delete(args.reminder_id)
         return {"deleted": args.reminder_id, "text": row["text"], "due": row["due_at"]}
 
     # Run `fn`, add the call (or its error) to the log, return its result.
