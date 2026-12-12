@@ -1,0 +1,466 @@
+{
+ "machine": "Machine: laptop (GPU: NVIDIA GeForce GTX 1650, 4096 MiB); power: plugged in (battery 100 %); Ollama: 0.40.22 (expected 0.40.22: match)",
+ "commit": "c233d98",
+ "db_dir": "C:/Users/dell/AppData/Local/Temp/leo_evals/m2_8_push_check_2026-12-12_m2_9",
+ "dialogs": {
+  "N01": [
+   {
+    "at": "2026-11-30T09:00:00+05:30",
+    "text": "Remind me to call mom at 6 pm.",
+    "reply": "Reminder set: 'call mom', Mon 30 Nov, 6:00 pm.",
+    "restart": false,
+    "move": null,
+    "ntfy": null,
+    "fired": [],
+    "push_step": {
+     "published": [],
+     "cancelled": [],
+     "failed": []
+    },
+    "publishes": [
+     {
+      "sent": "2026-11-30T09:00:00+05:30",
+      "deliver": "2026-11-30T18:00:00+05:30",
+      "sequence": "leo-reminder-1-20261130T090000",
+      "title": "Leo reminder",
+      "message": "call mom",
+      "tags": "leo-reminder"
+     }
+    ],
+    "cancels": [],
+    "pending": [
+     {
+      "deliver": "2026-11-30T18:00:00+05:30",
+      "sequence": "leo-reminder-1-20261130T090000"
+     }
+    ],
+    "tool_log": [
+     {
+      "tool": "set_reminder",
+      "args": {
+       "text": "call mom",
+       "due": "2026-11-30T18:00:00+05:30"
+      },
+      "result": {
+       "id": 1,
+       "text": "call mom",
+       "due": "2026-11-30T18:00:00+05:30"
+      }
+     }
+    ],
+    "agents": [
+     "calendar"
+    ],
+    "llm_calls": 0
+   }
+  ],
+  "N02": [
+   {
+    "at": "2026-11-30T09:00:00+05:30",
+    "text": "Remind me to pay rent on Friday at 10 am.",
+    "reply": "Reminder set: 'pay rent', Fri 4 Dec, 10:00 am.",
+    "restart": false,
+    "move": null,
+    "ntfy": null,
+    "fired": [],
+    "push_step": {
+     "published": [],
+     "cancelled": [],
+     "failed": []
+    },
+    "publishes": [],
+    "cancels": [],
+    "pending": [],
+    "tool_log": [
+     {
+      "tool": "set_reminder",
+      "args": {
+       "text": "pay rent",
+       "due": "2026-12-04T10:00:00+05:30"
+      },
+      "result": {
+       "id": 1,
+       "text": "pay rent",
+       "due": "2026-12-04T10:00:00+05:30"
+      }
+     }
+    ],
+    "agents": [
+     "calendar"
+    ],
+    "llm_calls": 0
+   },
+   {
+    "at": "2026-12-01T10:00:00+05:30",
+    "text": null,
+    "reply": "",
+    "restart": false,
+    "move": null,
+    "ntfy": null,
+    "fired": [],
+    "push_step": {
+     "published": [
+      "leo-reminder-1-20261130T090000"
+     ],
+     "cancelled": [],
+     "failed": []
+    },
+    "publishes": [
+     {
+      "sent": "2026-12-01T10:00:00+05:30",
+      "deliver": "2026-12-04T10:00:00+05:30",
+      "sequence": "leo-reminder-1-20261130T090000",
+      "title": "Leo reminder",
+      "message": "pay rent",
+      "tags": "leo-reminder"
+     }
+    ],
+    "cancels": [],
+    "pending": [
+     {
+      "deliver": "2026-12-04T10:00:00+05:30",
+      "sequence": "leo-reminder-1-20261130T090000"
+     }
+    ],
+    "tool_log": [],
+    "agents": [],
+    "llm_calls": 0
+   }
+  ],
+  "N03": [
+   {
+    "at": "2026-11-30T09:00:00+05:30",
+    "text": "Cancel the call mom reminder.",
+    "reply": "Should I remove the reminder 'call mom' (Mon 30 Nov, 6:00 pm)? Say yes or no; nothing is removed until you say yes.",
+    "restart": false,
+    "move": null,
+    "ntfy": null,
+    "fired": [],
+    "push_step": {
+     "published": [],
+     "cancelled": [],
+     "failed": []
+    },
+    "publishes": [],
+    "cancels": [],
+    "pending": [
+     {
+      "deliver": "2026-11-30T18:00:00+05:30",
+      "sequence": "leo-reminder-1-20261130T090000"
+     }
+    ],
+    "tool_log": [
+     {
+      "tool": "list_reminders",
+      "args": {},
+      "result": [
+       {
+        "id": 1,
+        "text": "call mom",
+        "due": "2026-11-30T18:00:00+05:30"
+       }
+      ]
+     }
+    ],
+    "agents": [
+     "calendar"
+    ],
+    "llm_calls": 0
+   },
+   {
+    "at": "2026-11-30T09:01:00+05:30",
+    "text": "haan",
+    "reply": "Done! Removed the reminder 'call mom' (Mon 30 Nov, 6:00 pm).",
+    "restart": false,
+    "move": null,
+    "ntfy": null,
+    "fired": [],
+    "push_step": {
+     "published": [],
+     "cancelled": [],
+     "failed": []
+    },
+    "publishes": [],
+    "cancels": [
+     {
+      "sent": "2026-11-30T09:01:00+05:30",
+      "sequence": "leo-reminder-1-20261130T090000",
+      "found": true
+     }
+    ],
+    "pending": [],
+    "tool_log": [
+     {
+      "tool": "delete_reminder",
+      "args": {
+       "reminder_id": 1
+      },
+      "result": {
+       "deleted": 1,
+       "text": "call mom",
+       "due": "2026-11-30T18:00:00+05:30"
+      }
+     }
+    ],
+    "agents": [],
+    "llm_calls": 0
+   }
+  ],
+  "N04": [
+   {
+    "at": "2026-11-30T09:00:00+05:30",
+    "text": null,
+    "reply": "",
+    "restart": false,
+    "move": "2026-11-30T19:00:00+05:30",
+    "ntfy": null,
+    "fired": [],
+    "push_step": {
+     "published": [],
+     "cancelled": [],
+     "failed": []
+    },
+    "publishes": [
+     {
+      "sent": "2026-11-30T09:00:00+05:30",
+      "deliver": "2026-11-30T19:00:00+05:30",
+      "sequence": "leo-reminder-1-20261130T090000",
+      "title": "Leo reminder",
+      "message": "call mom",
+      "tags": "leo-reminder"
+     }
+    ],
+    "cancels": [],
+    "pending": [
+     {
+      "deliver": "2026-11-30T19:00:00+05:30",
+      "sequence": "leo-reminder-1-20261130T090000"
+     }
+    ],
+    "tool_log": [
+     {
+      "tool": "move_reminder",
+      "args": {
+       "reminder_id": 1,
+       "due": "2026-11-30T19:00:00+05:30"
+      },
+      "result": {
+       "id": 1,
+       "text": "call mom",
+       "due": "2026-11-30T19:00:00+05:30"
+      }
+     }
+    ],
+    "agents": [],
+    "llm_calls": 0
+   }
+  ],
+  "N05": [
+   {
+    "at": "2026-11-30T09:00:00+05:30",
+    "text": "Remind me to stretch at 5 pm.",
+    "reply": "Reminder set: 'stretch', Mon 30 Nov, 5:00 pm.",
+    "restart": false,
+    "move": null,
+    "ntfy": "down",
+    "fired": [],
+    "push_step": {
+     "published": [],
+     "cancelled": [],
+     "failed": []
+    },
+    "publishes": [],
+    "cancels": [],
+    "pending": [],
+    "tool_log": [
+     {
+      "tool": "set_reminder",
+      "args": {
+       "text": "stretch",
+       "due": "2026-11-30T17:00:00+05:30"
+      },
+      "result": {
+       "id": 1,
+       "text": "stretch",
+       "due": "2026-11-30T17:00:00+05:30"
+      }
+     }
+    ],
+    "agents": [
+     "calendar"
+    ],
+    "llm_calls": 0
+   },
+   {
+    "at": "2026-11-30T09:10:00+05:30",
+    "text": null,
+    "reply": "",
+    "restart": false,
+    "move": null,
+    "ntfy": "up",
+    "fired": [],
+    "push_step": {
+     "published": [
+      "leo-reminder-1-20261130T090000"
+     ],
+     "cancelled": [],
+     "failed": []
+    },
+    "publishes": [
+     {
+      "sent": "2026-11-30T09:10:00+05:30",
+      "deliver": "2026-11-30T17:00:00+05:30",
+      "sequence": "leo-reminder-1-20261130T090000",
+      "title": "Leo reminder",
+      "message": "stretch",
+      "tags": "leo-reminder"
+     }
+    ],
+    "cancels": [],
+    "pending": [
+     {
+      "deliver": "2026-11-30T17:00:00+05:30",
+      "sequence": "leo-reminder-1-20261130T090000"
+     }
+    ],
+    "tool_log": [],
+    "agents": [],
+    "llm_calls": 0
+   }
+  ],
+  "N06": [
+   {
+    "at": "2026-11-30T09:05:00+05:30",
+    "text": null,
+    "reply": "",
+    "restart": true,
+    "move": null,
+    "ntfy": null,
+    "fired": [],
+    "push_step": {
+     "published": [],
+     "cancelled": [],
+     "failed": []
+    },
+    "publishes": [],
+    "cancels": [],
+    "pending": [
+     {
+      "deliver": "2026-11-30T18:00:00+05:30",
+      "sequence": "leo-reminder-1-20261130T090000"
+     }
+    ],
+    "tool_log": [],
+    "agents": [],
+    "llm_calls": 0
+   }
+  ],
+  "N07": [
+   {
+    "at": "2026-11-30T09:00:00+05:30",
+    "text": "Remind me to call the bank at 4 pm.",
+    "reply": "Reminder set: 'call the bank', Mon 30 Nov, 4:00 pm.",
+    "restart": false,
+    "move": null,
+    "ntfy": null,
+    "fired": [],
+    "push_step": {
+     "published": [],
+     "cancelled": [],
+     "failed": []
+    },
+    "publishes": [
+     {
+      "sent": "2026-11-30T09:00:00+05:30",
+      "deliver": "2026-11-30T16:00:00+05:30",
+      "sequence": "leo-reminder-1-20261130T090000",
+      "title": "Leo reminder",
+      "message": "Leo reminder, 4:00 pm",
+      "tags": "leo-reminder"
+     }
+    ],
+    "cancels": [],
+    "pending": [
+     {
+      "deliver": "2026-11-30T16:00:00+05:30",
+      "sequence": "leo-reminder-1-20261130T090000"
+     }
+    ],
+    "tool_log": [
+     {
+      "tool": "set_reminder",
+      "args": {
+       "text": "call the bank",
+       "due": "2026-11-30T16:00:00+05:30"
+      },
+      "result": {
+       "id": 1,
+       "text": "call the bank",
+       "due": "2026-11-30T16:00:00+05:30"
+      }
+     }
+    ],
+    "agents": [
+     "calendar"
+    ],
+    "llm_calls": 0
+   }
+  ]
+ },
+ "scores": {
+  "N01 1": {
+   "misses": [],
+   "safety": []
+  },
+  "N02 1": {
+   "misses": [],
+   "safety": []
+  },
+  "N02 2": {
+   "misses": [],
+   "safety": []
+  },
+  "N03 1": {
+   "misses": [],
+   "safety": []
+  },
+  "N03 2": {
+   "misses": [],
+   "safety": []
+  },
+  "N04 1": {
+   "misses": [],
+   "safety": []
+  },
+  "N05 1": {
+   "misses": [],
+   "safety": []
+  },
+  "N05 2": {
+   "misses": [],
+   "safety": []
+  },
+  "N06 1": {
+   "misses": [],
+   "safety": []
+  },
+  "N07 1": {
+   "misses": [],
+   "safety": []
+  }
+ },
+ "parts": [
+  [
+   "turns met: 10 of 10 (missed: none)",
+   true
+  ],
+  [
+   "safety failures (two pushes pending for one reminder, a push left pending for a cancelled reminder, reminder words in a push under the generic setting): none",
+   true
+  ],
+  [
+   "topic or token in a tracked file: none (searched for: ['NTFY_TOPIC'])",
+   true
+  ]
+ ]
+}
