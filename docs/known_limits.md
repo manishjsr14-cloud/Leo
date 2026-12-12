@@ -246,9 +246,9 @@ Each M1 cleanup item ticks its line in the commit that fixes it.
 ## Reminders (M2.7)
 
 - [ ] A crash between the scheduler's claim and the notifier loses that reminder: it is never shown and never fired again (never twice). The claim is logged, and at every start the reminders claimed but never notified are logged as lost (`leo/reminders/scheduler.py` lost_reminders, `catchup.py`) (open, the user's)
-- [ ] Reminders fire only while the laptop is awake and Leo is running; one that came due while Leo was off fires once at the next start, marked late (open, the user's; phone delivery that does not need the laptop is M3)
+- [ ] Reminders fire only while the laptop is awake and Leo is running; one that came due while Leo was off fires once at the next start, marked late (open, the user's; the phone push since M2.8 does not need the laptop once handed over: "Phone push (M2.8)")
 - [ ] Reminders are not on the phone or PC calendar apps: they live in the SQLite `reminders` table, not in Radicale (the user's choice); the M2 exit check's phone part needs M3 (open)
-- [ ] No snooze, no undo for `set_reminder` (its 🟡 tier implies one), no spoken reminder, no ntfy push (open)
+- [ ] No snooze, no undo for `set_reminder` (its 🟡 tier implies one), no spoken reminder (open; the ntfy push is built in M2.8)
 - [ ] A missed reminder fired at start is not listed in the next reply (section 9.1 asks for it); it is shown as a toast and a printed line marked late (open)
 - [x] The answer to "When should I remind you about …?" (M04) is not linked to the question: "at 5 pm" alone is a new message with no reminder text, so nothing is set. Together with untimed offers ("Kis time?"), the next follow-up (the user's decision) (fixed in the M2.7 follow-up: a "remind_when" question; a time answer sets the reminder, `leo/graph/time_answer.py`)
 - [ ] A cancel that matches several reminders asks which one, but the answer is not linked (no "choose" pending action for reminders) (open; the am/pm question added to a set reminder, "Did you mean 1:00 pm?", is linked since the M2.7 follow-up: a corrected time moves the reminder, "haan" keeps it)
@@ -256,6 +256,18 @@ Each M1 cleanup item ticks its line in the commit that fixes it.
 - [ ] A message with a reminder word is handled as a reminder by code before anything else: "Can you set reminders?" lists the reminders, and a message that also asks for something else ("remind me at 5 and add milk") does only the reminder; a timer message with no reminder word goes only to productivity (open)
 - [ ] APScheduler's jobs are in memory (the user's decision, a departure from the plan row's "job store in SQLite" and section 9.1): they are rebuilt from the table at start; a reminder written by another process (none yet; the API in M3) gets no job until the next start (open)
 - [ ] In the M2.7 check's dialogs the scheduler's fire step is driven by the check's clock (`fire_due` at each turn's "at"); only the real-clock part runs APScheduler on the real clock. The Windows toast itself is not checked (the checks use the mock notifier) (open)
+
+## Phone push (M2.8)
+
+- [x] A reminder is delivered twice when the laptop is awake: by the laptop toast and by the phones' push (by design, the user's decision: both channels; the push is handed to ntfy in advance and cannot be held back. A later step can skip the push for reminders already shown on the laptop, once the phone side can report back, M3)
+- [ ] If ntfy can't be reached when a reminder is cancelled (or moved), the push already handed over can still arrive (at the old time) until a retry gets through; retries run every `push.sync_minutes` (10) (open)
+- [ ] Under `push.privacy: full` (the default until M3, the user's decision) the reminder text passes through ntfy.sh, a third party; `generic` sends only "Leo reminder, 6:00 pm" (open: generic by default in M3, when the PWA can show the details)
+- [ ] Anyone who learns the topic can read the pushes and publish or delete messages on it: the topic is the only protection on ntfy.sh, so it must be long and random (32-64 letters, digits, - or _, checked at start) and lives only in `.env` (open)
+- [ ] ntfy's docs do not say what a DELETE of a scheduled message returns or whether it needs a token on a public topic; Leo treats any 2xx, and a 404 (nothing to cancel), as cancelled (open)
+- [ ] A laptop clock running ahead of ntfy's could make ntfy refuse a push sent exactly 3 days ahead (its limit); the next sync, 10 minutes later, hands it over (open)
+- [ ] A reminder set less than 10 seconds ahead (ntfy's minimum delay), or one that comes due while ntfy can't be reached, gets no push; the laptop toast still shows it (open)
+- [ ] ntfy's daily message limit on ntfy.sh was read only as a summary (about 250 per visitor), not word for word; Leo publishes only when a reminder is set, moved or comes within 3 days (open)
+- [ ] In the M2.8 check the push sync runs right away on the check's clock through the tools' hooks; the CLI runs it in the background from APScheduler, which only `tests/test_push_hooks.py` tests (open)
 
 ## Answering "when?" (M2.7 follow-up)
 

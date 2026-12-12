@@ -4,7 +4,7 @@ Instructions for Claude Code (and any other coding agent) working in this reposi
 
 ## Current task
 
-- Work only on: **M2.3 language cleanup (code decides, no model call: "Update:" heading, request words used as nouns, "kitne baje" / "what time" named-event questions, "hum / hamara / humne / we / our" first person for memory, the parser's questions in the message's language, time-answer endings, "ok" / "thanks" with nothing pending, capability questions), check set J01-J12** (update this line before every session, e.g. `M1.2`).
+- Work only on: **M2.8 phone push with ntfy (delayed messages for reminders within 3 days, moved and cancelled with them, exactly one per reminder, retried when ntfy can't be reached, full / generic privacy setting), check set N01-N07 and the manual check on both phones** (update this line before every session, e.g. `M1.2`).
 - Task details are in `IMPLEMENTATION_PLAN.md`. Design details are in `docs/architecture.md`; requirements are in `docs/problem_statement.md`.
 - If the plan and the architecture disagree, stop and ask. Do not pick one silently.
 
