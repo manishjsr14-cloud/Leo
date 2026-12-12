@@ -113,6 +113,7 @@ def report(run: dict, data: dict, config) -> list[str]:
 # Run the check and write the report files.
 def main() -> None:
     guard_ollama()  # refuse another Ollama version unless --accept-ollama
+    sys.stdout.reconfigure(encoding="utf-8")  # progress lines may hold a reply's emoji
     check_tracing.start("m2_9_birthday_check", Path(sys.argv[1]).name)  # env:check
     stem = Path(sys.argv[1])
     md, js = stem.parent / f"{stem.name}.md", stem.parent / f"{stem.name}.json"
