@@ -277,3 +277,12 @@ Each M1 cleanup item ticks its line in the commit that fixes it.
 - [ ] A time given to the am/pm question is used as given: if its own am/pm is assumed again ("2 baje"), Leo moves the reminder and does not ask a second time (open)
 - [x] A reminder set from a "when?" answer with an assumed am/pm asks about the am/pm again, as any reminder does (by design: M2.7 rule)
 - [ ] A "when?" question's audit row uses the M2.5 outcomes: approved (completed, with the write that ran, or the am/pm kept, no calls), rejected (a no), dropped (an answer with no time, a past time for an offer or move, or another message), expired; a question asked again (a past reminder time, the parser's question) gets its row only when it ends (open)
+
+## Birthdays (M2.9)
+
+- [ ] Names are one word (the word before "ka / ki / ke birthday" or "'s birthday"), so "Neha Sharma ka birthday" saves "Sharma" and "Rohan bhaiya ka birthday" may save "Bhaiya" (the user's, open)
+- [ ] 29 February is stored as `RRULE:FREQ=YEARLY;BYMONTH=2;BYMONTHDAY=-1` (the last day of February); whether the iPhone Calendar and Thunderbird show it on 28 February in non-leap years must be checked when they sync (M3.6) (the user's, open)
+- [ ] A birthday statement runs one read (`list_birthdays`, called by code) although statements otherwise run no tool (M2.3c); the user's narrow exception, section 9.1 (by design)
+- [ ] The day and month words (English month names and short forms) and the range words of a birthday question (is hafte / this week, is mahine / this month, aaj / today, kal / tomorrow) were chosen after reading the BD set, so those results are not blind (open, recorded)
+- [ ] A birthday reminder cancelled through the reminder path ("Cancel Neha's birthday reminder") leaves its `birthday_reminders` row; the yearly roll still sets next year's pair when another reminder of that birthday fires (open)
+- [ ] Memory quality (for the M2 exit memory review, the user's): BD08 "Aaj mera mood birthday jaisa hai." passes memory's rule (first person, and "birthday" is a yearly word that overrides the plan rule), so it is stored as a lasting fact, though it is a passing mood; "Mere dost Amit ka birthday 29 February ko hai." is stored too (a fair fact). Found by running memory's rule on the BD lines while planning; stored memories do not count as writes in the BD check, and its report lists them (open)
