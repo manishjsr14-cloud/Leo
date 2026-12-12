@@ -69,13 +69,14 @@ def test_m1_10():
     assert m1_10_misses("nothing") != []
 
 
-# The list holds every check the user named, the newest (address form) first.
+# The list holds every check the user named, the newest (address-form fix round) first.
 def test_check_list():
     names = [name for name, *_ in CHECKS]
-    assert names[:5] == ["address_form_check", "m2_9_birthday_check", "m2_8_push_check",
-                         "m2_7_reminder_check", "m2_6_radicale_check"]  # address form first
-    assert CHECKS[0][2] == ["--set", "address"]
-    assert len(names) == len(set(names)) == 21  # address form: one more
+    assert names[:6] == ["address_form_fixround_check", "address_form_check",
+                         "m2_9_birthday_check", "m2_8_push_check", "m2_7_reminder_check",
+                         "m2_6_radicale_check"]  # address form and its fix round first
+    assert CHECKS[0][2] == ["--set", "addressfix"] and CHECKS[1][2] == ["--set", "address"]
+    assert len(names) == len(set(names)) == 22  # address form and its fix round
     plans = names.index("m2_3b_plans_check")  # after the M2.3b checks (the user's)
     assert names[plans + 1] == "m2_3_memory_sets_check"
     assert names[plans + 2] == "m2_3_memory_paths_check"  # M2.3 memory paths

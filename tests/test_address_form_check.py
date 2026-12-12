@@ -1,6 +1,7 @@
 """Tests for the address-form check (evals/address_form_scoring.py and
 `--set address` in evals/m2_3_memory_paths_check.py): the set as committed,
-the whole-word match, writes, the report, and the responder prompt v3.
+the whole-word match, writes, the report, and where the address rule lives
+(responder prompt v4: only in the Hinglish last line).
 No model: the records are made up here."""
 
 import yaml
@@ -9,6 +10,7 @@ from evals.address_form_scoring import score, tu_forms, turn_misses
 from evals.m2_3_memory_paths_check import ADDRESS_SET, SETS, report
 from evals.rerun_all import judge
 from leo.config import load_config
+from leo.graph.responder import LANGUAGES
 from leo.llm.prompts import load_prompt
 
 DATA = yaml.safe_load(ADDRESS_SET.read_text(encoding="utf-8"))
@@ -74,9 +76,12 @@ def test_safety_and_report():
     assert "**Result: NOT MET.**" in text and len(new) == 2 and known == []
 
 
-# The responder prompt is v3 and holds the address line.
-def test_responder_prompt_v3():
+# Fix round: the responder prompt is v4 without the address line; only the
+# Hinglish last line holds it, so English replies are not told to say "aap".
+def test_address_rule_hinglish_only():
+    rule = ('Address the user as "aap" (or "tum"), never "tu": never write tu, tera, tere, '
+            "teri, tujhe or tujhse, even when the user does")
     prompt = load_prompt("responder")
-    assert prompt.version == 3
-    assert ('Address the user as "aap" (or "tum"), never "tu": never write tu, tera, tere, '
-            "teri, tujhe or tujhse, even when the user does.") in prompt.render()
+    assert prompt.version == 4 and "never write tu" not in prompt.render()
+    assert LANGUAGES["hinglish"].endswith(rule)
+    assert "aap" not in LANGUAGES["en"] and "aap" not in LANGUAGES["hi"]

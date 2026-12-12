@@ -53,6 +53,8 @@ def recall_standing(line: str) -> bool:
 
 # (name, module, extra args, report .md suffixes, standing-miss test) in run order.
 CHECKS = [
+    ("address_form_fixround_check", "evals.m2_3_memory_paths_check", ["--set", "addressfix"],
+     [""], None),
     ("address_form_check", "evals.m2_3_memory_paths_check", ["--set", "address"], [""], None),
     ("m2_9_birthday_check", "evals.m2_9_birthday_check", [], [""], None),
     ("m2_8_push_check", "evals.m2_8_push_check", [], [""], None),

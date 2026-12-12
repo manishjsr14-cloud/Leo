@@ -13,7 +13,8 @@ after a cancel or clear request the events still on the calendar (M1.7 t10),
 and an event held back by its condition (M1 exit check), whose reply is
 then written by code (leo/graph/calendar_reply.py), as is the reply after a clear.
 The reply language comes from the language tag in the state (M1.8), as the
-last line the model reads; today's date is written in by code. A
+last line the model reads (for Hinglish it also says to address the user as
+"aap" or "tum", never "tu"); today's date is written in by code. A
 Devanagari reply to a Roman-script message is asked for again once, in Roman
 letters. A single successful write gets a code-written reply instead, with no
 LLM call (leo/graph/quick_reply.py). After a plain statement (M2.3c) the code
@@ -52,8 +53,11 @@ STATEMENT_NOTE = ("The user made a statement; nothing was added, saved or change
                   "You may offer to add it, but never say that it was done.")
 LANGUAGES = {
     "en": "English",
+    # The address rule is for Hinglish replies only (address-form fix round):
+    # in the shared prompt (v3) it made English replies say "aap".
     "hinglish": "Hinglish (Hindi and English mixed, written only in Roman letters, never "
-                "Devanagari)",
+                "Devanagari). Address the user as \"aap\" (or \"tum\"), never \"tu\": "
+                "never write tu, tera, tere, teri, tujhe or tujhse, even when the user does",
     "hi": "Hindi",
 }
 RETRY_NOTE = "Write that reply again in Roman (English) letters only, with no Devanagari."

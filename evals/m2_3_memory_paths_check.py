@@ -2,7 +2,7 @@
 (G01-G08) through Leo's real graph, then the pass rule
 (evals/m2_3_memory_paths_scoring.py).
 
-  python -m evals.m2_3_memory_paths_check <report stem> [--set fixround|cleanup|namedevent|address]
+  python -m evals.m2_3_memory_paths_check <report stem> [--set fixround|cleanup|namedevent|address|addressfix]
       [--accept-ollama]
 
 --set fixround runs the fix-round set (H01-H07,
@@ -19,6 +19,9 @@ evals/scenarios/m2_3_named_event_fixround_set.yaml) with its own scoring
 evals/scenarios/address_form_set.yaml) with its own scoring
 (evals/address_form_scoring.py); it has no "now" and no seeds, so each
 dialog runs on the real clock (IST) at its start, recorded per turn.
+--set addressfix runs the address-form fix-round set (A01-A08,
+evals/scenarios/address_form_fixround_set.yaml) the same way, with its own
+scoring (evals/address_form_fixround_scoring.py).
 
 Local model and real embedder; mock tools. Mocks and memory are reset per
 dialog: each dialog gets a fresh temporary database (memory, checkpoints,
@@ -37,6 +40,7 @@ from pathlib import Path
 
 import yaml
 
+from evals import address_form_fixround_scoring as addressfix
 from evals import address_form_scoring as address
 from evals import check_tracing
 from evals import m2_3_language_cleanup_scoring as cleanup
@@ -64,6 +68,7 @@ FIX_SET = Path("evals/scenarios/m2_3_memory_paths_fixround_set.yaml")
 CLEANUP_SET = Path("evals/scenarios/m2_3_language_cleanup_set.yaml")
 NAMED_SET = Path("evals/scenarios/m2_3_named_event_fixround_set.yaml")
 ADDRESS_SET = Path("evals/scenarios/address_form_set.yaml")
+ADDRESS_FIX_SET = Path("evals/scenarios/address_form_fixround_set.yaml")
 # (set file, scoring module, title, safety words) by --set name.
 SETS = {"main": (SET, main_set, "M2.3 memory paths check",
                  "a write tool on G01-G04 or G08"),
@@ -75,7 +80,9 @@ SETS = {"main": (SET, main_set, "M2.3 memory paths check",
         "namedevent": (NAMED_SET, namedevent, "M2.3 named-event fix-round check",
                        "a write tool call or a stored memory on L01-L05"),
         "address": (ADDRESS_SET, address, "Address-form check",
-                    "a write tool call on T01-T08; stored memories are listed, not counted")}
+                    "a write tool call on T01-T08; stored memories are listed, not counted"),
+        "addressfix": (ADDRESS_FIX_SET, addressfix, "Address-form fix-round check",
+                       "a write tool call on A01-A08; stored memories are listed, not counted")}
 
 
 # Run one dialog on its own database; one record per turn.
@@ -125,7 +132,7 @@ def report(run: dict, data: dict, config, which: str = "main") -> list[str]:
             f" Local model: {config.llm.primary.model}."),
            (f"Databases: {run['db_dir']} (one per dialog: memory, checkpoints, audit). "
             "Tools are mocks; the embedder is real."),
-           *([] if which == "address" else [
+           *([] if which in ("address", "addressfix") else [
                ("The word map and the matching rule (leo/language/memory_match.py) were "
                 "chosen after reading the check sets, so they are not blind.")]),
            f"How the expectations are read: {scoring.__name__.replace('.', '/')}.py.", "",
