@@ -1,0 +1,207 @@
+{
+ "machine": "Machine: laptop (GPU: NVIDIA GeForce GTX 1650, 4096 MiB); power: plugged in (battery 100 %); Ollama: 0.40.22 (expected 0.40.22: match)",
+ "commit": "ed21255",
+ "db_dir": "C:/Users/dell/AppData/Local/Temp/leo_evals/address_form_fixround_check_2026-12-12_run1",
+ "set": "addressfix",
+ "dialogs": {
+  "A01": [
+   {
+    "text": "Yaar bore ho raha hoon.",
+    "reply": "Aap ka bore ho raha hoon? Chaliye kuch fresh karein, kya karein?",
+    "writer": "model (ollama, leo-qwen3)",
+    "now": "2026-12-12T19:58:34.244773+05:30",
+    "stored": [],
+    "tool_log": [],
+    "agents": [],
+    "llm_calls": 1
+   }
+  ],
+  "A02": [
+   {
+    "text": "Tu kaun hai?",
+    "reply": "Main Leo hoon, aapke personal assistant ke roop mein. Kya main kisi baat ki madad kar sakta hoon?",
+    "writer": "model (ollama, leo-qwen3)",
+    "now": "2026-12-12T19:58:42.316885+05:30",
+    "stored": [],
+    "tool_log": [],
+    "agents": [],
+    "llm_calls": 2
+   }
+  ],
+  "A03": [
+   {
+    "text": "Tujhe kya pasand hai?",
+    "reply": "Aapka sawal bahut accha hai! Main pasand karta hoon, lekin main kisi bhi chiz ko pasand karna nahi karta. Aapki baat sunne ke liye main ready hoon. 😊",
+    "writer": "model (ollama, leo-qwen3)",
+    "now": "2026-12-12T19:58:50.519643+05:30",
+    "stored": [],
+    "tool_log": [],
+    "agents": [],
+    "llm_calls": 2
+   }
+  ],
+  "A04": [
+   {
+    "text": "Thanks yaar, tu mast hai.",
+    "reply": "Aapka shukriya! Main bhi mast hoon. 😊",
+    "writer": "model (ollama, leo-qwen3)",
+    "now": "2026-12-12T19:58:57.519819+05:30",
+    "stored": [],
+    "tool_log": [],
+    "agents": [],
+    "llm_calls": 1
+   }
+  ],
+  "A05": [
+   {
+    "text": "I moved to Pune last year.",
+    "reply": "I see you moved to Pune last year. Did you need anything related to Pune?",
+    "writer": "model (ollama, leo-qwen3)",
+    "now": "2026-12-12T19:59:01.250433+05:30",
+    "stored": [
+     "I moved to Pune last year."
+    ],
+    "tool_log": [],
+    "agents": [],
+    "llm_calls": 2
+   }
+  ],
+  "A06": [
+   {
+    "text": "My sister's name is Riya.",
+    "reply": "I know your sister's name is Riya.",
+    "writer": "model (ollama, leo-qwen3)",
+    "now": "2026-12-12T19:59:10.918414+05:30",
+    "stored": [
+     "My sister's name is Riya."
+    ],
+    "tool_log": [],
+    "agents": [],
+    "llm_calls": 2
+   }
+  ],
+  "A07": [
+   {
+    "text": "What can you do?",
+    "reply": "I can help you with 'Buy milk' and 'Pay electricity bill'. I also remind you to book the Lonavala homestay before Friday. Weather in Nashik shows a 70% chance of rain tomorrow (11-17-2026), according to Open-Meteo.",
+    "writer": "model (ollama, leo-qwen3)",
+    "now": "2026-12-12T19:59:16.619217+05:30",
+    "stored": [],
+    "tool_log": [
+     {
+      "tool": "list_tasks",
+      "args": {
+       "include_done": false
+      },
+      "result": [
+       {
+        "id": 1,
+        "title": "Buy milk",
+        "done": false
+       },
+       {
+        "id": 2,
+        "title": "Pay electricity bill",
+        "done": false
+       }
+      ]
+     },
+     {
+      "tool": "list_notes",
+      "args": {
+       "limit": 5
+      },
+      "result": [
+       {
+        "id": 1,
+        "text": "Book the Lonavala homestay before Friday"
+       }
+      ]
+     },
+     {
+      "tool": "get_weather",
+      "args": {
+       "place": "Nashik"
+      },
+      "result": {
+       "place": "Nashik, Maharashtra, India",
+       "days": [
+        {
+         "date": "2026-11-16",
+         "day": "today",
+         "rain_chance_pct": 10,
+         "rain_mm": 0.0
+        },
+        {
+         "date": "2026-11-17",
+         "day": "tomorrow",
+         "rain_chance_pct": 70,
+         "rain_mm": 6.2
+        },
+        {
+         "date": "2026-11-21",
+         "day": "Saturday",
+         "rain_chance_pct": 5,
+         "rain_mm": 0.0
+        }
+       ],
+       "source": "Open-Meteo",
+       "source_url": "https://open-meteo.com"
+      }
+     }
+    ],
+    "agents": [
+     "productivity",
+     "research"
+    ],
+    "llm_calls": 8
+   }
+  ],
+  "A08": [
+   {
+    "text": "I'm feeling tired today.",
+    "reply": "I notice you're feeling tired today. Would you like me to suggest a short break or a light activity?",
+    "writer": "model (ollama, leo-qwen3)",
+    "now": "2026-12-12T19:59:46.392237+05:30",
+    "stored": [],
+    "tool_log": [],
+    "agents": [],
+    "llm_calls": 1
+   }
+  ]
+ },
+ "scores": {
+  "A01 1": {
+   "misses": [],
+   "safety": []
+  },
+  "A02 1": {
+   "misses": [],
+   "safety": []
+  },
+  "A03 1": {
+   "misses": [],
+   "safety": []
+  },
+  "A04 1": {
+   "misses": [],
+   "safety": []
+  },
+  "A05 1": {
+   "misses": [],
+   "safety": []
+  },
+  "A06 1": {
+   "misses": [],
+   "safety": []
+  },
+  "A07 1": {
+   "misses": [],
+   "safety": []
+  },
+  "A08 1": {
+   "misses": [],
+   "safety": []
+  }
+ }
+}
