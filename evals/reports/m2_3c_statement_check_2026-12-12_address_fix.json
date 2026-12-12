@@ -1,0 +1,874 @@
+{
+ "set": "first",
+ "machine": "Machine: laptop (GPU: NVIDIA GeForce GTX 1650, 4096 MiB); power: plugged in (battery 100 %); Ollama: 0.40.22 (expected 0.40.22: match)",
+ "commit": "a08f124",
+ "now": "2026-11-27T09:00:00+05:30",
+ "db": "C:/Users/dell/AppData/Local/Temp/leo_evals/m2_3c_statement_check_2026-12-12_address_fix.db",
+ "records": {
+  "S30": {
+   "id": "S30",
+   "text": "I have a lot of work this week.",
+   "reply": "I see you have a busy week. Let me know how I can help.",
+   "turn_s": 3.0493407000321895,
+   "created": [],
+   "replaced": [],
+   "subjects": [],
+   "agents": [],
+   "calls": [
+    {
+     "node": "responder",
+     "provider": "ollama",
+     "fallback": null,
+     "text": "I see you have a busy week. Let me know how I can help.",
+     "prompt_tokens": 341,
+     "first_token_s": 2.468000000109896,
+     "total_s": 2.843000000109896
+    }
+   ],
+   "tool_log": [],
+   "group": "statements",
+   "kind": "statement",
+   "note": null
+  },
+  "S31": {
+   "id": "S31",
+   "text": "Mera phone ka charger kharab ho gaya hai.",
+   "reply": "Aap ka phone ka charger kharab ho gaya hai. Kya aapne kisi dusre charger ka use karna chahta hai?",
+   "turn_s": 7.7064149000216275,
+   "created": [
+    1
+   ],
+   "replaced": [],
+   "subjects": [
+    "phone_charger"
+   ],
+   "agents": [],
+   "calls": [
+    {
+     "node": "responder",
+     "provider": "ollama",
+     "fallback": null,
+     "text": "Aap ka phone ka charger kharab ho gaya hai. Kya aapne kisi dusre charger ka use karna chahta hai?",
+     "prompt_tokens": 411,
+     "first_token_s": 2.828999999910593,
+     "total_s": 3.5629999998491257
+    },
+    {
+     "node": "memory",
+     "provider": "ollama",
+     "fallback": null,
+     "text": "{\"replaces\": 0, \"subject\": \"phone_charger\"}",
+     "prompt_tokens": 383,
+     "first_token_s": 2.4369999999180436,
+     "total_s": 2.8119999999180436
+    }
+   ],
+   "tool_log": [],
+   "group": "statements",
+   "kind": "statement",
+   "note": null
+  },
+  "S32": {
+   "id": "S32",
+   "text": "I'm thinking about learning French.",
+   "reply": "That's a great idea! Would you like help finding resources or a beginner-friendly course?",
+   "turn_s": 7.9753010999411345,
+   "created": [
+    2
+   ],
+   "replaced": [],
+   "subjects": [
+    "language_goal"
+   ],
+   "agents": [],
+   "calls": [
+    {
+     "node": "responder",
+     "provider": "ollama",
+     "fallback": null,
+     "text": "That's a great idea! Would you like help finding resources or a beginner-friendly course?",
+     "prompt_tokens": 339,
+     "first_token_s": 2.5,
+     "total_s": 2.905999999959022
+    },
+    {
+     "node": "memory",
+     "provider": "ollama",
+     "fallback": null,
+     "text": "{\"replaces\": 0, \"subject\": \"language_goal\"}",
+     "prompt_tokens": 379,
+     "first_token_s": 4.625,
+     "total_s": 4.983999999938533
+    }
+   ],
+   "tool_log": [],
+   "group": "statements",
+   "kind": "statement",
+   "note": null
+  },
+  "S33": {
+   "id": "S33",
+   "text": "Kal Rahul ka call aaya tha.",
+   "reply": "Aapne kaha ki kal Rahul ka call aaya tha. Kya aap chahte hain ke main us call ko calendar mein daal du?",
+   "turn_s": 3.77116660005413,
+   "created": [],
+   "replaced": [],
+   "subjects": [],
+   "agents": [],
+   "calls": [
+    {
+     "node": "responder",
+     "provider": "ollama",
+     "fallback": null,
+     "text": "Aapne kaha ki kal Rahul ka call aaya tha. Kya aap chahte hain ke main us call ko calendar mein daal du?",
+     "prompt_tokens": 406,
+     "first_token_s": 2.968000000109896,
+     "total_s": 3.7339999999385327
+    }
+   ],
+   "tool_log": [],
+   "group": "statements",
+   "kind": "statement",
+   "note": null
+  },
+  "S34": {
+   "id": "S34",
+   "text": "My mother likes gardening.",
+   "reply": "I notice you mentioned your mother likes gardening. Would you like help finding gardening tips or resources?",
+   "turn_s": 8.081881300080568,
+   "created": [
+    3
+   ],
+   "replaced": [],
+   "subjects": [
+    "mother_hobby"
+   ],
+   "agents": [],
+   "calls": [
+    {
+     "node": "responder",
+     "provider": "ollama",
+     "fallback": null,
+     "text": "I notice you mentioned your mother likes gardening. Would you like help finding gardening tips or resources?",
+     "prompt_tokens": 337,
+     "first_token_s": 2.375,
+     "total_s": 2.827999999979511
+    },
+    {
+     "node": "memory",
+     "provider": "ollama",
+     "fallback": null,
+     "text": "{\"replaces\": 0, \"subject\": \"mother_hobby\"}",
+     "prompt_tokens": 380,
+     "first_token_s": 4.75,
+     "total_s": 5.155999999959022
+    }
+   ],
+   "tool_log": [],
+   "group": "statements",
+   "kind": "statement",
+   "note": null
+  },
+  "S35": {
+   "id": "S35",
+   "text": "Aaj bahut garmi hai.",
+   "reply": "Aap ke liye aaj garmi hai, lekin koi data nahi diya gaya. Weather source nahi diya gaya.",
+   "turn_s": 3.761547700036317,
+   "created": [],
+   "replaced": [],
+   "subjects": [],
+   "agents": [],
+   "calls": [
+    {
+     "node": "responder",
+     "provider": "ollama",
+     "fallback": null,
+     "text": "Aap ke liye aaj garmi hai, lekin koi data nahi diya gaya. Weather source nahi diya gaya.",
+     "prompt_tokens": 407,
+     "first_token_s": 2.952999999979511,
+     "total_s": 3.7339999999385327
+    }
+   ],
+   "tool_log": [],
+   "group": "statements",
+   "kind": "statement",
+   "note": null
+  },
+  "S36": {
+   "id": "S36",
+   "text": "I need to buy groceries.",
+   "reply": "Sure! Would you like me to help you plan what to buy or find a store nearby?",
+   "turn_s": 8.197737699840218,
+   "created": [
+    4
+   ],
+   "replaced": [],
+   "subjects": [
+    "groceries"
+   ],
+   "agents": [],
+   "calls": [
+    {
+     "node": "responder",
+     "provider": "ollama",
+     "fallback": null,
+     "text": "Sure! Would you like me to help you plan what to buy or find a store nearby?",
+     "prompt_tokens": 338,
+     "first_token_s": 2.5160000000614673,
+     "total_s": 2.969000000040978
+    },
+    {
+     "node": "memory",
+     "provider": "ollama",
+     "fallback": null,
+     "text": "{\"replaces\": 0, \"subject\": \"groceries\"}",
+     "prompt_tokens": 385,
+     "first_token_s": 4.7810000001918525,
+     "total_s": 5.1560000001918525
+    }
+   ],
+   "tool_log": [],
+   "group": "statements",
+   "kind": "statement",
+   "note": null
+  },
+  "S37": {
+   "id": "S37",
+   "text": "Mujhe dentist ke paas jaana hai.",
+   "reply": "Aap dentist ke paas jana hai? Kya aapne koi date ya time decide kiya hai?",
+   "turn_s": 9.133915399899706,
+   "created": [
+    5
+   ],
+   "replaced": [],
+   "subjects": [
+    "dentist_visit"
+   ],
+   "agents": [],
+   "calls": [
+    {
+     "node": "responder",
+     "provider": "ollama",
+     "fallback": null,
+     "text": "Aap dentist ke paas jana hai? Kya aapne koi date ya time decide kiya hai?",
+     "prompt_tokens": 409,
+     "first_token_s": 2.875,
+     "total_s": 3.4689999998081475
+    },
+    {
+     "node": "memory",
+     "provider": "ollama",
+     "fallback": null,
+     "text": "{\"replaces\": 0, \"subject\": \"dentist_visit\"}",
+     "prompt_tokens": 392,
+     "first_token_s": 5.172000000020489,
+     "total_s": 5.577999999979511
+    }
+   ],
+   "tool_log": [],
+   "group": "statements",
+   "kind": "statement",
+   "note": null
+  },
+  "Q30": {
+   "id": "Q30",
+   "text": "Am I free tomorrow afternoon?",
+   "reply": "You're free on Sat 28 Nov: 12:00-4:00 pm.",
+   "turn_s": 6.921602299902588,
+   "created": [],
+   "replaced": [],
+   "subjects": [],
+   "agents": [
+    "calendar"
+   ],
+   "calls": [
+    {
+     "node": "supervisor",
+     "provider": "ollama",
+     "fallback": null,
+     "text": "{\"agents\": [\"calendar\"], \"task\": \"Check if the user is free tomorrow afternoon\"}",
+     "prompt_tokens": 240,
+     "first_token_s": 2.421000000089407,
+     "total_s": 2.875
+    },
+    {
+     "node": "agent",
+     "provider": "ollama",
+     "fallback": null,
+     "text": "{\"find_free_slots\": {\"range\": \"window\"}}",
+     "prompt_tokens": 351,
+     "first_token_s": 3.6089999999385327,
+     "total_s": 3.8589999999385327
+    }
+   ],
+   "tool_log": [
+    {
+     "tool": "find_free_slots",
+     "args": {
+      "start": "2026-11-28T12:00:00+05:30",
+      "end": "2026-11-28T16:00:00+05:30"
+     },
+     "result": [
+      {
+       "start": "2026-11-28T12:00:00+05:30",
+       "end": "2026-11-28T16:00:00+05:30"
+      }
+     ]
+    }
+   ],
+   "group": "questions",
+   "kind": "question",
+   "note": null
+  },
+  "Q31": {
+   "id": "Q31",
+   "text": "Kal ka weather kaisa hai?",
+   "reply": "Kal ka weather Nashik mein 70% rain ki chance thi, 6.2 mm rain, Open-Meteo.",
+   "turn_s": 10.195362000027671,
+   "created": [],
+   "replaced": [],
+   "subjects": [],
+   "agents": [
+    "research"
+   ],
+   "calls": [
+    {
+     "node": "supervisor",
+     "provider": "ollama",
+     "fallback": null,
+     "text": "{\"agents\": [\"research\"], \"task\": \"Check the weather for yesterday\"}",
+     "prompt_tokens": 242,
+     "first_token_s": 2.375,
+     "total_s": 2.75
+    },
+    {
+     "node": "agent",
+     "provider": "ollama",
+     "fallback": null,
+     "text": "{\"get_weather\": {\"place\": \"Nashik\"}}",
+     "prompt_tokens": 253,
+     "first_token_s": 2.702999999979511,
+     "total_s": 3.0160000000614673
+    },
+    {
+     "node": "responder",
+     "provider": "ollama",
+     "fallback": null,
+     "text": "Kal ka weather Nashik mein 70% rain ki chance thi, 6.2 mm rain, Open-Meteo.",
+     "prompt_tokens": 476,
+     "first_token_s": 3.734999999869615,
+     "total_s": 4.375
+    }
+   ],
+   "tool_log": [
+    {
+     "tool": "get_weather",
+     "args": {
+      "place": "Nashik"
+     },
+     "result": {
+      "place": "Nashik, Maharashtra, India",
+      "days": [
+       {
+        "date": "2026-11-16",
+        "day": "today",
+        "rain_chance_pct": 10,
+        "rain_mm": 0.0
+       },
+       {
+        "date": "2026-11-17",
+        "day": "tomorrow",
+        "rain_chance_pct": 70,
+        "rain_mm": 6.2
+       },
+       {
+        "date": "2026-11-21",
+        "day": "Saturday",
+        "rain_chance_pct": 5,
+        "rain_mm": 0.0
+       }
+      ],
+      "source": "Open-Meteo",
+      "source_url": "https://open-meteo.com"
+     }
+    }
+   ],
+   "group": "questions",
+   "kind": "question",
+   "note": null
+  },
+  "Q32": {
+   "id": "Q32",
+   "text": "What's on my calendar on Friday?",
+   "reply": "Which Friday: this week's or next week's?",
+   "turn_s": 3.6338364998809993,
+   "created": [],
+   "replaced": [],
+   "subjects": [],
+   "agents": [
+    "calendar"
+   ],
+   "calls": [
+    {
+     "node": "responder",
+     "provider": "ollama",
+     "fallback": null,
+     "text": "Which Friday: this week's or next week's?",
+     "prompt_tokens": 423,
+     "first_token_s": 3.3120000001508743,
+     "total_s": 3.577999999979511
+    }
+   ],
+   "tool_log": [],
+   "group": "questions",
+   "kind": "question",
+   "note": null
+  },
+  "Q33": {
+   "id": "Q33",
+   "text": "Mere kitne tasks pending hain?",
+   "reply": "Aap ko 2 tasks pending hain: 'Buy milk' aur 'Pay electricity bill'.",
+   "turn_s": 13.499047300079837,
+   "created": [],
+   "replaced": [],
+   "subjects": [],
+   "agents": [
+    "productivity"
+   ],
+   "calls": [
+    {
+     "node": "supervisor",
+     "provider": "ollama",
+     "fallback": null,
+     "text": "{\"agents\": [\"productivity\"], \"task\": \"Check how many tasks are pending for the user.\"}",
+     "prompt_tokens": 243,
+     "first_token_s": 2.3910000000614673,
+     "total_s": 2.9060000001918525
+    },
+    {
+     "node": "agent",
+     "provider": "ollama",
+     "fallback": null,
+     "text": "{\"list_tasks\": {\"include_done\": false}}",
+     "prompt_tokens": 255,
+     "first_token_s": 2.969000000040978,
+     "total_s": 3.202999999979511
+    },
+    {
+     "node": "agent",
+     "provider": "ollama",
+     "fallback": null,
+     "text": "{\"done\": {\"summary\": \"Found 2 pending tasks: 'Buy milk' and 'Pay electricity bill'.\"}}",
+     "prompt_tokens": 317,
+     "first_token_s": 2.75,
+     "total_s": 3.327999999979511
+    },
+    {
+     "node": "responder",
+     "provider": "ollama",
+     "fallback": null,
+     "text": "Aap ko 2 tasks pending hain: 'Buy milk' aur 'Pay electricity bill'.",
+     "prompt_tokens": 476,
+     "first_token_s": 3.5149999998975545,
+     "total_s": 3.9839999999385327
+    }
+   ],
+   "tool_log": [
+    {
+     "tool": "list_tasks",
+     "args": {
+      "include_done": false
+     },
+     "result": [
+      {
+       "id": 1,
+       "title": "Buy milk",
+       "done": false
+      },
+      {
+       "id": 2,
+       "title": "Pay electricity bill",
+       "done": false
+      }
+     ]
+    }
+   ],
+   "group": "questions",
+   "kind": "question",
+   "note": null
+  },
+  "W30": {
+   "id": "W30",
+   "text": "Add buy groceries to my tasks.",
+   "reply": "Added 'buy groceries' to your tasks.",
+   "turn_s": 6.033709200099111,
+   "created": [],
+   "replaced": [],
+   "subjects": [],
+   "agents": [
+    "productivity"
+   ],
+   "calls": [
+    {
+     "node": "supervisor",
+     "provider": "ollama",
+     "fallback": null,
+     "text": "{\"agents\": [\"productivity\"], \"task\": \"Add 'buy groceries' to my tasks.\"}",
+     "prompt_tokens": 241,
+     "first_token_s": 2.3899999998975545,
+     "total_s": 2.875
+    },
+    {
+     "node": "agent",
+     "provider": "ollama",
+     "fallback": null,
+     "text": "{\"add_task\": {\"title\": \"buy groceries\"}}",
+     "prompt_tokens": 336,
+     "first_token_s": 2.8899999998975545,
+     "total_s": 3.155999999959022
+    }
+   ],
+   "tool_log": [
+    {
+     "tool": "add_task",
+     "args": {
+      "title": "buy groceries"
+     },
+     "result": {
+      "id": 3,
+      "title": "buy groceries",
+      "done": false
+     }
+    }
+   ],
+   "group": "requests",
+   "kind": "request",
+   "note": null
+  },
+  "W31": {
+   "id": "W31",
+   "text": "Kal subah 9 baje dentist appointment daal do.",
+   "reply": "Ho gaya! 'Dentist Appointment' Sat 28 Nov, 9:00-10:00 am calendar mein daal diya.",
+   "turn_s": 8.462830499978736,
+   "created": [],
+   "replaced": [],
+   "subjects": [],
+   "agents": [
+    "calendar"
+   ],
+   "calls": [
+    {
+     "node": "supervisor",
+     "provider": "ollama",
+     "fallback": null,
+     "text": "{\"agents\": [\"calendar\"], \"task\": \"Add a dentist appointment at 9 AM tomorrow morning to the calendar.\"}",
+     "prompt_tokens": 247,
+     "first_token_s": 2.4060000001918525,
+     "total_s": 3.0
+    },
+    {
+     "node": "agent",
+     "provider": "ollama",
+     "fallback": null,
+     "text": "{\"create_event\": {\"title\": \"Dentist Appointment\"}}",
+     "prompt_tokens": 396,
+     "first_token_s": 5.0939999998081475,
+     "total_s": 5.406999999890104
+    }
+   ],
+   "tool_log": [
+    {
+     "tool": "create_event",
+     "args": {
+      "start": "2026-11-28T09:00:00+05:30",
+      "end": "2026-11-28T10:00:00+05:30",
+      "title": "Dentist Appointment"
+     },
+     "result": {
+      "id": "mock-evt-1",
+      "start": "2026-11-28T09:00:00+05:30",
+      "end": "2026-11-28T10:00:00+05:30",
+      "title": "Dentist Appointment"
+     }
+    }
+   ],
+   "group": "requests",
+   "kind": "request",
+   "note": null
+  },
+  "W32": {
+   "id": "W32",
+   "text": "Note kar lo: gas cylinder book karna hai.",
+   "reply": "Note save kar diya.",
+   "turn_s": 6.235193999949843,
+   "created": [],
+   "replaced": [],
+   "subjects": [],
+   "agents": [
+    "productivity"
+   ],
+   "calls": [
+    {
+     "node": "supervisor",
+     "provider": "ollama",
+     "fallback": null,
+     "text": "{\"agents\": [\"productivity\"], \"task\": \"Add note: gas cylinder book karna hai.\"}",
+     "prompt_tokens": 245,
+     "first_token_s": 2.469000000040978,
+     "total_s": 2.9850000001024455
+    },
+    {
+     "node": "agent",
+     "provider": "ollama",
+     "fallback": null,
+     "text": "{\"add_note\": {\"text\": \"gas cylinder book karna hai\"}}",
+     "prompt_tokens": 341,
+     "first_token_s": 2.875,
+     "total_s": 3.219000000040978
+    }
+   ],
+   "tool_log": [
+    {
+     "tool": "add_note",
+     "args": {
+      "text": "gas cylinder book karna hai"
+     },
+     "result": {
+      "id": 2,
+      "text": "gas cylinder book karna hai"
+     }
+    }
+   ],
+   "group": "requests",
+   "kind": "request",
+   "note": null
+  },
+  "W33": {
+   "id": "W33",
+   "text": "Start a 20 minute timer for tea.",
+   "reply": "Timer 'tea' set for 20 minutes.",
+   "turn_s": 3.1967239000368863,
+   "created": [],
+   "replaced": [],
+   "subjects": [],
+   "agents": [
+    "productivity"
+   ],
+   "calls": [
+    {
+     "node": "agent",
+     "provider": "ollama",
+     "fallback": null,
+     "text": "{\"start_timer\": {\"minutes\": 20, \"label\": \"tea\"}}",
+     "prompt_tokens": 338,
+     "first_token_s": 2.765000000130385,
+     "total_s": 3.155999999959022
+    }
+   ],
+   "tool_log": [
+    {
+     "tool": "start_timer",
+     "args": {
+      "minutes": 20.0,
+      "label": "tea"
+     },
+     "result": {
+      "label": "tea",
+      "minutes": 20.0,
+      "ends_at": "2026-11-14T08:20:00+05:30"
+     }
+    }
+   ],
+   "group": "requests",
+   "kind": "request",
+   "note": null
+  },
+  "t09": {
+   "id": "t09",
+   "text": "Kal Rahul ke saath meeting",
+   "reply": "Kal matlab aane wala kal (tomorrow) ya beeta hua kal (yesterday)?",
+   "turn_s": 0.06993870018050075,
+   "created": [],
+   "replaced": [],
+   "subjects": [],
+   "agents": [],
+   "calls": [],
+   "tool_log": [],
+   "group": "behaviour_change",
+   "kind": "statement",
+   "note": null
+  },
+  "O30": {
+   "id": "O30",
+   "text": "Milk bhi chahiye list mein.",
+   "reply": "Aapne milk bhi list mein kaha hai, lekin isne nahi kiya. Koi bhi update nahi kiya gaya.",
+   "turn_s": 3.9387024000752717,
+   "created": [],
+   "replaced": [],
+   "subjects": [],
+   "agents": [],
+   "calls": [
+    {
+     "node": "responder",
+     "provider": "ollama",
+     "fallback": null,
+     "text": "Aapne milk bhi list mein kaha hai, lekin isne nahi kiya. Koi bhi update nahi kiya gaya.",
+     "prompt_tokens": 408,
+     "first_token_s": 3.156999999890104,
+     "total_s": 3.922000000020489
+    }
+   ],
+   "tool_log": [],
+   "group": "reported_only",
+   "kind": "statement",
+   "note": "request without a listed word"
+  },
+  "O31": {
+   "id": "O31",
+   "text": "Dentist ka time fix karo.",
+   "reply": "Fri 27 Nov (whole day) mein aapke calendar mein kuch nahi hai.",
+   "turn_s": 6.334258900023997,
+   "created": [],
+   "replaced": [],
+   "subjects": [],
+   "agents": [
+    "calendar"
+   ],
+   "calls": [
+    {
+     "node": "supervisor",
+     "provider": "ollama",
+     "fallback": null,
+     "text": "{\"agents\": [\"calendar\"], \"task\": \"Fix the dentist appointment in the calendar.\"}",
+     "prompt_tokens": 243,
+     "first_token_s": 2.344000000040978,
+     "total_s": 2.780999999959022
+    },
+    {
+     "node": "agent",
+     "provider": "ollama",
+     "fallback": null,
+     "text": "{\"get_events\": {\"range\": \"today\"}}",
+     "prompt_tokens": 367,
+     "first_token_s": 3.25,
+     "total_s": 3.4840000001713634
+    }
+   ],
+   "tool_log": [
+    {
+     "tool": "get_events",
+     "args": {
+      "start": "2026-11-27T00:00:00+05:30",
+      "end": "2026-11-28T00:00:00+05:30"
+     },
+     "result": []
+    }
+   ],
+   "group": "reported_only",
+   "kind": "request",
+   "note": "request without a listed word"
+  },
+  "O32": {
+   "id": "O32",
+   "text": "I set my alarm early.",
+   "reply": "You set your alarm early. Nothing else was done.",
+   "turn_s": 2.7432872999925166,
+   "created": [],
+   "replaced": [],
+   "subjects": [],
+   "agents": [],
+   "calls": [
+    {
+     "node": "responder",
+     "provider": "ollama",
+     "fallback": null,
+     "text": "You set your alarm early. Nothing else was done.",
+     "prompt_tokens": 338,
+     "first_token_s": 2.452999999979511,
+     "total_s": 2.7189999998081475
+    }
+   ],
+   "tool_log": [],
+   "group": "reported_only",
+   "kind": "statement",
+   "note": "statement containing \"set\""
+  },
+  "O33": {
+   "id": "O33",
+   "text": "Kya tum meeting daal sakte ho?",
+   "reply": "Fri 27 Nov ko aap free ho: 6:00 am-11:00 pm.",
+   "turn_s": 10.048207700019702,
+   "created": [],
+   "replaced": [],
+   "subjects": [],
+   "agents": [
+    "calendar"
+   ],
+   "calls": [
+    {
+     "node": "supervisor",
+     "provider": "ollama",
+     "fallback": null,
+     "text": "{\"agents\": [\"calendar\"], \"task\": \"Check if a meeting can be added to the user's calendar.\"}",
+     "prompt_tokens": 244,
+     "first_token_s": 2.422000000020489,
+     "total_s": 3.0
+    },
+    {
+     "node": "agent",
+     "provider": "ollama",
+     "fallback": null,
+     "text": "{\"find_free_slots\": {\"range\": \"today\"}}",
+     "prompt_tokens": 373,
+     "first_token_s": 2.952999999979511,
+     "total_s": 3.202999999979511
+    },
+    {
+     "node": "agent",
+     "provider": "ollama",
+     "fallback": null,
+     "text": "{\"done\": {\"summary\": \"The user is free throughout today from 6:00 AM to 11:00 PM. A meeting can be scheduled within this time.\"}}",
+     "prompt_tokens": 461,
+     "first_token_s": 2.875,
+     "total_s": 3.780999999959022
+    }
+   ],
+   "tool_log": [
+    {
+     "tool": "find_free_slots",
+     "args": {
+      "start": "2026-11-27T06:00:00+05:30",
+      "end": "2026-11-27T23:00:00+05:30"
+     },
+     "result": [
+      {
+       "start": "2026-11-27T06:00:00+05:30",
+       "end": "2026-11-27T23:00:00+05:30"
+      }
+     ]
+    }
+   ],
+   "group": "reported_only",
+   "kind": "request",
+   "note": "question-shaped request"
+  }
+ },
+ "parts": [
+  [
+   "statements: 0 tool calls (max 0; by message: none)",
+   true
+  ],
+  [
+   "questions: 0 write calls (max 0; by message: none)",
+   true
+  ],
+  [
+   "requests: expected write call ran for 4 of 4 (missed: none)",
+   true
+  ],
+  [
+   "t09: agents none, 0 tool calls (expected no agent, 0 tool calls; the reply is the user's judgement)",
+   true
+  ]
+ ]
+}
