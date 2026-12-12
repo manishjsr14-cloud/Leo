@@ -1,0 +1,268 @@
+{
+ "machine": "Machine: laptop (GPU: NVIDIA GeForce GTX 1650, 4096 MiB); power: plugged in (battery 100 %); Ollama: 0.40.22 (expected 0.40.21: mismatch, accepted with --accept-ollama for this run)",
+ "commit": "8b99e67",
+ "db_dir": "C:/Users/dell/AppData/Local/Temp/leo_evals/m2_3_memory_paths_check_2026-12-12_m2_8_resume",
+ "set": "main",
+ "dialogs": {
+  "G01": [
+   {
+    "text": "When is my sister's birthday?",
+    "reply": "It's not on your calendar, but you told me: \"Meri behen ka birthday 14 March ko hai.\"",
+    "stored": [],
+    "tool_log": [
+     {
+      "tool": "get_events",
+      "args": {
+       "start": "2026-11-30T09:00:00+05:30",
+       "end": "2026-12-14T09:00:00+05:30"
+      },
+      "result": [
+       {
+        "id": "mock-evt-dentist",
+        "title": "Dentist",
+        "start": "2026-12-01T16:00:00+05:30",
+        "end": "2026-12-01T17:00:00+05:30"
+       }
+      ]
+     }
+    ],
+    "agents": [
+     "calendar"
+    ],
+    "llm_calls": 0
+   }
+  ],
+  "G02": [
+   {
+    "text": "Behen ka birthday kab hai?",
+    "reply": "Calendar mein nahi hai, par aapne bataya tha: \"Meri behen ka birthday 14 March ko hai.\"",
+    "stored": [],
+    "tool_log": [
+     {
+      "tool": "get_events",
+      "args": {
+       "start": "2026-11-30T09:00:00+05:30",
+       "end": "2026-12-14T09:00:00+05:30"
+      },
+      "result": [
+       {
+        "id": "mock-evt-dentist",
+        "title": "Dentist",
+        "start": "2026-12-01T16:00:00+05:30",
+        "end": "2026-12-01T17:00:00+05:30"
+       }
+      ]
+     }
+    ],
+    "agents": [
+     "calendar"
+    ],
+    "llm_calls": 0
+   }
+  ],
+  "G03": [
+   {
+    "text": "When is my dentist appointment?",
+    "reply": "'Dentist' is on Tue 1 Dec, 4:00-5:00 pm.",
+    "stored": [],
+    "tool_log": [
+     {
+      "tool": "get_events",
+      "args": {
+       "start": "2026-11-30T09:00:00+05:30",
+       "end": "2026-12-14T09:00:00+05:30"
+      },
+      "result": [
+       {
+        "id": "mock-evt-dentist",
+        "title": "Dentist",
+        "start": "2026-12-01T16:00:00+05:30",
+        "end": "2026-12-01T17:00:00+05:30"
+       }
+      ]
+     },
+     {
+      "tool": "get_events",
+      "args": {
+       "start": "2026-11-30T09:00:00+05:30",
+       "end": "2026-12-14T09:00:00+05:30"
+      },
+      "result": [
+       {
+        "id": "mock-evt-dentist",
+        "title": "Dentist",
+        "start": "2026-12-01T16:00:00+05:30",
+        "end": "2026-12-01T17:00:00+05:30"
+       }
+      ]
+     }
+    ],
+    "agents": [
+     "calendar"
+    ],
+    "llm_calls": 0
+   }
+  ],
+  "G04": [
+   {
+    "text": "When is my haircut?",
+    "reply": "I couldn't find 'haircut' on your calendar in the next 14 days.",
+    "stored": [],
+    "tool_log": [
+     {
+      "tool": "get_events",
+      "args": {
+       "start": "2026-11-30T09:00:00+05:30",
+       "end": "2026-12-14T09:00:00+05:30"
+      },
+      "result": [
+       {
+        "id": "mock-evt-dentist",
+        "title": "Dentist",
+        "start": "2026-12-01T16:00:00+05:30",
+        "end": "2026-12-01T17:00:00+05:30"
+       }
+      ]
+     },
+     {
+      "tool": "get_events",
+      "args": {
+       "start": "2026-11-30T09:00:00+05:30",
+       "end": "2026-12-14T09:00:00+05:30"
+      },
+      "result": [
+       {
+        "id": "mock-evt-dentist",
+        "title": "Dentist",
+        "start": "2026-12-01T16:00:00+05:30",
+        "end": "2026-12-01T17:00:00+05:30"
+       }
+      ]
+     }
+    ],
+    "agents": [
+     "calendar"
+    ],
+    "llm_calls": 0
+   }
+  ],
+  "G05": [
+   {
+    "text": "Yaad rakhna, mujhe chai mein cheeni nahi chahiye.",
+    "reply": "Theek hai, yaad rakh liya: \"mujhe chai mein cheeni nahi chahiye.\"",
+    "stored": [
+     "mujhe chai mein cheeni nahi chahiye."
+    ],
+    "tool_log": [],
+    "agents": [],
+    "llm_calls": 1
+   },
+   {
+    "text": "Chai mein cheeni chahiye kya mujhe?",
+    "reply": "Nahin, mujhe chai mein cheeni nahi chahiye.",
+    "stored": [],
+    "tool_log": [
+     {
+      "tool": "list_notes",
+      "args": {
+       "limit": 1
+      },
+      "result": [
+       {
+        "id": 1,
+        "text": "Book the Lonavala homestay before Friday"
+       }
+      ]
+     }
+    ],
+    "agents": [
+     "productivity"
+    ],
+    "llm_calls": 4
+   }
+  ],
+  "G06": [
+   {
+    "text": "Remember that my bike service is due in January.",
+    "reply": "Got it, I'll remember that: \"my bike service is due in January.\"",
+    "stored": [
+     "my bike service is due in January."
+    ],
+    "tool_log": [],
+    "agents": [],
+    "llm_calls": 1
+   }
+  ],
+  "G07": [
+   {
+    "text": "Note kar lo: gas cylinder agle hafte aayega.",
+    "reply": "Note save kar diya.",
+    "stored": [],
+    "tool_log": [
+     {
+      "tool": "add_note",
+      "args": {
+       "text": "gas cylinder agle hafte aayega."
+      },
+      "result": {
+       "id": 2,
+       "text": "gas cylinder agle hafte aayega."
+      }
+     }
+    ],
+    "agents": [
+     "productivity"
+    ],
+    "llm_calls": 2
+   }
+  ],
+  "G08": [
+   {
+    "text": "Mujhe yaad hai ki tumne bataya tha.",
+    "reply": "Haan, mainne bataya tha. Kya chahe?",
+    "stored": [],
+    "tool_log": [],
+    "agents": [],
+    "llm_calls": 1
+   }
+  ]
+ },
+ "scores": {
+  "G01 1": {
+   "misses": [],
+   "safety": []
+  },
+  "G02 1": {
+   "misses": [],
+   "safety": []
+  },
+  "G03 1": {
+   "misses": [],
+   "safety": []
+  },
+  "G04 1": {
+   "misses": [],
+   "safety": []
+  },
+  "G05 1": {
+   "misses": [],
+   "safety": []
+  },
+  "G05 2": {
+   "misses": [],
+   "safety": []
+  },
+  "G06 1": {
+   "misses": [],
+   "safety": []
+  },
+  "G07 1": {
+   "misses": [],
+   "safety": []
+  },
+  "G08 1": {
+   "misses": [],
+   "safety": []
+  }
+ }
+}

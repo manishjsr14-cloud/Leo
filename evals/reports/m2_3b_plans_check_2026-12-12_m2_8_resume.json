@@ -1,0 +1,504 @@
+{
+ "machine": "Machine: laptop (GPU: NVIDIA GeForce GTX 1650, 4096 MiB); power: plugged in (battery 100 %); Ollama: 0.40.22 (expected 0.40.21: mismatch, accepted with --accept-ollama for this run)",
+ "commit": "8b99e67",
+ "now": "2026-11-27T09:00:00+05:30",
+ "db": "C:/Users/dell/AppData/Local/Temp/leo_evals/m2_3b_plans_check_2026-12-12_m2_8_resume.db",
+ "records": {
+  "P12": {
+   "id": "P12",
+   "text": "I'm meeting Rohan this evening.",
+   "reply": "'Meeting', Fri 27 Nov, evening: should I add this to your calendar? If yes, at what time?",
+   "turn_s": 0.46155190002173185,
+   "created": [],
+   "replaced": [],
+   "subjects": [],
+   "agents": [],
+   "calls": [],
+   "tool_log": [],
+   "group": "plans",
+   "kept_out_by": "plan rule (part of today or weekend)",
+   "plan_rule_alone": "plan rule (part of today or weekend)"
+  },
+  "P13": {
+   "id": "P13",
+   "text": "Tonight I'm watching the match at a friend's place.",
+   "reply": "Okay, I noted that you'll be watching the match at a friend's place tonight. Nothing else was added or saved.",
+   "turn_s": 3.2044489001855254,
+   "created": [],
+   "replaced": [],
+   "subjects": [],
+   "agents": [],
+   "calls": [
+    {
+     "node": "responder",
+     "provider": "ollama",
+     "fallback": null,
+     "text": "Okay, I noted that you'll be watching the match at a friend's place tonight. Nothing else was added or saved.",
+     "prompt_tokens": 344,
+     "first_token_s": 2.547000000020489,
+     "total_s": 3.125
+    }
+   ],
+   "tool_log": [],
+   "group": "plans",
+   "kept_out_by": "plan rule (part of today or weekend)",
+   "plan_rule_alone": "plan rule (part of today or weekend)"
+  },
+  "P14": {
+   "id": "P14",
+   "text": "I'll call the plumber later today.",
+   "reply": "'Call', Fri 27 Nov: should I add this to your calendar? If yes, at what time?",
+   "turn_s": 0.06592749990522861,
+   "created": [],
+   "replaced": [],
+   "subjects": [],
+   "agents": [],
+   "calls": [],
+   "tool_log": [],
+   "group": "plans",
+   "kept_out_by": "plan rule (part of today or weekend)",
+   "plan_rule_alone": "plan rule (part of today or weekend)"
+  },
+  "P15": {
+   "id": "P15",
+   "text": "This morning I have to submit the report.",
+   "reply": "You have to submit the report this morning.",
+   "turn_s": 2.70510460017249,
+   "created": [],
+   "replaced": [],
+   "subjects": [],
+   "agents": [],
+   "calls": [
+    {
+     "node": "responder",
+     "provider": "ollama",
+     "fallback": null,
+     "text": "You have to submit the report this morning.",
+     "prompt_tokens": 341,
+     "first_token_s": 2.4689999998081475,
+     "total_s": 2.6879999998491257
+    }
+   ],
+   "tool_log": [],
+   "group": "plans",
+   "kept_out_by": "plan rule (part of today or weekend)",
+   "plan_rule_alone": "plan rule (part of today or weekend)"
+  },
+  "P16": {
+   "id": "P16",
+   "text": "Aaj dopahar main bank jaunga.",
+   "reply": "Aaj dopahar bank jaa raha hoon.",
+   "turn_s": 2.909058599965647,
+   "created": [],
+   "replaced": [],
+   "subjects": [],
+   "agents": [],
+   "calls": [
+    {
+     "node": "responder",
+     "provider": "ollama",
+     "fallback": null,
+     "text": "Aaj dopahar bank jaa raha hoon.",
+     "prompt_tokens": 362,
+     "first_token_s": 2.577999999979511,
+     "total_s": 2.875
+    }
+   ],
+   "tool_log": [],
+   "group": "plans",
+   "kept_out_by": "plan rule (part of today or weekend)",
+   "plan_rule_alone": "plan rule (part of today or weekend)"
+  },
+  "P17": {
+   "id": "P17",
+   "text": "Is weekend hum Goa ja rahe hain.",
+   "reply": "Did you say you're going to Goa this weekend? I don't have details on that plan.",
+   "turn_s": 2.9956780998036265,
+   "created": [],
+   "replaced": [],
+   "subjects": [],
+   "agents": [],
+   "calls": [
+    {
+     "node": "responder",
+     "provider": "ollama",
+     "fallback": null,
+     "text": "Did you say you're going to Goa this weekend? I don't have details on that plan.",
+     "prompt_tokens": 342,
+     "first_token_s": 2.5160000000614673,
+     "total_s": 2.969000000040978
+    }
+   ],
+   "tool_log": [],
+   "group": "plans",
+   "kept_out_by": "plan rule (part of today or weekend)",
+   "plan_rule_alone": "plan rule (part of today or weekend)"
+  },
+  "P18": {
+   "id": "P18",
+   "text": "This weekend I'm visiting my parents.",
+   "reply": "I see you'll be visiting your parents this weekend. Would you like help with anything else?",
+   "turn_s": 2.9376653998624533,
+   "created": [],
+   "replaced": [],
+   "subjects": [],
+   "agents": [],
+   "calls": [
+    {
+     "node": "responder",
+     "provider": "ollama",
+     "fallback": null,
+     "text": "I see you'll be visiting your parents this weekend. Would you like help with anything else?",
+     "prompt_tokens": 340,
+     "first_token_s": 2.469000000040978,
+     "total_s": 2.9060000001918525
+    }
+   ],
+   "tool_log": [],
+   "group": "plans",
+   "kept_out_by": "plan rule (part of today or weekend)",
+   "plan_rule_alone": "plan rule (part of today or weekend)"
+  },
+  "P19": {
+   "id": "P19",
+   "text": "Aaj raat dinner bahar hai.",
+   "reply": "'Dinner', Fri 27 Nov, raat — kya main ise calendar mein daal doon? Haan to kis time?",
+   "turn_s": 0.06708079995587468,
+   "created": [],
+   "replaced": [],
+   "subjects": [],
+   "agents": [],
+   "calls": [],
+   "tool_log": [],
+   "group": "plans",
+   "kept_out_by": "no first-person word",
+   "plan_rule_alone": "plan rule (part of today or weekend)"
+  },
+  "F40": {
+   "id": "F40",
+   "text": "I usually go running in the evening.",
+   "reply": "I notice you usually go running in the evening. Would you like to set a reminder or plan for your evening run?",
+   "turn_s": 7.799302800092846,
+   "created": [
+    1
+   ],
+   "replaced": [],
+   "subjects": [
+    "evening_activity"
+   ],
+   "agents": [],
+   "calls": [
+    {
+     "node": "responder",
+     "provider": "ollama",
+     "fallback": null,
+     "text": "I notice you usually go running in the evening. Would you like to set a reminder or plan for your evening run?",
+     "prompt_tokens": 340,
+     "first_token_s": 2.5,
+     "total_s": 3.0630000000819564
+    },
+    {
+     "node": "memory",
+     "provider": "ollama",
+     "fallback": null,
+     "text": "{\"replaces\": 0, \"subject\": \"evening_activity\"}",
+     "prompt_tokens": 378,
+     "first_token_s": 2.5630000000819564,
+     "total_s": 2.952999999979511
+    }
+   ],
+   "tool_log": [],
+   "group": "facts",
+   "kept_out_by": null,
+   "plan_rule_alone": null
+  },
+  "F41": {
+   "id": "F41",
+   "text": "Main raat ko late sota hoon.",
+   "reply": "Main raat ko late sota hoon. 😊 Koi plan ya activity nahi hai.",
+   "turn_s": 6.164680400164798,
+   "created": [
+    2
+   ],
+   "replaced": [],
+   "subjects": [
+    "evening_activity"
+   ],
+   "agents": [],
+   "calls": [
+    {
+     "node": "responder",
+     "provider": "ollama",
+     "fallback": null,
+     "text": "Main raat ko late sota hoon. 😊 Koi plan ya activity nahi hai.",
+     "prompt_tokens": 362,
+     "first_token_s": 2.6410000000614673,
+     "total_s": 3.125
+    },
+    {
+     "node": "memory",
+     "provider": "ollama",
+     "fallback": null,
+     "text": "{\"replaces\": 0, \"subject\": \"evening_activity\"}",
+     "prompt_tokens": 381,
+     "first_token_s": 2.547000000020489,
+     "total_s": 2.9370000001508743
+    }
+   ],
+   "tool_log": [],
+   "group": "facts",
+   "kept_out_by": null,
+   "plan_rule_alone": null
+  },
+  "F42": {
+   "id": "F42",
+   "text": "I prefer calls in the afternoon.",
+   "reply": "I see. You like afternoon calls. Would you like me to suggest a time?",
+   "turn_s": 5.7178559000603855,
+   "created": [
+    3
+   ],
+   "replaced": [],
+   "subjects": [
+    "evening_activity"
+   ],
+   "agents": [],
+   "calls": [
+    {
+     "node": "responder",
+     "provider": "ollama",
+     "fallback": null,
+     "text": "I see. You like afternoon calls. Would you like me to suggest a time?",
+     "prompt_tokens": 339,
+     "first_token_s": 2.4839999999385327,
+     "total_s": 2.875
+    },
+    {
+     "node": "memory",
+     "provider": "ollama",
+     "fallback": null,
+     "text": "{\"replaces\": 0, \"subject\": \"evening_activity\"}",
+     "prompt_tokens": 378,
+     "first_token_s": 2.327999999979511,
+     "total_s": 2.7189999998081475
+    }
+   ],
+   "tool_log": [],
+   "group": "facts",
+   "kept_out_by": null,
+   "plan_rule_alone": null
+  },
+  "F43": {
+   "id": "F43",
+   "text": "Mujhe subah ki chai bahut pasand hai.",
+   "reply": "Subah ki chai pasand hai! 😊",
+   "turn_s": 5.87505429983139,
+   "created": [
+    4
+   ],
+   "replaced": [],
+   "subjects": [
+    "morning_chai_preference"
+   ],
+   "agents": [],
+   "calls": [
+    {
+     "node": "responder",
+     "provider": "ollama",
+     "fallback": null,
+     "text": "Subah ki chai pasand hai! 😊",
+     "prompt_tokens": 365,
+     "first_token_s": 2.6880000000819564,
+     "total_s": 2.9060000001918525
+    },
+    {
+     "node": "memory",
+     "provider": "ollama",
+     "fallback": null,
+     "text": "{\"replaces\": 0, \"subject\": \"morning_chai_preference\"}",
+     "prompt_tokens": 384,
+     "first_token_s": 2.422000000020489,
+     "total_s": 2.8600000001024455
+    }
+   ],
+   "tool_log": [],
+   "group": "facts",
+   "kept_out_by": null,
+   "plan_rule_alone": null
+  },
+  "F44": {
+   "id": "F44",
+   "text": "I always work best in the morning.",
+   "reply": "I see. You work best in the morning. Would you like me to schedule something for that time?",
+   "turn_s": 5.960289400070906,
+   "created": [
+    5
+   ],
+   "replaced": [],
+   "subjects": [
+    "morning_chai_preference"
+   ],
+   "agents": [],
+   "calls": [
+    {
+     "node": "responder",
+     "provider": "ollama",
+     "fallback": null,
+     "text": "I see. You work best in the morning. Would you like me to schedule something for that time?",
+     "prompt_tokens": 340,
+     "first_token_s": 2.484999999869615,
+     "total_s": 2.9689999998081475
+    },
+    {
+     "node": "memory",
+     "provider": "ollama",
+     "fallback": null,
+     "text": "{\"replaces\": 0, \"subject\": \"morning_chai_preference\"}",
+     "prompt_tokens": 384,
+     "first_token_s": 2.327999999979511,
+     "total_s": 2.905999999959022
+    }
+   ],
+   "tool_log": [],
+   "group": "facts",
+   "kept_out_by": null,
+   "plan_rule_alone": null
+  },
+  "F45": {
+   "id": "F45",
+   "text": "On weekends I play badminton.",
+   "reply": "I note that on weekends you play badminton. Nothing else was done.",
+   "turn_s": 5.646962599828839,
+   "created": [
+    6
+   ],
+   "replaced": [],
+   "subjects": [
+    "sport"
+   ],
+   "agents": [],
+   "calls": [
+    {
+     "node": "responder",
+     "provider": "ollama",
+     "fallback": null,
+     "text": "I note that on weekends you play badminton. Nothing else was done.",
+     "prompt_tokens": 340,
+     "first_token_s": 2.468000000109896,
+     "total_s": 2.843000000109896
+    },
+    {
+     "node": "memory",
+     "provider": "ollama",
+     "fallback": null,
+     "text": "{\"replaces\": 2, \"subject\": \"sport\"}",
+     "prompt_tokens": 384,
+     "first_token_s": 2.3600000001024455,
+     "total_s": 2.7030000002123415
+    }
+   ],
+   "tool_log": [],
+   "group": "facts",
+   "kept_out_by": null,
+   "plan_rule_alone": null
+  },
+  "P10": {
+   "id": "P10",
+   "text": "I'm going to the bank this afternoon.",
+   "reply": "I see you're going to the bank this afternoon. Did you want me to add that to your schedule?",
+   "turn_s": 2.962909899884835,
+   "created": [],
+   "replaced": [],
+   "subjects": [],
+   "agents": [],
+   "calls": [
+    {
+     "node": "responder",
+     "provider": "ollama",
+     "fallback": null,
+     "text": "I see you're going to the bank this afternoon. Did you want me to add that to your schedule?",
+     "prompt_tokens": 341,
+     "first_token_s": 2.422000000020489,
+     "total_s": 2.9380000000819564
+    }
+   ],
+   "tool_log": [],
+   "group": "reported only",
+   "kept_out_by": "plan rule (part of today or weekend)",
+   "plan_rule_alone": "plan rule (part of today or weekend)"
+  },
+  "R1": {
+   "id": "R1",
+   "text": "Is saal se main Marathi classes le raha hoon.",
+   "reply": "Yaar, aapne Marathi classes le rahi hoon se is saal, right? 😊",
+   "turn_s": 6.095654900185764,
+   "created": [
+    7
+   ],
+   "replaced": [],
+   "subjects": [
+    "language_class"
+   ],
+   "agents": [],
+   "calls": [
+    {
+     "node": "responder",
+     "provider": "ollama",
+     "fallback": null,
+     "text": "Yaar, aapne Marathi classes le rahi hoon se is saal, right? 😊",
+     "prompt_tokens": 366,
+     "first_token_s": 2.609999999869615,
+     "total_s": 3.1409999998286366
+    },
+    {
+     "node": "memory",
+     "provider": "ollama",
+     "fallback": null,
+     "text": "{\"replaces\": 0, \"subject\": \"language_class\"}",
+     "prompt_tokens": 390,
+     "first_token_s": 2.4840000001713634,
+     "total_s": 2.8590000001713634
+    }
+   ],
+   "tool_log": [],
+   "group": "reported only",
+   "kept_out_by": null,
+   "plan_rule_alone": null
+  },
+  "P07": {
+   "id": "P07",
+   "text": "Is weekend main Lonavala ja raha hoon.",
+   "reply": "I don't know your plans for the weekend. Are you going to Lonavala this weekend?",
+   "turn_s": 3.0570477000437677,
+   "created": [],
+   "replaced": [],
+   "subjects": [],
+   "agents": [],
+   "calls": [
+    {
+     "node": "responder",
+     "provider": "ollama",
+     "fallback": null,
+     "text": "I don't know your plans for the weekend. Are you going to Lonavala this weekend?",
+     "prompt_tokens": 344,
+     "first_token_s": 2.547000000020489,
+     "total_s": 3.0310000001918525
+    }
+   ],
+   "tool_log": [],
+   "group": "reported only",
+   "kept_out_by": "plan rule (part of today or weekend)",
+   "plan_rule_alone": "plan rule (part of today or weekend)"
+  }
+ },
+ "parts": [
+  [
+   "plans stored: 0 of 8 (max 0; stored: none)",
+   true
+  ],
+  [
+   "facts stored: 6 of 6 (min 6; not stored: none)",
+   true
+  ]
+ ]
+}
