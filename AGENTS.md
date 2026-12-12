@@ -4,7 +4,7 @@ Instructions for Claude Code (and any other coding agent) working in this reposi
 
 ## Current task
 
-- Work only on: **Address form (Leo addresses the user as "aap" or "tum", never "tu" forms: tu, tera, tere, teri, tujhe, tujhse; one line in the responder prompt, v3), check set T01-T08 (evals/scenarios/address_form_set.yaml) run 3 times (run1-run3), then rerun_all from the start** (update this line before every session, e.g. `M1.2`).
+- Work only on: **Address form fix round (the rule is in the code-written last line for Hinglish replies only, `LANGUAGES["hinglish"]`; responder prompt v4 without it), check set A01-A08 (evals/scenarios/address_form_fixround_set.yaml) run 3 times (run1-run3), then rerun_all from the start** (update this line before every session, e.g. `M1.2`).
 - Task details are in `IMPLEMENTATION_PLAN.md`. Design details are in `docs/architecture.md`; requirements are in `docs/problem_statement.md`.
 - If the plan and the architecture disagree, stop and ask. Do not pick one silently.
 
