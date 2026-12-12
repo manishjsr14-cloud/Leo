@@ -14,6 +14,8 @@ Code decides it, never the model:
     text), "offer_time" (an offer with no clock time: title, date, part of the
     day, length) and "remind_ampm" (a reminder set with an assumed am/pm: the
     saved reminder, id, text and due).
+  - M2.9: "offer_birthday" (a birthday statement's offer) and the approval
+    of a birthday's date change or delete (leo/graph/birthday_pending.py).
 Every entry also keeps "at", the time of the reply that asked (the graph's
 clock), for its expiry (leo/graph/pending_end.py), and an "approve" entry the
 plain titles of its items ("Dentist"), for the "was not cancelled" line.
@@ -24,6 +26,7 @@ user's language (prompts/replies.yaml), with no LLM call.
 
 from datetime import datetime
 
+from leo.graph.birthday_pending import birthday_item, birthday_pending
 from leo.graph.offer_reply import offer_event, offer_question
 from leo.graph.reminder_reply import say_due
 from leo.graph.result_words import listed_events
@@ -33,7 +36,8 @@ from leo.llm.prompts import load_prompt
 
 # Which template group each 🔴 tool's question uses.
 GROUPS = {"cancel_event": "cancel", "delete_task": "delete_tasks",
-          "delete_reminder": "delete_reminders"}
+          "delete_reminder": "delete_reminders", "delete_birthday": "delete_birthdays",
+          "change_birthday": "change_birthdays"}
 
 
 # The reply language for code-written approval texts ("hi" uses Hinglish).
@@ -55,6 +59,9 @@ def refused_calls(results: dict) -> list[dict]:
 # The name of what one call would delete, or None when it is not known.
 # tasks holds the listed tasks and, under ("reminder", id), the listed reminders.
 def item_name(call: dict, events: dict, tasks: dict) -> str | None:
+    birthday = tasks.get(("birthday", call["args"].get("contact_id")))
+    if call["tool"] == "delete_birthday" and birthday is not None:  # M2.9
+        return birthday_item(birthday)
     reminder = tasks.get(("reminder", call["args"].get("reminder_id")))
     if call["tool"] == "delete_reminder" and reminder is not None:
         return f"'{reminder['text']}' ({say_due(reminder['due'])})"
@@ -68,6 +75,9 @@ def item_name(call: dict, events: dict, tasks: dict) -> str | None:
 
 # The plain title of what one call would delete ("Dentist"), or None.
 def item_title(call: dict, events: dict, tasks: dict) -> str | None:
+    birthday = tasks.get(("birthday", call["args"].get("contact_id")))
+    if call["tool"] == "delete_birthday" and birthday is not None:  # M2.9
+        return f"{birthday['name']}'s birthday"
     reminder = tasks.get(("reminder", call["args"].get("reminder_id")))
     if call["tool"] == "delete_reminder" and reminder is not None:
         return reminder["text"]
@@ -78,10 +88,12 @@ def item_title(call: dict, events: dict, tasks: dict) -> str | None:
     return None
 
 
-# The tasks list_tasks returned this turn, by id, and the reminders
-# list_reminders returned, by ("reminder", id) (M2.7).
+# The tasks list_tasks returned this turn, by id, the reminders
+# list_reminders returned, by ("reminder", id) (M2.7), and the birthdays
+# list_birthdays returned, by ("birthday", id) (M2.9).
 def listed_tasks(steps: list[dict]) -> dict:
-    lists = {"list_tasks": lambda t: t["id"], "list_reminders": lambda r: ("reminder", r["id"])}
+    lists = {"list_tasks": lambda t: t["id"], "list_reminders": lambda r: ("reminder", r["id"]),
+             "list_birthdays": lambda b: ("birthday", b["id"])}
     return {lists[s["tool"]](t): t for s in steps if s["tool"] in lists
             and isinstance(s.get("result"), list) for t in s["result"]}
 
@@ -130,7 +142,8 @@ def reminder_entry(state: LeoState) -> dict | None:
 
 # The pending action this turn leaves, asked at `now`, or None.
 def pending_from(state: LeoState, now: datetime, minutes: int) -> dict | None:
-    entry = approve_entry(state) or choose_entry(state) or reminder_entry(state)
+    entry = (approve_entry(state) or choose_entry(state) or reminder_entry(state)
+             or birthday_pending(state, reply_language(state)))
     if entry is None:
         event = offer_event(state, now, minutes)
         question = offer_question(state, now, minutes)
@@ -161,7 +174,7 @@ def approval_text(entry: dict, prefix: str, templates: dict) -> str:
 
 # The approval question for this turn's refused calls, or None when there are none.
 def approval_reply(state: LeoState) -> str | None:
-    entry = approve_entry(state)
-    if entry is None:
+    entry = approve_entry(state) or birthday_pending(state, reply_language(state))
+    if entry is None or entry["kind"] != "approve":
         return None
     return approval_text(entry, "approve", load_prompt("replies").extra(entry["language"]))

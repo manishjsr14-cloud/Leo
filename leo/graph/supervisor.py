@@ -35,6 +35,13 @@ personal question still goes to the calendar agent (its not-found reply, as
 before); any other goes to the model, with the calendar agent left out of the
 agents it may pick. Without `find_event` (a graph built with no tools) only
 the memory match is checked.
+M2.9 (the user's rules): a birthday message (leo/language/birthday_words.py)
+with no reminder word is planned to the calendar agent by code, with no LLM
+call, when the birthday tools are on offer (`find_birthday`): a statement
+with a name and a date (its offer; the agent runs only the list_birthdays
+read), a request (save, ask the date, delete) and a question by range; a
+question by name only when `find_birthday` (a code-run read) finds it saved,
+else it goes on as before.
 """
 
 import logging
@@ -44,6 +51,7 @@ from typing import Literal
 from pydantic import BaseModel, Field, create_model, field_validator
 
 from leo.graph.state import LeoState, chat_messages, latest_user_text
+from leo.language.birthday_words import birthday_intent
 from leo.language.event_question import asks_about_event
 from leo.language.memory_match import answering_memories, personal_event_question
 from leo.language.memory_words import asks_to_remember
@@ -61,6 +69,7 @@ CLEAR_TASKS_TASK = "Delete every open task, after the user's yes."
 REMINDER_TASK = "Handle the user's reminder request."
 TIMER_TASK = "Start the timer the user asks for."
 EVENT_QUESTION_TASK = "Find the event the user asks about."
+BIRTHDAY_TASK = "Handle the user's birthday message."
 PROMPT = load_prompt("supervisor")  # prompts/supervisor.yaml: text, agents and examples
 
 
@@ -106,6 +115,17 @@ def code_planned(text: str, agents: list[str]) -> tuple[str, str] | None:
     return None
 
 
+# True when code plans this birthday message to the calendar agent (M2.9).
+def birthday_planned(text: str, kind: str, agents: list[str],
+                     find_birthday: Callable[[str], bool] | None) -> bool:
+    if find_birthday is None or "calendar" not in agents or asks_reminder(text):
+        return False
+    intent = birthday_intent(text, kind)
+    if intent is None:
+        return False
+    return find_birthday(intent.name) if intent.kind == "ask_name" else True
+
+
 # "found" when code found the named thing (calendar or memory), "personal"
 # when it did not but the question is personal, "model" when it goes to the
 # model without the calendar agent, or None when it is no named-event question.
@@ -130,9 +150,15 @@ def supervisor_node(
     agents: list[str],
     force_cloud: bool = False,
     find_event: Callable[[str], bool] | None = None,
+    find_birthday: Callable[[str], bool] | None = None,
 ) -> dict:
     text = latest_user_text(state)
     kind = turn_kind(text)
+    if agents and not asks_to_remember(text) and birthday_planned(text, kind, agents,
+                                                                   find_birthday):
+        log.info("supervisor: birthday planned by code")
+        return {"agent_queue": ["calendar"], "hops": 0, "turn_kind": kind,
+                "plan": [*state.get("plan", []), BIRTHDAY_TASK]}
     if not agents or kind == STATEMENT_KIND or asks_to_remember(text):
         # a statement runs no agent (M2.3c), nor does an explicit memory request
         return {"agent_queue": [], "hops": 0, "turn_kind": kind}

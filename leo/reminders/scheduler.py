@@ -18,6 +18,9 @@ M2.8: with a phone push sync (leo/reminders/push_sync.py) the scheduler runs it
 at start, in the background after every set, move or delete (so a slow or
 unreachable ntfy never holds up a reply), and every push_every minutes, which
 hands over reminders that come within 3 days and retries failed requests.
+M2.9: with `birthdays` (the reminder times), after each reminder fires the
+yearly roll (leo/reminders/birthday_roll.py) sets next year's pair of a
+birthday reminder, exactly once, and the scheduler adds their jobs and push.
 """
 
 import logging
@@ -27,7 +30,9 @@ from typing import NamedTuple
 
 from apscheduler.schedulers.background import BackgroundScheduler
 
+from leo.config import BirthdaysConfig
 from leo.memory.guarded import Guarded
+from leo.reminders.birthday_roll import roll_after_fire
 from leo.reminders.catchup import catch_up
 from leo.tools.reminder_tools import ZONE, ist_text
 
@@ -64,6 +69,15 @@ def fire_one(db: Guarded, notify: Callable[[dict], None], rid: int, now: datetim
     return fired
 
 
+# Next year's birthday reminders after `fired` (M2.9); [] without `birthdays`
+# or for any other reminder.
+def roll(db: Guarded, fired: dict | None, now: datetime,
+         birthdays: BirthdaysConfig | None) -> list[dict]:
+    if fired is None or birthdays is None:
+        return []
+    return roll_after_fire(db, fired["id"], now, birthdays.eve_time, birthdays.day_time)
+
+
 # Fire every unclaimed reminder due at or before `now`, soonest first.
 def fire_due(db: Guarded, notify: Callable[[dict], None], now: datetime,
              late_after: int) -> list[dict]:
@@ -89,8 +103,11 @@ def lost_reminders(db: Guarded) -> list[dict]:
 def start_scheduler(db: Guarded, notify: Callable[[dict], None], late_after: int,
                     clock: Callable[[], datetime] = lambda: datetime.now(ZONE),
                     push: Callable[[datetime], object] | None = None,
-                    push_every: int = 10) -> Scheduler:
-    catch_up(db, notify, clock(), late_after, fire_due, lost_reminders)
+                    push_every: int = 10,
+                    birthdays: BirthdaysConfig | None = None) -> Scheduler:
+    caught = catch_up(db, notify, clock(), late_after, fire_due, lost_reminders)
+    for fired in caught:  # M2.9: their rolled reminders get jobs below, with the rest
+        roll(db, fired, clock(), birthdays)
     scheduler = BackgroundScheduler(timezone=ZONE)
 
     # Run the phone push sync once, now, in the background (no-op without push).
@@ -99,10 +116,16 @@ def start_scheduler(db: Guarded, notify: Callable[[dict], None], late_after: int
             scheduler.add_job(lambda: push(clock()), id="push-sync-now",
                               replace_existing=True, misfire_grace_time=None)
 
+    # Fire one reminder, then add the jobs of any birthday reminders it rolled (M2.9).
+    def fire(rid: int) -> None:
+        for rolled in roll(db, fire_one(db, notify, rid, clock(), late_after), clock(),
+                           birthdays):
+            add(rolled)
+
     # Add the job that fires this reminder at its due time (late if Leo slept).
     def add(reminder: dict) -> None:
-        scheduler.add_job(lambda: fire_one(db, notify, reminder["id"], clock(), late_after),
-                          "date", run_date=datetime.fromisoformat(reminder["due"]),
+        scheduler.add_job(fire, "date", args=[reminder["id"]],
+                          run_date=datetime.fromisoformat(reminder["due"]),
                           id=f"reminder-{reminder['id']}", replace_existing=True,
                           misfire_grace_time=None)
         sync_soon()
@@ -117,8 +140,8 @@ def start_scheduler(db: Guarded, notify: Callable[[dict], None], late_after: int
     with db.read() as c:
         rows = c.execute("SELECT id, due_at FROM reminders WHERE claimed_at IS NULL").fetchall()
     for row in rows:
-        scheduler.add_job(lambda rid=row["id"]: fire_one(db, notify, rid, clock(), late_after),
-                          "date", run_date=datetime.fromisoformat(row["due_at"]),
+        scheduler.add_job(fire, "date", args=[row["id"]],
+                          run_date=datetime.fromisoformat(row["due_at"]),
                           id=f"reminder-{row['id']}", replace_existing=True,
                           misfire_grace_time=None)
     if push is not None:

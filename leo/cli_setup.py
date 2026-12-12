@@ -17,6 +17,9 @@ configured notifier (a Windows toast) and printed in the chat.
 M2.8: when .env has an NTFY_TOPIC, the scheduler also keeps the phone pushes
 (ntfy delayed messages) in step with the reminders, on their own connection
 (leo/reminders/push_sync.py); without one, the CLI says phone push is off.
+M2.9: the birthday tools on the same calendar backend, with their own
+connection; their reminders go to the scheduler like any other, and after a
+birthday reminder fires the scheduler sets next year's pair (the yearly roll).
 """
 
 import threading
@@ -32,7 +35,7 @@ from leo.ml.embedder import load_embedder
 from leo.reminders.notify import pick_notifier
 from leo.reminders.push_sync import phone_push
 from leo.reminders.scheduler import start_scheduler
-from leo.tools.calendar_backend import calendar_tools
+from leo.tools.calendar_backend import birthday_tools, calendar_tools
 from leo.tools.real.research import real_research_tools
 from leo.tools.registry import by_name
 
@@ -74,14 +77,17 @@ def default_graph(output_fn: Callable[[str], None]):
     output_fn(push_line)
     scheduler = start_scheduler(guarded(open_db(path)), notify,
                                 config.reminders.late_after_seconds, push=push,
-                                push_every=config.push.sync_minutes)
+                                push_every=config.push.sync_minutes,
+                                birthdays=config.birthdays)
     output_fn("Loading the embedder for memory...")
     parts = open_storage(path, load_embedder(config.embedder),
                          config.memory, config.embedder.dimension,
                          schedule=timer_ringer(output_fn), on_set=scheduler.add,
                          on_delete=scheduler.remove)
+    birthdays = birthday_tools(config.calendar, load_secrets(), open_db(path), config.birthdays,
+                               on_set=scheduler.add, on_delete=scheduler.remove)
     tools = {"productivity": parts["tasks"], "research": web, "calendar": calendar,
-             "reminders": parts["reminders"]}
+             "reminders": parts["reminders"], "birthdays": birthdays}
     return leo_graph(gateway.chat, tools, config, memory=parts["bank"],
                      checkpointer=parts["checkpointer"], conversation=config.conversation,
                      audit=parts["audit"])

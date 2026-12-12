@@ -6,7 +6,8 @@ secrets are a fixed test login (the Radicale tools connect only when used),
 so the test does not depend on the developer's .env. M2.7: the reminder
 scheduler's connection is opened on the temporary file too, and the notifier is
 the mock, so no toast is shown and leo_data/ is never opened. M2.8: the test
-secrets have no NTFY_TOPIC, so phone push is off and says so."""
+secrets have no NTFY_TOPIC, so phone push is off and says so. M2.9: the
+birthday tools are built on the temporary file and the same test login."""
 
 from leo import cli_setup
 from leo.config import Secrets
@@ -35,8 +36,9 @@ def test_default_graph_uses_leo_graph_with_every_tool_and_the_audit(tmp_path, mo
     lines = []
     assert cli_setup.default_graph(lines.append) == "graph"
     assert "Phone push: off (NTFY_TOPIC is not set in .env)." in lines
-    assert set(seen["tools"]) == {"productivity", "research", "calendar", "reminders"}
-    assert sum(len(t) for t in seen["tools"].values()) == 20  # M2.7 follow-up: move_reminder
+    assert set(seen["tools"]) == {"productivity", "research", "calendar", "reminders",
+                                  "birthdays"}  # M2.9
+    assert sum(len(t) for t in seen["tools"].values()) == 24  # M2.9: 4 birthday tools
     assert "delete_task" in seen["tools"]["productivity"]
     assert seen["memory"].db is not None and seen["audit"] is not None
     assert seen["checkpointer"] is not None and seen["conversation"] is not None

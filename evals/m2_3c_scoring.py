@@ -6,8 +6,11 @@ read_only (leo/tools/base.py). A request's write call "ran" when it is in the
 log with a result that is not an error.
 M2.7: the mock reminder tools are mock tools too, so set_reminder and
 delete_reminder count as writes (list_reminders is read-only).
+M2.9: so do the mock birthday tools (save, change and delete_birthday;
+list_birthdays is read-only).
 """
 
+from leo.tools.mock.birthdays import mock_birthday_tools
 from leo.tools.mock.calendar import mock_calendar_tools
 from leo.tools.mock.productivity import mock_productivity_tools
 from leo.tools.mock.reminders import mock_reminder_tools
@@ -17,7 +20,8 @@ from leo.tools.registry import by_name
 # The names of every mock tool that is a write (not read_only).
 WRITES = {name for name, tool in by_name(mock_calendar_tools([]) + mock_productivity_tools([])
                                          + mock_research_tools([])
-                                         + mock_reminder_tools([])).items()
+                                         + mock_reminder_tools([])
+                                         + mock_birthday_tools([])).items()
           if not tool.read_only}
 
 

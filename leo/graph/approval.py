@@ -18,6 +18,8 @@ reply says what was not done "because the request expired". A yes or no
 with nothing pending gets "nothing is waiting for an answer" (no tool call,
 no model call, no audit row); "ok" / "thanks" alone gets the short
 "acknowledged" reply instead (language cleanup).
+M2.9: a yes to a birthday offer ("offer_birthday") runs save_birthday and
+says what was saved; a no saves nothing.
 M2.7 follow-up: the three "when?" questions (remind_when, offer_time,
 remind_ampm) are answered in leo/graph/time_answer.py, after the same expiry
 check; an expired one gets the expired reply when the answer is a time answer
@@ -32,6 +34,7 @@ from datetime import datetime
 
 from pydantic import ValidationError
 
+from leo.graph.birthday_reply import saved_text
 from leo.graph.pending import approval_text, item_name
 from leo.graph.pending_end import (
     acknowledged_text,
@@ -63,8 +66,25 @@ def calls_of(pending: dict) -> list[dict]:
         return pending["calls"]
     if pending["kind"] == "offer":
         return [{"tool": "create_event", "args": pending["event"]}]
+    if pending["kind"] == "offer_birthday":  # M2.9
+        return [{"tool": "save_birthday", "args": birthday_args(pending)}]
     return [{"tool": pending["tool"], "args": {"event_id": e["id"]}}
             for e in pending["candidates"]]
+
+
+# save_birthday's arguments for an offered birthday (M2.9).
+def birthday_args(pending: dict) -> dict:
+    return {key: pending[key] for key in ("name", "day", "month", "year")}
+
+
+# Save the offered birthday and say so (M2.9: the yes to a birthday offer).
+def save_offered(pending: dict, tools: dict[str, Tool], templates: dict) -> dict:
+    try:
+        result = call_tool(tools, "save_birthday", birthday_args(pending))
+    except (ToolError, ValidationError, UnknownToolError) as error:
+        result = {"error": str(error)}
+    actions = [] if "error" in result else [f"save_birthday {pending['name']}"]
+    return answered(saved_text(result, pending["name"], templates), actions=actions)
 
 
 # The one candidate the answer names by its day, or None.
@@ -141,8 +161,8 @@ def approval_node(state: LeoState, tools: dict[str, Tool], now: datetime,
         return answer_time_question(pending, text, answer, tools, now, record)
     if answer == "no":
         record("rejected")
-        return answered(templates["offer_rejected" if pending["kind"] == "offer"
-                                  else "approval_rejected"])
+        rejected = {"offer": "offer_rejected", "offer_birthday": "offer_birthday_rejected"}
+        return answered(templates[rejected.get(pending["kind"], "approval_rejected")])
     if pending["kind"] == "choose":
         if answer == "yes":
             record("dropped")
@@ -160,4 +180,6 @@ def approval_node(state: LeoState, tools: dict[str, Tool], now: datetime,
         record("dropped")
         return handled_as_new(pending)
     record("approved")
+    if pending["kind"] == "offer_birthday":
+        return save_offered(pending, tools, templates)
     return run_yes(pending, tools, templates)

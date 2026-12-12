@@ -15,6 +15,7 @@ their own database connection (leo/memory/storage.py), so no lock is taken here.
 from collections.abc import Callable
 from datetime import datetime
 
+from leo.agents.birthday_request import birthday_saved
 from leo.agents.calendar import calendar_agent
 from leo.agents.calendar_lookup import calendar_answers
 from leo.agents.productivity import productivity_agent
@@ -32,9 +33,9 @@ def unwrapped(name: str, node: Callable) -> Callable:
 
 
 # The compiled graph. `tools` maps "productivity", "research" and "calendar"
-# to each agent's tools by name, and "reminders" (M2.7, optional) to the
-# reminder tools the calendar agent uses; all of them are also the approval
-# node's tools.
+# to each agent's tools by name, "reminders" (M2.7, optional) to the
+# reminder tools the calendar agent uses, and "birthdays" (M2.9, optional) to
+# the birthday tools; all of them are also the approval node's tools.
 def leo_graph(chat: Callable, tools: dict[str, dict[str, Tool]], config: LeoConfig, *,
               memory: MemoryBank | None = None, checkpointer=None,
               conversation: ConversationConfig | None = None,
@@ -47,15 +48,21 @@ def leo_graph(chat: Callable, tools: dict[str, dict[str, Tool]], config: LeoConf
         "productivity": productivity_agent(chat, tools["productivity"], steps),
         "research": research_agent(chat, tools["research"], steps, **research_args),
         "calendar": calendar_agent(chat, tools["calendar"], steps, config.calendar, now=clock,
-                                   reminders=tools.get("reminders", {}))}
+                                   reminders=tools.get("reminders", {}),
+                                   birthdays=tools.get("birthdays", {}))}
     agents = {name: wrap(name, node) for name, node in agents.items()}
     every_tool = {**tools["productivity"], **tools["research"], **tools["calendar"],
-                  **tools.get("reminders", {})}
+                  **tools.get("reminders", {}), **tools.get("birthdays", {})}
 
     # Named-event fix round: does the calendar answer this named-event question?
     def find_event(text: str) -> bool:
         return calendar_answers(tools["calendar"], text, clock(), config.calendar)
 
+    # M2.9: is a birthday saved for this name? (one code-run read; None without the tools)
+    def find_birthday(name: str) -> bool:
+        return birthday_saved(tools["birthdays"], name)
+
     return build_graph(chat, agents=agents, config=config, memory=memory, now=now,
                        checkpointer=checkpointer, conversation=conversation,
-                       tools=every_tool, audit=audit, find_event=find_event)
+                       tools=every_tool, audit=audit, find_event=find_event,
+                       find_birthday=find_birthday if tools.get("birthdays") else None)

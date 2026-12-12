@@ -18,6 +18,7 @@ from leo.config_llm import DesktopLLM, FallbackLLM, LLMConfig, PrimaryLLM
 from leo.config_sections import (
     AgentConfig,
     ApprovalConfig,
+    BirthdaysConfig,
     ConversationConfig,
     EmbedderConfig,
     GraphConfig,
@@ -42,6 +43,7 @@ __all__ = [
     "PROJECT_ROOT",
     "AgentConfig",
     "ApprovalConfig",
+    "BirthdaysConfig",
     "CalendarConfig",
     "ConversationConfig",
     "DesktopLLM",
@@ -81,6 +83,7 @@ class LeoConfig(Strict):
     approval: ApprovalConfig
     reminders: RemindersConfig
     push: PushConfig
+    birthdays: BirthdaysConfig
     storage: StorageConfig
     embedder: EmbedderConfig
     memory: MemoryConfig

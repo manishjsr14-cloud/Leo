@@ -53,6 +53,33 @@ CREATE TABLE IF NOT EXISTS reminders (
     late        INTEGER NOT NULL DEFAULT 0 CHECK (late IN (0, 1))
 );
 
+-- Contacts with birthdays (M2.9, section 9.3). One row per person (the name is
+-- unique, case ignored, so a person never gets a second birthday series);
+-- event_uid is the Leo-marked yearly series in Radicale (X-LEO-KIND:birthday).
+CREATE TABLE IF NOT EXISTS contacts (
+    id         INTEGER PRIMARY KEY,
+    name       TEXT    NOT NULL CHECK (length(name) > 0),
+    day        INTEGER NOT NULL CHECK (day BETWEEN 1 AND 31),
+    month      INTEGER NOT NULL CHECK (month BETWEEN 1 AND 12),
+    year       INTEGER,
+    event_uid  TEXT    NOT NULL,
+    created_at TEXT    NOT NULL
+);
+CREATE UNIQUE INDEX IF NOT EXISTS contacts_one_name ON contacts (lower(name));
+
+-- Which reminders belong to a birthday (M2.9): occurrence is the birthday's
+-- date that year, kind 'eve' (the day before) or 'day'. One of each per
+-- occurrence, so the yearly roll (leo/reminders/birthday_roll.py) sets next
+-- year's pair exactly once. delete_birthday removes a birthday's rows; a reminder
+-- cancelled through the reminder path leaves its row (a known limit).
+CREATE TABLE IF NOT EXISTS birthday_reminders (
+    reminder_id INTEGER PRIMARY KEY,
+    contact_id  INTEGER NOT NULL,
+    occurrence  TEXT    NOT NULL,
+    kind        TEXT    NOT NULL CHECK (kind IN ('eve', 'day')),
+    UNIQUE (contact_id, occurrence, kind)
+);
+
 -- Phone pushes handed to ntfy (M2.8, leo/reminders/push_sync.py): one row per
 -- delayed message ntfy holds for a reminder. sequence_id is the reminder's id
 -- and creation time (ids can be reused after a delete), so a new publish with

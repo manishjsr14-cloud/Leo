@@ -53,7 +53,8 @@ from leo.memory.memories import MemoryBank
 # checkpointer (M2.4) saves the state per thread; conversation (M2.4) adds the summary;
 # tools (M2.5) adds the approval node, which runs approved calls on them, and
 # audit (M2.5) gets one row per decided pending action; find_event (named-event
-# fix round) tells the supervisor whether the calendar answers a named-event question.
+# fix round) tells the supervisor whether the calendar answers a named-event question;
+# find_birthday (M2.9) whether a birthday is saved for a name (None: no birthday tools).
 def build_graph(
     chat: Callable | None = None,
     agents: dict[str, Callable] | None = None,
@@ -65,6 +66,7 @@ def build_graph(
     tools: dict | None = None,
     audit: Callable | None = None,
     find_event: Callable[[str], bool] | None = None,
+    find_birthday: Callable[[str], bool] | None = None,
 ):
     chat = chat or gateway.chat
     agents = agents or {}
@@ -73,7 +75,8 @@ def build_graph(
 
     # Supervisor node with the LLM, agent names and hop limit filled in.
     def supervisor(state: LeoState, config: RunnableConfig) -> dict:
-        return supervisor_node(state, chat, list(agents), cloud_requested(config), find_event)
+        return supervisor_node(state, chat, list(agents), cloud_requested(config), find_event,
+                               find_birthday)
 
     # Responder node with the LLM filled in.
     def responder(state: LeoState, config: RunnableConfig) -> dict:

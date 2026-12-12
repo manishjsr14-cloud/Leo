@@ -14,6 +14,11 @@ ISO times. Here they are turned into VEVENTs for Radicale and back:
   - every event read from the server is marked "untrusted": True, because
     its title may come from a phone or an imported .ics file; titles are
     wrapped in the untrusted-data markers where they enter a model prompt.
+M2.9: a birthday is one all-day yearly series "<name>'s birthday", marked
+X-LEO-KIND:birthday and X-LEO-CONTACT:<contact id>; the only repeating
+series Leo writes (the user's rule 4), and only through the birthday tools.
+29 February repeats on the last day of February (BYMONTHDAY=-1), so it falls
+on 28 February in a non-leap year.
 """
 
 import uuid
@@ -106,3 +111,34 @@ def vevents(text: str) -> list:
 def stored_all_day(text: str) -> bool:
     return any(isinstance(c.decoded("dtstart"), date) and not isinstance(
         c.decoded("dtstart"), datetime) for c in vevents(text))
+
+
+# The RRULE of a yearly birthday on `day` `month` (29 February: February's last day).
+def birthday_rule(day: int, month: int) -> dict:
+    return {"freq": "yearly", "bymonth": month, "bymonthday": -1 if (month, day) == (2, 29)
+            else day}
+
+
+# The iCalendar text of a Leo-marked yearly all-day birthday series that starts
+# on `first` (its next occurrence).
+def birthday_ics(uid: str, name: str, day: int, month: int, first: date,
+                 contact_id: int) -> str:
+    event = Event()
+    event.add("uid", uid)
+    event.add("summary", f"{name}'s birthday")
+    event.add("dtstamp", datetime.now(UTC))
+    event.add("dtstart", first)
+    event.add("dtend", first + timedelta(days=1))
+    event.add("rrule", birthday_rule(day, month))
+    event.add("x-leo-kind", "birthday")
+    event.add("x-leo-contact", str(contact_id))
+    calendar = Calendar()
+    calendar.add("prodid", PRODID)
+    calendar.add("version", "2.0")
+    calendar.add_component(event)
+    return calendar.to_ical().decode("utf-8")
+
+
+# True when the stored object is a Leo-marked birthday series.
+def is_leo_birthday(text: str) -> bool:
+    return any(str(c.get("x-leo-kind", "")).lower() == "birthday" for c in vevents(text))

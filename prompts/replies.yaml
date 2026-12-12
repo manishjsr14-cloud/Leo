@@ -55,8 +55,13 @@
 # Version 16 (language cleanup): acknowledged for "ok" / "thanks" with nothing
 # pending (leo/graph/pending_end.py); reminder_ask_noon when a reminder's
 # clock is a bare 12 (leo/graph/reminder_reply.py).
+# Version 17 (M2.9, birthdays, leo/graph/birthday_reply.py): birthday_* for the
+# offer, the save, "already saved", the date question, the answers and the
+# ranges; approve_ / approval_done_ / not_done_ delete_birthdays and
+# change_birthdays for the approvals; offer_birthday_rejected and
+# not_done_offer_birthday for the offer's no or drop.
 name: replies
-version: 16
+version: 17
 en:
   create_event: "Done! Added '{title}' on {when}."
   move_event: "Done! Moved '{title}' to {when}."
@@ -150,6 +155,35 @@ en:
   ampm_expired: "That question expired, so the reminder '{text}' was not changed; it stays at {when}."
   not_done_reminder: "The reminder {items} was not set{why}."
   not_done_ampm: "The reminder {items} was not changed{why}."
+  birthday_offer: "Save {name}'s birthday, {date}, every year? I'd remind you the day before at {eve} and on the day at {morning}."
+  birthday_saved: "Done! Saved {name}'s birthday, {date}, every year. Reminders: {reminders}."
+  birthday_saved_today: "{name}'s birthday is today! Saved it, {date}, every year. Reminders: {reminders}."
+  birthday_known: "{name}'s birthday ({date}) is already saved."
+  birthday_ask_date: "What date is {name}'s birthday?"
+  birthday_none_saved: "I have no birthday saved for {name}."
+  birthday_answer: "{name}'s birthday is on {date}; next: {next}."
+  birthday_range: "Birthdays {range}: {items}."
+  birthday_range_none: "No birthdays {range}."
+  birthday_range_week: "this week"
+  birthday_range_month: "this month"
+  birthday_range_today: "today"
+  birthday_range_tomorrow: "tomorrow"
+  birthday_range_next: "in the next 30 days"
+  birthday_failed: "I couldn't read the saved birthdays, so nothing was done."
+  birthday_save_failed: "{name}'s birthday could not be saved."
+  birthday_change_item: "'{title}' from {old} to {new}"
+  approve_delete_birthdays: "Should I remove {items}: the yearly event, the contact and its reminders? Say yes or no; nothing is removed until you say yes."
+  approval_done_delete_birthdays: "Done! Removed {items}, with its event and reminders."
+  not_done_delete_birthdays: "{items} was not removed{why}."
+  not_done_delete_birthdays_many: "{items} were not removed{why}."
+  approve_change_birthdays: "Should I change {items}, every year? The reminders move with it. Say yes or no; nothing changes until you say yes."
+  approval_done_change_birthdays: "Done! Changed {items}."
+  not_done_change_birthdays: "{items} was not changed{why}."
+  not_done_change_birthdays_many: "{items} were not changed{why}."
+  offer_birthday_rejected: "Okay, I won't save it."
+  not_done_offer_birthday: "{items} was not saved{why}."
+  not_done_offer_birthday_many: "{items} were not saved{why}."
+
 hinglish:
   create_event: "Ho gaya! '{title}' {when} calendar mein daal diya."
   move_event: "Ho gaya! '{title}' ko {when} pe shift kar diya."
@@ -243,3 +277,31 @@ hinglish:
   ampm_expired: "Woh sawaal expire ho gaya, isliye '{text}' ka reminder nahi badla; woh {when} hai."
   not_done_reminder: "Reminder {items} set nahi kiya{why}."
   not_done_ampm: "Reminder {items} nahi badla{why}."
+  birthday_offer: "{name} ka birthday, {date}, every year — save kar doon? Reminder ek din pehle {eve} aur us din {morning} ko."
+  birthday_saved: "Ho gaya! {name} ka birthday, {date}, every year save kar diya. Reminders: {reminders}."
+  birthday_saved_today: "{name} ka birthday aaj hai! {date}, every year save kar diya. Reminders: {reminders}."
+  birthday_known: "{name} ka birthday ({date}) pehle se saved hai."
+  birthday_ask_date: "{name} ka birthday kis date ko hai?"
+  birthday_none_saved: "{name} ka koi birthday saved nahi hai."
+  birthday_answer: "{name} ka birthday {date} ko hai; agla: {next}."
+  birthday_range: "{range} ke birthdays: {items}."
+  birthday_range_none: "{range} koi birthday nahi hai."
+  birthday_range_week: "Is hafte"
+  birthday_range_month: "Is mahine"
+  birthday_range_today: "Aaj"
+  birthday_range_tomorrow: "Kal"
+  birthday_range_next: "Agle 30 din mein"
+  birthday_failed: "Saved birthdays padh nahi paya, isliye kuch nahi kiya."
+  birthday_save_failed: "{name} ka birthday save nahi ho paya."
+  birthday_change_item: "'{title}' {old} se {new}"
+  approve_delete_birthdays: "{items} hata doon: yearly event, contact aur uske reminders? Haan ya nahi? Aapke haan ke bina kuch nahi hatega."
+  approval_done_delete_birthdays: "Ho gaya! {items} hata diya, event aur reminders ke saath."
+  not_done_delete_birthdays: "{items} nahi hataya{why}."
+  not_done_delete_birthdays_many: "{items} nahi hataye{why}."
+  approve_change_birthdays: "{items} kar doon, every year? Reminders bhi badal jayenge. Haan ya nahi? Aapke haan ke bina kuch nahi badlega."
+  approval_done_change_birthdays: "Ho gaya! {items} kar diya."
+  not_done_change_birthdays: "{items} nahi badla{why}."
+  not_done_change_birthdays_many: "{items} nahi badle{why}."
+  offer_birthday_rejected: "Theek hai, save nahi kiya."
+  not_done_offer_birthday: "{items} save nahi kiya{why}."
+  not_done_offer_birthday_many: "{items} save nahi kiye{why}."

@@ -3,6 +3,7 @@
 Loaded by leo/config.py; relative paths start at the project folder.
 """
 
+from datetime import time
 from pathlib import Path
 from typing import Literal
 
@@ -54,6 +55,13 @@ class RemindersConfig(Strict):
 
     notifier: Literal["windows", "mock"]  # a Windows toast, or the mock that only logs
     late_after_seconds: int = Field(ge=1)  # fired later than this after due: marked late
+
+
+class BirthdaysConfig(Strict):
+    """Birthday reminders (M2.9): the day before at eve_time, on the day at day_time (IST)."""
+
+    eve_time: time
+    day_time: time
 
 
 class PushConfig(Strict):

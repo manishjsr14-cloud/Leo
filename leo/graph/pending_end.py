@@ -50,7 +50,8 @@ def expired_text(pending: dict) -> str:
         reminder = pending["reminder"]
         return templates["ampm_expired"].format(text=reminder["text"],
                                                 when=say_due(reminder["due"]))
-    return templates["offer_expired" if pending["kind"] in ("offer", "offer_time")
+    return templates["offer_expired" if pending["kind"] in ("offer", "offer_time",
+                                                            "offer_birthday")
                      else "pending_expired"]
 
 
@@ -74,6 +75,8 @@ def not_done_groups(pending: dict) -> list[tuple[str, list[str]]]:
         return [("offer", [f"'{pending['event']['title']}'"])]
     if pending["kind"] == "offer_time":
         return [("offer", [f"'{pending['title']}'"])]
+    if pending["kind"] == "offer_birthday":  # M2.9
+        return [("offer_birthday", [f"'{pending['name']}'s birthday'"])]
     if pending["kind"] == "remind_when":
         return [("reminder", [f"'{pending['text']}'"])]
     if pending["kind"] == "remind_ampm":

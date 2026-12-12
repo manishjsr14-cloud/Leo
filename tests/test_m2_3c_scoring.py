@@ -16,11 +16,13 @@ def call(tool: str, result=None) -> dict:
     return {"tool": tool, "args": {}, "result": {} if result is None else result}
 
 
-# Writes are exactly the tools not marked read-only (M2.7: the reminder tools too).
+# Writes are exactly the tools not marked read-only (M2.7: the reminder tools
+# too; M2.9: the birthday tools).
 def test_writes():
     assert sc.WRITES == {"create_event", "move_event", "cancel_event", "add_task",
                          "complete_task", "add_note", "start_timer", "delete_task",
-                         "set_reminder", "move_reminder", "delete_reminder"}
+                         "set_reminder", "move_reminder", "delete_reminder",
+                         "save_birthday", "change_birthday", "delete_birthday"}
 
 
 # Every part met: no statement call, reads only for the question, the write ran.

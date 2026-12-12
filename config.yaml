@@ -71,6 +71,10 @@ push:                              # phone push through ntfy (M2.8, section 9.1)
   sync_minutes: 10                 # how often Leo hands over new pushes and retries failed ones
   timeout_seconds: 5               # one request to ntfy gives up after this
 
+birthdays:                         # birthday reminders (M2.9, section 9.3), IST
+  eve_time: "20:00"                # the day before
+  day_time: "08:00"                # on the day
+
 storage:
   db_path: leo_data/leo.db         # relative to the project folder; git-ignored (section 7)
 

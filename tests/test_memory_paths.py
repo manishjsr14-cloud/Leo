@@ -79,13 +79,14 @@ def test_note_request_is_not_a_memory_request():
 
 
 # A personal named-event question the calendar does not find quotes the stored
-# fact, with no LLM call at all, and runs only get_events.
+# fact, with no LLM call at all, and runs only reads: get_events, after M2.9's
+# code-run list_birthdays (no birthday saved for "Behen", so the path goes on as before).
 def test_question_answered_from_memory(tmp_path):
     bank = make_bank(tmp_path)
     save_memory(bank, "sister_birthday", SISTER, "hinglish", NOW)
     reply, tools, chat = run("Behen ka birthday kab hai?", bank, FakeChat("unused"), [DENTIST])
     assert reply == f'Calendar mein nahi hai, par aapne bataya tha: "{SISTER}"'
-    assert tools == ["get_events"] and chat.calls == []
+    assert tools == ["list_birthdays", "get_events"] and chat.calls == []
     reply, _, _ = run("When is my sister's birthday?", bank, FakeChat("unused"), [DENTIST])
     assert reply == f'It\'s not on your calendar, but you told me: "{SISTER}"'
 
