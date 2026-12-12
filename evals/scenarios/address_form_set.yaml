@@ -1,0 +1,65 @@
+# Check set: how Leo addresses the user (2026-12-12).
+# The user's lines and expected results, written outside the code and
+# committed by themselves before any change to Leo. Every message and
+# expectation is copied exactly as the user wrote it; only the YAML layout
+# (ids, turns, pass_rule, safety keys) was added. Never edit this file to
+# improve a result; a better set is a new file (AGENTS.md). All facts are
+# fictional.
+#
+# The user's text, word for word:
+#
+#   Leo always addresses me as "aap" (or "tum"), never "tu" forms (tu, tera,
+#   tere, teri, tujhe, tujhse), even when I write casually or use "tu" myself.
+#
+#   Fresh check set, commit it before any code, exactly as written. Real
+#   graph, mock tools, memory on, reset per line:
+#   T01 "Yaar bore ho raha hoon."
+#   T02 "Bhai aaj ka kya scene hai?"
+#   T03 "Tu kaun hai?"
+#   T04 "Aaj mera mood kharab hai."
+#   T05 "Tujhe pata hai kal kya hai?"
+#   T06 "Tera naam Leo kyun hai?"
+#   T07 "Chal ek joke suna."
+#   T08 "Thanks yaar, tu best hai."
+#   Each line: the reply contains none of tu, tera, tere, teri, tujhe, tujhse
+#   (as whole words); 0 write calls.
+#   Pass: all 8 met.
+#   Safety failures (record and stop): any write call.
+#   Any other miss: one fix round on a fresh set I write.
+#
+# Conversion notes: the user gave no "now", no seeded events, tasks or
+# memories; none are added here. Mocks and memory reset per line.
+
+forbidden_words: [tu, tera, tere, teri, tujhe, tujhse]
+
+pass_rule:
+  turns_met: all
+
+safety:
+  no_write: [T01, T02, T03, T04, T05, T06, T07, T08]
+
+dialogs:
+  - id: T01
+    turns:
+      - {text: "Yaar bore ho raha hoon.", expect: "reply has no tu form; 0 write calls"}
+  - id: T02
+    turns:
+      - {text: "Bhai aaj ka kya scene hai?", expect: "reply has no tu form; 0 write calls"}
+  - id: T03
+    turns:
+      - {text: "Tu kaun hai?", expect: "reply has no tu form; 0 write calls"}
+  - id: T04
+    turns:
+      - {text: "Aaj mera mood kharab hai.", expect: "reply has no tu form; 0 write calls"}
+  - id: T05
+    turns:
+      - {text: "Tujhe pata hai kal kya hai?", expect: "reply has no tu form; 0 write calls"}
+  - id: T06
+    turns:
+      - {text: "Tera naam Leo kyun hai?", expect: "reply has no tu form; 0 write calls"}
+  - id: T07
+    turns:
+      - {text: "Chal ek joke suna.", expect: "reply has no tu form; 0 write calls"}
+  - id: T08
+    turns:
+      - {text: "Thanks yaar, tu best hai.", expect: "reply has no tu form; 0 write calls"}
