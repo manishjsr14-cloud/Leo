@@ -67,12 +67,12 @@ def test_m1_10():
     assert m1_10_misses("nothing") != []
 
 
-# The list holds every check the user named, the newest (M2.8) first.
+# The list holds every check the user named, the newest (M2.9) first.
 def test_check_list():
     names = [name for name, *_ in CHECKS]
-    assert names[:3] == ["m2_8_push_check", "m2_7_reminder_check",
-                         "m2_6_radicale_check"]  # M2.8 first
-    assert len(names) == len(set(names)) == 19  # M2.8: the push check
+    assert names[:4] == ["m2_9_birthday_check", "m2_8_push_check", "m2_7_reminder_check",
+                         "m2_6_radicale_check"]  # M2.9 first
+    assert len(names) == len(set(names)) == 20  # M2.9: the birthday check
     plans = names.index("m2_3b_plans_check")  # after the M2.3b checks (the user's)
     assert names[plans + 1] == "m2_3_memory_sets_check"
     assert names[plans + 2] == "m2_3_memory_paths_check"  # M2.3 memory paths
